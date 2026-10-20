@@ -2,6 +2,8 @@
 
 **Use:** Start here. The bold keyword chains are silent prompts; the quoted text is what you can say. Follow the recruiter's questions rather than delivering every story. This is preparation for the call arranged for October 16, 2026, at 17:45, not a call transcript. Confirm the time zone and meeting link.
 
+responbility--took 0-1--ownership--cv changed
+
 ## 1. Opening
 
 **Keyword chain: Greet → Thank → Hand over.**
@@ -36,7 +38,7 @@ If asked about the signals, validation, impact or your personal contribution, us
 
 **Keyword chain: Rare but serious → Who needs attention? → My Feature Store → Explainable ranking → Later cases → Human decision.**
 
-> At Li Auto, one of the hardest questions was how to spot potential battery safety problems before something serious happened. And thermal runaway is one of the cases. It is very rare, but it can lead to smoke or fire. So with so few confirmed cases, I didn't think it was credible to say, “This car will fail, and that one won't.” The more useful question was: which vehicles should we investigate first? I built an explainable risk ranking using patterns from past cases and vehicle-behaviour features from the Feature Store I'd built. When we later looked at evaluated vehicles that went on to fail, 93% had been in the top 2% of an earlier monthly ranking. I made the scoring a monthly workflow and deploy in cloud and built a web-workbench where specialists could examine the reasons behind each score. The model didn't make safety decisions for them; it helped them focus their investigations and decide what to check next.
+> At Li Auto, one of the hardest questions was how to spot potential battery safety problems before something serious happened. And thermal runaway is one of the cases. It is very rare, but it can lead to smoke or fire. So with so few confirmed cases, I didn't think it was credible to say, “This car will fail, and that one won't.” The more useful question was: which vehicles should we investigate first? I built an explainable risk ranking model using patterns from past cases and vehicle-behaviour features from the Feature Store I'd built. When we later looked at evaluated vehicles that went on to fail, 93% had been in the top 2% of an earlier monthly ranking. I made the scoring a monthly workflow and deploy in cloud and built a web-workbench where specialists could examine the reasons behind each score. The model didn't make safety decisions for them but it helped them focus their investigations and decide what to check next, narrowed down the risk list.
 
 For the evaluation, stakeholder process and difficult follow-ups, use the [risk-ranking follow-ups](li-auto-risk-ranking-followups.md).
 

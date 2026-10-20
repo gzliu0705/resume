@@ -35,19 +35,19 @@
 
 > I'm Wentworth Liu, a data scientist in Li Auto's Battery Intelligence team. I lead projects across battery health, safety and after-sales.
 >
-> Before moving into industry, I worked in computational materials research. It taught me to break down complex and abstract physical problems, work out what I could measure, and build models and tools to reach practical conclusions. I wanted to try that approach in other fields too. I've enjoyed making videos since high school, so content was a natural area for me to explore.
+> But before moving into industry, my work was on computational materials research. And that taught me how to break down complex and abstract physical problems, work out what I could measure, and use those measurements to build models and tools to find out practical answers. And I wanted to try that approach in other fields too. And since I've enjoyed making videos since high school, so content was a natural area for me to explore.
 >
-> At ByteDance, I applied that approach to a marketing question: which IPs should Fanqie's team keep promoting to bring in new users? I built a daily IP popularity model and dashboard. It helped the team look beyond video views, compare IPs, and see how people responded to them. The marketers used it to help decide what to promote next. That's where my interest in user behaviour really grew.
+> And that's why I chose my intern in Bytedance. Like at ByteDance, I applied that approach to a marketing question: which IPs should Fanqie's team keep promoting in order to bring in new users? I built a daily IP popularity model and dashboard, which helped the team compare IPs and design promoting strategies. And this experience was where my interest in user behaviour started.
 >
-> I then joined Li Auto because cars in China were becoming more like digital products, with frequent software updates and more data on how people use them. It was a chance to bring together my engineering background and my interest in behaviour. I also wanted to work in a setting where reliable data and careful model delivery really mattered. I worked on how driving and charging habits relate to battery health, and built an explainable risk ranking to help teams decide which vehicles to investigate first. That experience strengthened my modelling skills and taught me how to get models into everyday use.
+> Then I joined Li Auto because electrical vehicles in China were becoming more like digital products, with frequent software updates and massive data on how people use them. It was a chance to bring together my engineering background and my interest in behaviour. And I also wanted to work in an area where reliable data and careful model delivery really mattered. I worked on how driving and charging habits relate to battery health, and built an explainable risk ranking to help teams decide which vehicles to investigate first. That experience strengthened my modelling skills and taught me how to get models into everyday use.
 >
-> What draws me to MarketCast is the chance to return to marketing questions, but now with more experience in modelling, delivering tools people can use, and working across different teams.
+> What draws me to MarketCast is the chance that brings me back to marketing questions, but now with stronger modelling and delivering experience. And I am very happy to learn more about the role.
 
 **和 recruiter-call 版相比：**保留开头、研究中的问题拆解、两个项目的具体决策，以及「回到营销，但带着更强的建模和交付能力」这一结尾；补入本人强调的高中视频兴趣、Fanqie 拉新目标、用户行为主线与选择 Li Auto 的理由。风险排序这里只说帮助团队确定调查优先级；**质保成本预测属于电池寿命／OTA 项目，不能接在风险排序成果后面**。如果试讲过长，先把视频制作的句子留给追问，再缩短 Fanqie 的项目描述。
 
 ### 2. Why MarketCast / why this role?（以「分析能否影响决策」为主线）
 
-> What I find most rewarding as a data scientist is seeing my work help someone make a real decision. I mean, the result doesn't just stay on a page; someone uses it to decide what to do. The modelling matters, of course, because that's what makes the result worth trusting. At ByteDance, marketers used the IP index to help choose what to promote. At Li Auto, engineers and after-sales teams used my work to decide what to investigate. Those were the moments I enjoyed most.
+> What I find most rewarding as a data scientist is seeing my work help someone make a real decision. I mean, the result doesn't just stay on a page; someone uses it to decide what to do, it turns to be a actionable decision in a real bussiness world. The modelling matters, of course, because that's what makes the result worth trusting. At ByteDance, marketers used the IP index to help choose what to promote. At Li Auto, engineers and after-sales teams used my work to decide what to investigate. Those were the moments I enjoyed most.
 >
 > I've learned a lot in large companies, but I've also found that my part of the work is often one step in a much bigger process. Lately I've wanted to get closer to the question at the start: why does someone need this analysis, and what decision is it meant to help with? When I read this JD, the parts about scoping client projects and discussing the analysis with clients stood out to me. So did the chance to explore new datasets and work on different kinds of problems. I don't know yet exactly how that works day to day at MarketCast, but it's the kind of work I'm curious to learn more about—especially when the data can tell us something about how people behave.
 
@@ -155,15 +155,39 @@
 
 **下一轮请本人补两个细节：**① Fanqie 选一个确实回看过的 IP：什么活动、哪项信号先／后变化、营销同事对此提出什么问题；② 风险排序里售后同事曾问过的一个真实问题，或一次工作台展示如何因他们的反馈而改变。两个案例的总体做法已有材料，补上具体互动后会更有说服力。
 
-### C. 好奇心：从已有案例里找三个真实瞬间
+### C. 好奇心：不只追问数字，也追问数字背后的业务机制
 
-Recruiter 说的好奇心包括：关心同事的工作、喜欢弄懂系统为何如此运作、发现提问背后的真正诉求。准备时分别找：
+**先说自己的理解（两例共用，不必每次都完整背）：**
 
-1. **问问题背后的问题：**从「哪个视频数据好」追到「哪项 IP 推广值得继续」；或从「预测故障」追到「如何确定调查顺序」。
-2. **关心别人为什么这样工作：**营销人员如何判断推广对象，售后在调查前需要哪些证据，工程团队有什么不可牺牲的体验或实施约束。需要一段本人亲历的对话或反馈。
-3. **碰到异常主动追根究底：**Fanqie 某项外部指标异动；先确认业务定义，再与数据工程排查上游。具体错误机制、谁修复和是否重算，须先核实。[现有追问稿](fanqie-hiring-manager-followups.md)
+> To me, curiosity means not stopping at the first explanation. Sometimes a model looks right, but something about the result doesn't add up. Other times a business number drops, and I want to know what's changed behind it. I've had both experiences, at Li Auto and at ByteDance.
 
-不另造「我天生好奇」的独立故事；每个例子都要能回答：我为什么继续追问、问了谁、发现什么、改变了什么。
+这里不说「靠好奇心就能快速精通任何行业」。好奇心的实际作用是驱使自己核对数据、学习领域知识、理解同事面临的约束，最后把分析做成能帮助他们调查或选择的工具。Li Auto 和汽水音乐两个例子分别回答「不满足于看似有效的答案」与「追问业务下滑背后的人群变化」。
+
+#### 例子一：Li Auto——模型有用，但为什么分数的含义在变？
+
+> In one Li Auto project, one or two cars from the same model had a serious battery failure. Our risk model had ranked them highly, and their usage data looked unusual. That gave us a useful way to find cars to investigate. But it didn't answer the question that bothered me: why had these batteries failed? I wasn't comfortable saying it was because of the way people drove or charged. The data couldn't tell us that on its own.
+>
+> Then another two or three cars failed. Their usage-risk scores weren't as high as the first ones. I thought, if the behaviour looks less extreme but the same thing is happening, what else are we missing? I started looking at when the cars were made, not just how they had been used. We found that the failed cars came from the same production batch. That gave us a different question to take to the supplier and after-sales teams: could something about this batch be making the batteries more vulnerable over time?
+>
+> As more cases came in, we looked at how the scores of failed cars related to time, and fitted a curve to help narrow down which cars in that batch deserved a closer look. We also talked to the battery specialists about a possible physical explanation inside the cell. That part was still a hypothesis, not something the model could prove.
+>
+> What I remember most is that the model was doing something useful, but the later cases made me question *why* it was working. Following that question took us beyond the usage data and into a joint investigation with other teams. We used the work to focus the vehicles for review. We didn't see another failure reported from that batch over the following months, though I wouldn't say the analysis alone caused that.
+
+**图 1 放置位置：**上段第三段 *“We also talked to the battery specialists about a possible physical explanation inside the cell”* 后；如面试官好奇机理，可以口头补一句「我们怀疑电芯内部某个拐角处有间隙，随着使用可能发生局部沉积并增加短路风险」，不要让营销背景面试官承担理解三层截面结构的负担。内部可对照 [图 1：卷绕最内圈拐角间隙 → 锂沉积／枝晶或裂纹 → 潜在内短路](../../../SWD机理.jpg)。图示是机理假设，不是该批次拆解验证；图带水印且披露权限不明，**仅供自己理解，不在面试直接展示**。源图仍位于 `cv/SWD机理.jpg`。
+
+**需核对才能深化技术追问：**后期是「不同车辆在失效前的评分，随失效时间变晚而降低」，还是「每辆车的评分随时间下降」？用生产日期、装车日期还是使用开始日对齐？二次曲线基于多少失效案例，能否与同批次未失效车辆区分？机理团队有无实际物证？后续售后／供应商具体采取了什么措施？这段口语稿只说发现线索、拟合辅助筛查、提出机理假设及观察到数月无新增，不把曲线当作已验证的定律，亦不把无新增等同于已证明「阻止失效」。原有风险模型的 93%／前 2% 是**整体失效案例覆盖指标**，不在这个批次故事中重新套用。[Li Auto 新口述](../../../evidence/projects/li-auto/li_auto_project_answers.md)
+
+#### 例子二：ByteDance 汽水音乐——下滑的不只是一个数字，观看的人也可能变了
+
+> At ByteDance, I also looked at new-user acquisition for Qishui Music. The team could see fewer new activations linked to its promotional videos. That result alone didn't tell us where things had changed. So I went back through the parts we could actually measure: who watched the promotional videos, and how many new activations were linked to them. We couldn't see every step, including the download in the app store. Looking only at the overall numbers still left me with a question: were the videos reaching fewer people, or were they reaching more people who already had the app?
+>
+> I looked at the viewers' existing-app status and found that the share who already had Qishui was rising. They could still watch and enjoy a video, but they couldn't activate as *new* users again. That gave us a possible explanation for the drop, but I didn't want to stop at another overall average. Different kinds of videos can reach very different audiences. If their mix changes, an overall trend can hide what's happening within each group. So I broke the analysis down by content and creator category. Some categories were reaching a lot of existing users; others still reached people without the app and showed more potential for new activations.
+>
+> The useful question then became, “Where can we still reach new people?” I shared the findings with the marketing team. They reduced routine promotion in more saturated categories and tried others with more room to grow. I wasn't involved in the final results review, so I can't claim that this increased activations. What interested me was that the drop only started to make sense when I stopped looking at the total and asked who was behind it.
+
+**事实边界：**现有记录确认新用户激活下滑、观看人群已安装比例上升、按垂类分析及团队调整投放方向；但「先按观看→链接→激活逐段核查」的具体检查顺序和链接点击指标尚无本人确认，所以正文只写回到**确实可测**的观看人群与锚点关联激活，不说亲眼观察到应用商店下载或逐人完整转化链路。按类别拆分是为了排查总体变化是否掩盖群组差异，不能在没有组内趋势反转证据时称作已经发现 *Simpson's paradox*；若真有反转例子，再补哪两组、哪些比例及混合权重。谁最先提出饱和假设尚不明确，勿编造「同事都认为素材疲劳」。没有经确认的最终 uplift／ROI。[汽水项目答复](../../../evidence/projects/bytedance/bytedance_project_answers.md)
+
+**面试用法：**如果问 *“How do you approach something unexpected?”*，先讲 Li Auto；如果问 *“How do you understand the question behind the question?”*，用汽水音乐。若只问一句 *“Are you curious?”*，用开头两三句＋其中一个故事，不要一口气讲完两个。你还可以自然补一句你向机理／供应商、售后或营销同事追问了什么；**实际对话尚未记录，不要编造引语**。
 
 ### D. 技术与咨询式问题定义：追问时的统一回答顺序
 
