@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="消费降级的因果审查与可反复使用的思维训练。">
+  <title>消费降级与思维训练 · 一份因果审查笔记</title>
+  <style>
+    :root { --paper: #f7f5ef; --surface: #fffefa; --ink: #172d35; --muted: #5d6d70; --line: #dddeda; --teal: #17675f; --teal-soft: #eaf2ed; --gold: #b1843e; --gold-soft: #f6efdf; --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.95 var(--sans); -webkit-font-smoothing: antialiased; }
+    ::selection { background: #d7e7db; }
+    a { color: var(--teal); text-underline-offset: 4px; }
+    a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+    button, textarea { font: inherit; }
+    .reading-progress { position: fixed; inset: 0 auto auto 0; height: 3px; width: 0; z-index: 10; background: var(--teal); }
+    .skip-link { position: fixed; top: 8px; left: 12px; z-index: 20; transform: translateY(-160%); padding: 8px 16px; background: var(--surface); }
+    .skip-link:focus { transform: translateY(0); }
+    .masthead { max-width: 1280px; margin: auto; padding: 25px 40px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); gap: 16px; }
+    .brand { font-size: 13px; letter-spacing: .17em; font-weight: 700; }
+    .brand-mark { display: inline-block; width: 9px; height: 9px; background: var(--teal); margin-right: 11px; transform: rotate(45deg); }
+    .top-meta { display: flex; align-items: center; gap: 22px; font-size: 12px; color: var(--muted); }
+    .print-button { border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; color: var(--ink); background: transparent; font-size: 12px; cursor: pointer; }
+    .print-button:hover { background: var(--surface); border-color: var(--teal); }
+    .hero { max-width: 1120px; margin: auto; padding: 67px 40px 58px; }
+    .eyebrow { color: var(--teal); font-size: 11px; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; }
+    h1 { margin: 19px 0 23px; font: 700 clamp(38px, 5.3vw, 66px)/1.3 var(--serif); letter-spacing: -.04em; }
+    h1 span { display: block; color: var(--teal); }
+    .hero-description { max-width: 730px; color: var(--muted); font-size: 17px; line-height: 1.95; margin-bottom: 26px; }
+    .hero-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 12px; }
+    .tag { border: 1px solid var(--line); padding: 3px 10px; border-radius: 3px; color: var(--muted); }
+    .start-link { font-weight: 700; text-decoration: none; }
+    .overview { max-width: 1040px; margin: 0 auto 56px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); }
+    .overview-item { padding: 24px 27px 26px; }
+    .overview-item + .overview-item { border-left: 1px solid var(--line); }
+    .overview-number { display: block; color: var(--gold); font: italic 25px/1.3 Georgia, serif; margin-bottom: 10px; }
+    .overview-item h2 { font-size: 16px; margin: 0 0 6px; }
+    .overview-item p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.85; }
+    .layout { max-width: 1120px; padding: 0 40px; margin: auto; display: grid; grid-template-columns: 202px minmax(0, 1fr); gap: 54px; align-items: start; }
+    .sidebar { position: sticky; top: 30px; }
+    .toc-label { margin: 0 0 16px; font-size: 11px; color: var(--muted); letter-spacing: .18em; }
+    .toc { display: grid; gap: 4px; }
+    .toc a { display: flex; align-items: baseline; gap: 11px; text-decoration: none; padding: 7px 9px; border-left: 2px solid transparent; color: var(--muted); font-size: 12px; line-height: 1.65; transition: background .15s, color .15s; }
+    .toc a span { color: #899597; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .toc a:hover, .toc a.active { color: var(--teal); border-left-color: var(--teal); background: var(--teal-soft); }
+    .sidebar-note { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 18px; font-size: 12px; line-height: 1.9; color: var(--muted); }
+    .sidebar-note strong { display: block; color: var(--ink); margin-bottom: 7px; }
+    .article { min-width: 0; }
+    .lead { margin: 0 0 23px; font-size: 19px; line-height: 1.85; }
+    .verdict { border-left: 3px solid var(--teal); padding: 19px 23px; background: var(--teal-soft); margin: 24px 0 36px; }
+    .verdict p { margin: 0; }
+    .verdict ol { padding-left: 21px; margin: 12px 0 0; }
+    .section { border-top: 1px solid var(--line); padding: 33px 0 26px; }
+    .section-heading { display: flex; align-items: flex-start; gap: 17px; margin-bottom: 20px; }
+    .section-number { color: var(--gold); font: italic 27px/1.45 Georgia, serif; flex-shrink: 0; }
+    h2 { font: 700 25px/1.55 var(--serif); margin: 0; letter-spacing: -.025em; }
+    h3 { font-size: 17px; line-height: 1.65; margin: 25px 0 11px; }
+    p { margin: 13px 0; }
+    ul, ol { padding-left: 23px; margin: 14px 0; }
+    li { padding-left: 3px; margin: 7px 0; }
+    strong { font-weight: 650; }
+    blockquote { margin: 22px 0; padding: 17px 23px; background: var(--surface); border-left: 2px solid var(--gold); color: #334c51; }
+    blockquote p { margin: 0; }
+    .takeaway { margin: 23px 0 12px; color: var(--teal); font-weight: 650; }
+    .note { font-size: 13px; color: var(--muted); }
+    .citation { font-size: 11px; font-weight: 700; text-decoration: none; vertical-align: super; margin-left: 3px; white-space: nowrap; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 21px 0; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.85; text-align: left; }
+    caption { text-align: left; padding: 13px 16px; font-weight: 650; color: var(--teal); border-bottom: 1px solid var(--line); }
+    th, td { padding: 13px 15px; vertical-align: top; }
+    th { background: #edf1eb; color: var(--ink); font-weight: 650; }
+    tbody tr + tr td { border-top: 1px solid var(--line); }
+    tbody td:first-child { font-weight: 600; width: 26%; }
+    .data-strip { background: var(--surface); border: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; margin: 22px 0 10px; border-radius: 4px; }
+    .data-item { padding: 19px 22px; }
+    .data-item + .data-item { border-left: 1px solid var(--line); }
+    .data-value { display: block; font: 34px/1.35 Georgia, serif; color: var(--teal); margin: 3px 0; }
+    .data-label { font-size: 12px; color: var(--muted); }
+    .formula { text-align: center; padding: 18px; margin: 20px 0; background: var(--gold-soft); border-radius: 4px; font-size: 16px; font-weight: 650; }
+    .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 22px 0; }
+    .path { border: 1px solid var(--line); border-top: 3px solid var(--gold); padding: 18px 20px; background: var(--surface); border-radius: 3px; }
+    .path.good { border-top-color: var(--teal); }
+    .path-label { color: var(--muted); font-size: 10px; letter-spacing: .1em; }
+    .path h3 { margin: 5px 0 15px; }
+    .flow { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+    .flow li { margin: 0; padding: 0; }
+    .flow li + li::before { content: "↓"; display: block; color: var(--gold); margin: 5px 0; }
+    .good .flow li + li::before { color: var(--teal); }
+    .mechanism { margin: 22px 0; border: 1px solid var(--line); border-radius: 4px; padding: 19px 22px; background: var(--surface); }
+    .mechanism-title { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .12em; margin-bottom: 12px; }
+    .mechanism-flow { display: flex; flex-wrap: wrap; gap: 7px 10px; align-items: center; font-size: 13px; line-height: 1.8; }
+    .mechanism-flow span:not(.arrow) { background: var(--teal-soft); padding: 5px 10px; border-radius: 3px; }
+    .arrow { color: var(--gold); }
+    .exercise { margin: 21px 0; padding: 19px 22px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+    .exercise-header { display: flex; gap: 12px; align-items: baseline; margin-bottom: 9px; }
+    .exercise-header span { color: var(--gold); font: italic 20px/1.5 Georgia, serif; }
+    .exercise-header h3 { margin: 0; }
+    .exercise p:last-child, .exercise ul:last-child { margin-bottom: 0; }
+    .worksheet { background: var(--teal-soft); padding: 24px; border-radius: 4px; margin: 26px 0; }
+    .worksheet h3 { margin-top: 0; }
+    .worksheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; margin-top: 20px; }
+    .worksheet label { display: block; font-size: 12px; font-weight: 650; margin-bottom: 7px; }
+    .worksheet textarea { display: block; width: 100%; min-height: 105px; border: 1px solid #c6d6cc; border-radius: 3px; resize: vertical; padding: 11px 12px; font-size: 13px; line-height: 1.85; background: var(--surface); color: var(--ink); overflow: hidden; }
+    .worksheet textarea::placeholder { color: #89928e; }
+    .worksheet-status { font-size: 11px; color: var(--muted); margin-top: 15px; }
+    .closing { margin: 26px 0 12px; padding: 25px 0 6px; border-top: 2px solid var(--ink); font: 700 22px/1.9 var(--serif); }
+    .references { padding-top: 31px; margin-top: 18px; border-top: 1px solid var(--line); }
+    .references h2 { font-size: 20px; }
+    .references ol { padding-left: 22px; font-size: 12px; color: var(--muted); }
+    .references li { padding: 7px 0 7px 5px; }
+    .references a { text-decoration: none; }
+    .references a:hover { text-decoration: underline; }
+    .references li:target { background: var(--gold-soft); }
+    .footer { max-width: 1040px; margin: 45px auto 0; border-top: 1px solid var(--line); padding: 24px 0 32px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .footer a { text-decoration: none; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 160px minmax(0, 1fr); gap: 30px; padding: 0 28px; } .hero { padding: 48px 28px 38px; } .overview { margin: 0 28px 40px; } .overview-item { padding: 19px; } .masthead { padding: 20px 28px; } .footer { margin-left: 28px; margin-right: 28px; } h2 { font-size: 23px; } .paths { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { body { font-size: 15px; } .masthead { padding: 18px 20px; } .brand { font-size: 11px; letter-spacing: .1em; } .top-meta { gap: 10px; } .top-meta time { display: none; } .hero { padding: 39px 20px 30px; } h1 { font-size: 39px; } .hero-description { font-size: 15px; } .overview { margin: 0 20px 30px; grid-template-columns: 1fr; } .overview-item { padding: 16px 4px; display: grid; grid-template-columns: 32px 1fr; gap: 0 12px; } .overview-item + .overview-item { border-left: 0; border-top: 1px solid var(--line); } .overview-number { grid-row: span 2; margin: 0; font-size: 22px; } .overview-item p { grid-column: 2; } .layout { display: block; padding: 0 20px; } .sidebar { position: static; margin-bottom: 30px; } .toc { grid-template-columns: 1fr 1fr; gap: 3px 10px; } .toc a { padding: 7px 6px; } .toc-label { margin-bottom: 10px; } .sidebar-note { display: none; } .lead { font-size: 17px; } .verdict { padding: 17px 18px; } .section { padding: 27px 0 22px; } .section-heading { gap: 11px; } h2 { font-size: 23px; } .section-number { font-size: 25px; } .table-wrap table { min-width: 470px; } .data-item { padding: 15px; } .data-value { font-size: 29px; } .worksheet { padding: 20px 16px; } .worksheet-grid { grid-template-columns: 1fr; } .exercise { padding: 17px; } .closing { font-size: 20px; } .footer { margin: 33px 20px 0; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .toc a { transition: none; } }
+    @media print { @page { margin: 18mm 15mm; } body { background: #fff; font-size: 10.5pt; line-height: 1.8; } .reading-progress, .skip-link, .sidebar, .print-button, .start-link, .worksheet-status, .footer a { display: none !important; } .masthead { padding: 0 0 10px; } .top-meta time { display: inline; } .hero { padding: 25px 0; } h1 { font-size: 32pt; } .hero-description { font-size: 11pt; } .overview { margin-bottom: 22px; } .overview-item { padding: 14px; } .layout { display: block; padding: 0; } .section { padding: 21px 0 15px; } .section-heading, h3 { break-after: avoid; } h2 { font-size: 17pt; } .lead { font-size: 12pt; } .table-wrap { overflow: visible; } .table-wrap table { min-width: 0; font-size: 9pt; } tr, .data-strip, .path, .exercise { break-inside: avoid; } .paths, .worksheet-grid { grid-template-columns: 1fr 1fr; } .worksheet textarea { resize: none; font-size: 9pt; min-height: 70px; } .worksheet { padding: 18px; } .closing { font-size: 14pt; } .footer { margin-top: 25px; padding-bottom: 0; } a { color: inherit; } .references ol { font-size: 9pt; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  </style>
+</head>
+<body id="top">
+  <div class="reading-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">跳至正文</a>
+  <header class="masthead"><div class="brand"><span class="brand-mark" aria-hidden="true"></span>思考笔记 / THINKING NOTES</div><div class="top-meta"><time datetime="2026-11-17">2026.11.17</time><button class="print-button" type="button" id="print-button">打印 / 导出 PDF</button></div></header>
+  <div class="hero"><div class="eyebrow">Economy · Causality · Thinking Practice</div><h1>消费降级，<span>不是一条必然的死循环。</span></h1><p class="hero-description">从“大家为什么少花钱”出发，审查收入预期、企业降价与经济循环之间的因果关系。保留有价值的直觉，修正过早的结论，再把这次讨论变成一套可以反复使用的思维练习。</p><div class="hero-footer"><span class="tag">论点审查</span><span class="tag">8 个分析层次</span><span class="tag">5 组思维练习</span><a class="start-link" href="#main">开始阅读 ↘</a></div></div>
+  <div class="overview" aria-label="三个关键修正"><div class="overview-item"><span class="overview-number">01</span><h2>少花钱 ≠ 生活变差</h2><p>先区分支出下降、低价替代与被迫放弃消费。</p></div><div class="overview-item"><span class="overview-number">02</span><h2>降价 ≠ 必然压工资</h2><p>需要检查成本、销量、生产率和岗位变化。</p></div><div class="overview-item"><span class="overview-number">03</span><h2>经济 ≠ 固定的钱池</h2><p>不要把货币、收入和真实财富混为一谈。</p></div></div>
+  <div class="layout">
+    <aside class="sidebar" aria-label="文章导航"><p class="toc-label">阅读路线 / CONTENTS</p><nav class="toc"><a href="#section-1"><span>01</span>值得保留的思考</a><a href="#section-2"><span>02</span>重新定义消费降级</a><a href="#section-3"><span>03</span>拆开“兜里的钱”</a><a href="#section-4"><span>04</span>企业降价的两条路</a><a href="#section-5"><span>05</span>固定钱池的漏洞</a><a href="#section-6"><span>06</span>不必克服人性的出路</a><a href="#section-7"><span>07</span>未来的条件情景</a><a href="#section-8"><span>08</span>把讨论变成思维训练</a><a href="#references"><span>↗</span>资料依据与边界</a></nav><div class="sidebar-note"><strong>读完带走一个问题</strong>不是“这个故事讲得通吗”，而是“什么证据能把它与另一个讲得通的故事区分开？”</div></aside>
+    <main class="article" id="main">
+      <p class="lead"><strong>你的思考抓住了一个真实的风险机制，但还不足以推出“经济只能靠外部财富，否则必然陷入死局”。</strong></p>
+      <p>这份笔记保留你的主线，逐层修正，而不是直接推翻它。重点不是否认消费收缩的风险，而是检查：这个机制在什么条件下成立，又在什么地方被过早地推广了。</p>
+      <div class="verdict"><p><strong>最关键的三个问题</strong></p><ol><li>把“花钱减少”“买得更便宜”和“生活水平下降”混在了一起。</li><li>把“企业降价”过快推成“压工资、减岗位”。</li><li>把经济理解成了一个固定的钱池，忽略了财富创造、投资、政府和金融体系。</li></ol></div>
+
+      <section class="section" id="section-1" aria-labelledby="heading-1">
+        <div class="section-heading"><span class="section-number">01</span><h2 id="heading-1">哪些地方想得很好？</h2></div>
+        <p>你做了三件值得保留的事：</p>
+        <ul><li><strong>先定义问题。</strong>你没有直接从“消费降级”这个标签跳到结论。</li><li><strong>把预期纳入分析。</strong>你意识到，人不是只根据今天有多少钱消费，还会考虑未来收入是否可靠。</li><li><strong>看到相互反馈。</strong>居民少消费可能影响企业收入，企业收缩又可能影响居民收入。这比单纯归因于“大家没钱了”更进一步。</li></ul>
+        <div class="mechanism"><div class="mechanism-title">你抓住的风险机制</div><div class="mechanism-flow"><span>收入预期变差</span><span class="arrow" aria-hidden="true">→</span><span>居民减少消费</span><span class="arrow" aria-hidden="true">→</span><span>企业收入受压</span><span class="arrow" aria-hidden="true">→</span><span>投资与用工收缩</span><span class="arrow" aria-hidden="true">↻</span></div><p class="note">这是待检验的反馈链，不是无条件成立的定律。</p></div>
+        <p>你描述的反馈，与经济学中的“节俭悖论”接近：在需求不足的情况下，个人增加储蓄是合理的，但如果很多人同时减少消费，而其他支出没有补上，就可能降低整体收入。不过，它是<strong>有成立条件的机制，不是省钱必然导致衰退的定律</strong>。<a class="citation" href="#ref-1" aria-label="资料依据 1">[1]</a></p>
+        <p class="takeaway">你的前半段是一条有解释力的假说；问题主要出在后半段，把“可能自我强化”推成了“必然无解”。</p>
+      </section>
+
+      <section class="section" id="section-2" aria-labelledby="heading-2">
+        <div class="section-heading"><span class="section-number">02</span><h2 id="heading-2">少花钱，不一定是消费降级</h2></div>
+        <p>你的两种定义，实际上可以产生很不同的结果：</p>
+        <div class="table-wrap"><table><caption>把行为与结果分开</caption><thead><tr><th scope="col">行为</th><th scope="col">可能发生了什么</th><th scope="col">是否意味着生活变差</th></tr></thead><tbody><tr><td>原来能负担的必要消费，现在负担不起</td><td>购买力下降</td><td>很可能是</td></tr><tr><td>同样质量、数量的东西，买得更便宜</td><td>效率提高、替代选择增加</td><td>不一定，甚至更好</td></tr><tr><td>不再买自己本来就不需要的东西</td><td>偏好变化、减少浪费</td><td>不一定</td></tr><tr><td>商品买少了，但服务支出增加</td><td>消费结构变化</td><td>不能直接判断</td></tr></tbody></table></div>
+        <blockquote><p>假设收入不变，同样性能的家电从 5000 元降到 3000 元，你少花了 2000 元，却没有少获得任何功能。你真的“降级”了吗？</p></blockquote>
+        <p>因此，建议把问题拆成两个：</p>
+        <ul><li><strong>居民是否减少了消费支出？</strong></li><li><strong>居民是否因为预算约束，放弃了原本想获得的商品、服务或品质？</strong></li></ul>
+        <p>前者是支出问题，后者更接近生活水平问题。不能直接画等号。</p>
+        <div class="data-strip" aria-label="2025年全国居民收入与消费数据"><div class="data-item"><span class="data-label">人均可支配收入 · 实际增长</span><strong class="data-value">5.0%</strong><span class="data-label">2025 年，全国居民</span></div><div class="data-item"><span class="data-label">人均消费支出 · 实际增长</span><strong class="data-value">4.4%</strong><span class="data-label">2025 年，全国居民</span></div></div>
+        <p>国家统计局公布的 <strong>2025 年</strong>数据中，全国居民人均可支配收入实际增长 5.0%，人均消费支出实际增长 4.4%。这不能否定某些群体收入下降、某些品类转向低价，但意味着“大家的钱都越来越少、总支出都在下降”不能当作已经证实的总体事实。<a class="citation" href="#ref-2" aria-label="资料依据 2">[2]</a></p>
+        <p class="note">这里使用有明确年份的数据作概念校准，不把它当作所有群体的情况，也不声称它是当前最新一期数据。</p>
+        <p class="takeaway">平均增长可以与部分人变困难并存；部分人的困难，也不能自动代表整体。</p>
+      </section>
+
+      <section class="section" id="section-3" aria-labelledby="heading-3">
+        <div class="section-heading"><span class="section-number">03</span><h2 id="heading-3">“兜里的钱”的直觉对，概念需要分开</h2></div>
+        <p>你说的“现金流”，实际装进了几个不同变量。这是概念上的区别，不只是术语纠正。</p>
+        <div class="table-wrap"><table><caption>支付能力、收入预期与资产负债</caption><thead><tr><th scope="col">变量</th><th scope="col">对应的问题</th></tr></thead><tbody><tr><td>流动资产：现金、存款等</td><td>今天能直接拿出多少钱？</td></tr><tr><td>当前收入与必要支出</td><td>每个月实际能剩下多少钱？</td></tr><tr><td>预期未来收入</td><td>以后预计还能挣多少？</td></tr><tr><td>收入不确定性</td><td>这些收入有多可靠？</td></tr><tr><td>净资产：资产减负债</td><td>扣掉欠款后，真正拥有多少？</td></tr></tbody></table></div>
+        <p>例如，<strong>“未来预计收入下降”和“预计收入不变，但失业风险上升”不是同一回事</strong>。后者也可能让人增加安全储备、减少消费；类似的预防性储蓄动机，也是需求刺激未必立即转化为消费的原因。<a class="citation" href="#ref-1" aria-label="资料依据 1">[1]</a></p>
+        <p>你对房子的“安全线”理解很有价值，但需要补上负债：</p>
+        <blockquote><p>假设房子价值 300 万元、剩余贷款 200 万元，净资产是 100 万元。房子跌到 250 万元，而贷款本金没有同步下降，净资产就变成了 50 万元。</p></blockquote>
+        <p>这是一个假设例子，但说明了为什么资产价格下跌与债务结合，可能比商品降价更危险。BIS 的历史研究也发现，房地产价格下跌与私人债务的相互作用，比单纯商品和服务价格下跌，与经济收缩有更强的联系。<a class="citation" href="#ref-3" aria-label="资料依据 3">[3]</a></p>
+        <p>不过，也要保留另一面：房价下降可能损害已有房者的财富感，却降低尚未购房者的购房成本。</p>
+        <p class="takeaway">总体影响不能只观察其中一方。</p>
+      </section>
+
+      <section class="section" id="section-4" aria-labelledby="heading-4">
+        <div class="section-heading"><span class="section-number">04</span><h2 id="heading-4">企业的路不只有“高价”与“低价”</h2></div>
+        <p>你列出的“高价少卖”和“低价多卖”，确实是两种经营方式，但企业还可以改变成本、质量、产品组合和服务。</p>
+        <div class="formula">利润 ≈（售价 − 单位成本）× 销量 − 固定成本</div>
+        <p>这是一个简化关系。降价是否压缩利润，要看成本和销量如何变化，而不是只看售价。</p>
+        <div class="paths"><div class="path"><div class="path-label">PATH A · 你的主要假说</div><h3>需求不足型降价</h3><ol class="flow"><li>消费者减少购买</li><li>企业争取有限订单而降价</li><li>成本降不下来，销量也补不上</li><li>利润与投资受压，可能影响就业和收入</li></ol></div><div class="path good"><div class="path-label">PATH B · 需要保留的另一种解释</div><h3>效率提高型降价</h3><ol class="flow"><li>生产、物流或组织效率提高</li><li>单位成本下降</li><li>企业可以降价</li><li>消费者实际购买力提高</li></ol></div></div>
+        <p>BIS 研究明确区分了这些机制：供给改善引起的降价，可以与收入、产出增长并存；因此不能仅凭“越来越便宜”，判断经济越来越差。<a class="citation" href="#ref-3" aria-label="资料依据 3">[3]</a></p>
+        <p>你原来的箭头是：</p><blockquote><p>内卷 → 更低人力成本 → 更少岗位</p></blockquote>
+        <p>建议改成：</p><blockquote><p><strong>在需求不足、降价主要依赖压缩劳动报酬，而且销量扩大与其他岗位增长不足以抵消时，竞争可能进一步削弱劳动收入。</strong></p></blockquote>
+        <p>这句话没那么痛快，但更准确。同样，“车子是必需品”也不宜作为普遍前提：对某些人，交通是必需的，但买新车、换车未必是。</p>
+        <p class="takeaway">从售价到利润，再到工资与就业，每一步都需要单独检查。</p>
+      </section>
+
+      <section class="section" id="section-5" aria-labelledby="heading-5">
+        <div class="section-heading"><span class="section-number">05</span><h2 id="heading-5">最大的漏洞：经济不是固定的钱池</h2></div>
+        <p>你说：“一旦没有外面的钱，似乎就没有办法了。”这里需要区分三件事：<strong>货币、收入和真实财富。</strong></p>
+        <h3>1. 真实财富不只是从别人那里拿到钱</h3>
+        <blockquote><p>一个没有对外贸易的小社会，通过更好的工具和分工，在相同工时下能生产更多食物、提供更多服务。即使没有外部资金流入，它的实际生活水平仍然可能提高。</p></blockquote>
+        <p>这个思想实验说明：<strong>外部市场可以扩大需求，但并不是财富增长唯一的逻辑来源。</strong></p>
+        <h3>2. 货币存量也不是固定不变的</h3>
+        <p>英格兰银行对现代货币体系的说明指出，商业银行发放贷款会创造存款货币。因此，现代经济并不是大家围着一笔永远不变的钱交易。<a class="citation" href="#ref-4" aria-label="资料依据 4">[4]</a></p>
+        <p>但反过来，<strong>创造更多货币也不等于创造同等数量的真实财富</strong>：多一笔贷款，不会自动多出同等价值的商品、服务和有效产能。</p>
+        <h3>3. 钱少流通，不等于钱消失</h3>
+        <p>你观察到的，更准确地说可能是“大家减少支出，使其他人的收入减少”，而不是“大家不花钱，所以市场上的货币存量必然减少”。</p>
+        <p>钱留在账户里，与钱不存在，是不同的事。储蓄是否造成需求缺口，还要看它有没有被有效投资等支出承接；这也是节俭悖论需要区分短期和长期的原因。<a class="citation" href="#ref-1" aria-label="资料依据 1">[1]</a></p>
+        <div class="table-wrap"><table><caption>2025 年对经济增长的贡献率，不是 GDP 占比</caption><thead><tr><th scope="col">支出组成</th><th scope="col">对当年经济增长的贡献率</th></tr></thead><tbody><tr><td>最终消费支出</td><td>52.0%</td></tr><tr><td>资本形成总额</td><td>15.3%</td></tr><tr><td>货物和服务净出口</td><td>32.7%</td></tr></tbody></table></div>
+        <p>中国的数据也不支持“增长只靠赚外面的钱”这一简化模型。上表是<strong>对当年增长的贡献率，不是 GDP 占比，也不能据此概括所有历史时期</strong>；但它足以提醒我们，国内消费和投资不能从模型里省略。<a class="citation" href="#ref-5" aria-label="资料依据 5">[5]</a></p>
+        <p class="takeaway">不要把“需要有人承接需求”，误写成“必须由国外带来财富”。</p>
+      </section>
+
+      <section class="section" id="section-6" aria-labelledby="heading-6">
+        <div class="section-heading"><span class="section-number">06</span><h2 id="heading-6">出路不必依赖消费者买贵的、企业发善心</h2></div>
+        <p>你提出的第二条路是：“大家愿意多花钱，企业提高利润，再分给工人。”你也立即看到了它的难点。这很好，但这个方案不是唯一的内部循环方式。</p>
+        <blockquote><p><strong>健康循环不要求消费者主动买贵，而要求居民有更可靠的购买力，企业能通过创造价值获得回报。</strong></p></blockquote>
+        <p>你的模型至少还应加入政府和金融体系。可能的作用点包括：</p>
+        <ul><li><strong>减轻居民必须自行承担的风险。</strong>如果医疗、养老、失业等保障更可靠，居民为未来准备的安全储备可能减少。IMF 对中国消费增长的分析，也把提高社会支出、完善保障列为重要方向。<a class="citation" href="#ref-6" aria-label="资料依据 6，依据检索摘要">[6]</a></li><li><strong>在私人需求不足时承接需求。</strong>政府购买、减税或转移支付可以成为支出来源，不必等待所有家庭和企业同时改变预期。<a class="citation" href="#ref-1" aria-label="资料依据 1">[1]</a></li><li><strong>提高生产率，而不是只压劳动报酬。</strong>你的模型应允许“商品更便宜、实际收入更高”同时发生，而不把它排除在外。<a class="citation" href="#ref-3" aria-label="资料依据 3">[3]</a></li><li><strong>讨论收入如何分配，而不仅是企业利润有多高。</strong>“企业利润增加”与“劳动者收入增加”之间，需要单独分析传导机制，不能直接连起来。</li></ul>
+        <p>这些也不是免费或必然有效的办法：财政有成本，投资可能低效，转移支付也可能被储蓄或用于还债。<a class="citation" href="#ref-1" aria-label="资料依据 1">[1]</a></p>
+        <p>但它们说明，问题更接近：</p><blockquote><p>如何改变风险、激励、分配与需求承接机制？</p></blockquote><p>而不是：</p><blockquote><p>如何让所有人克服人性？</p></blockquote>
+        <p class="takeaway">找到国内尚未满足的需求，也属于寻找增量。“增量市场”不一定等于“国外市场”。</p>
+      </section>
+
+      <section class="section" id="section-7" aria-labelledby="heading-7">
+        <div class="section-heading"><span class="section-number">07</span><h2 id="heading-7">未来：用条件情景，而不是一个结局</h2></div>
+        <p>可以用你的模型构造三个情景。<strong>它们不是预测，而是检验框架。</strong></p>
+        <div class="table-wrap"><table><caption>不同机制，导向不同结果</caption><thead><tr><th scope="col">情景</th><th scope="col">关键条件</th><th scope="col">应关注的结果</th></tr></thead><tbody><tr><td>效率改善</td><td>成本下降，实际收入稳定或提高</td><td>少花钱，但生活不变差</td></tr><tr><td>收缩强化</td><td>收入预期走弱，债务压力大，其他需求补不上</td><td>消费、投资与就业相互拖累</td></tr><tr><td>结构分化</td><td>不同群体、行业的收入与需求变化不同</td><td>有的行业增长，有的行业困难</td></tr></tbody></table></div>
+        <p>这三个情景分别对应你需要区分的供给改善、需求不足和群体差异，而不能只看“低价商品多了”。<a class="citation" href="#ref-2" aria-label="资料依据 2">[2]</a><a class="citation" href="#ref-3" aria-label="资料依据 3">[3]</a></p>
+        <p><strong>反馈循环也不等于无限恶化。</strong>你画出了一个自我强化方向，但还没有证明它的强度、持续时间，以及是否存在抵消力量。</p>
+        <p class="takeaway">画出方向之后，还要检查强度、时间和反向作用。</p>
+      </section>
+      <section class="section" id="section-8" aria-labelledby="heading-8">
+        <div class="section-heading"><span class="section-number">08</span><h2 id="heading-8">给每根箭头，加上条件和证据</h2></div>
+        <p>你现在不缺“把故事讲通”的能力，下一步更值得训练的是：<strong>判断一个讲得通的故事，是否真的解释了现实。</strong></p>
+        <div class="exercise"><div class="exercise-header"><span>01</span><h3>区分观察、机制假说和总体结论</h3></div><ul><li><strong>观察：</strong>我身边有人减少了非必要消费。</li><li><strong>假说：</strong>他们担心未来收入。</li><li><strong>总体结论：</strong>全国消费变化主要由收入预期下降驱动。</li></ul><p>三句话的证据要求不同。不要让第一句话未经检验就承担第三句话。</p></div>
+        <div class="exercise"><div class="exercise-header"><span>02</span><h3>每看到“必然”，追问成立条件</h3></div><p>拿“企业降价，必然导致员工收入下降”练习：</p><ul><li>降价是因为成本降低，还是订单不足？</li><li>销量有没有扩大？利润真的下降了吗？</li><li>减少的是哪个岗位，其他岗位有没有增加？</li><li>这是单个企业、一个行业，还是整个经济？</li></ul><p><strong>把“必然”改成“在什么条件下”，往往就是思考精度提升的开始。</strong></p></div>
+        <div class="exercise"><div class="exercise-header"><span>03</span><h3>至少写三个竞争性解释</h3></div><p>对于“大家买便宜的”，先不要只选“没钱了”。写下：</p><ul><li>收入或收入预期变差；</li><li>同等质量的低价替代品增加；</li><li>消费偏好改变，不再重视某些溢价。</li></ul><p>然后问：<strong>什么观察能区分它们？</strong></p><p>比如，若主要是被迫收缩，必要消费和实际购买数量也可能受影响；若主要是效率改善，可能出现支出下降但数量、品质没有下降。这些是待检验预测，而不是已经成立的事实。</p></div>
+        <div class="exercise"><div class="exercise-header"><span>04</span><h3>固定检查四组区别</h3></div><ul><li><strong>存量与流量：</strong>存款、净资产，与每月收入；</li><li><strong>名义与实际：</strong>花了多少钱，与获得多少商品和服务；</li><li><strong>个体与整体：</strong>一家企业节省成本，与全社会就业；</li><li><strong>短期与长期：</strong>今天省钱的影响，与储蓄形成投资后的影响。</li></ul><p>这四组检查，几乎能直接修正这次讨论中的大部分漏洞。</p></div>
+        <div class="exercise"><div class="exercise-header"><span>05</span><h3>主动寻找能推翻自己的反例</h3></div><p>针对这次思考，可以练两道题：</p><ul><li>有没有可能商品越来越便宜，但居民实际生活越来越好？</li><li>有没有可能不增加外部需求，国内仍然创造更多真实财富？</li></ul><p>如果答案是“可能”，就需要缩小原来的结论，而不是放弃整条思路。</p></div>
+        <div class="worksheet" id="worksheet"><h3>一张可以反复使用的思考模板</h3><p class="note">选一个具体问题填写。先保留多个解释，再决定需要什么证据。</p><div class="worksheet-grid"><div><label for="note-phenomenon">我要解释的现象</label><textarea id="note-phenomenon" data-note="phenomenon" placeholder="限定人群、时间、品类，以及实际观察到的变化。"></textarea></div><div><label for="note-explanations">三个可能解释</label><textarea id="note-explanations" data-note="explanations" placeholder="至少保留三个能解释同一现象的假说。"></textarea></div><div><label for="note-conditions">每个解释的成立条件</label><textarea id="note-conditions" data-note="conditions" placeholder="什么条件下，原因才会导向你说的结果？"></textarea></div><div><label for="note-evidence">区分它们需要什么证据</label><textarea id="note-evidence" data-note="evidence" placeholder="什么数据或观察会让解释 A 与解释 B 出现不同预测？"></textarea></div><div><label for="note-falsification">什么结果会让我修改观点</label><textarea id="note-falsification" data-note="falsification" placeholder="提前写下反证条件，而不是看到结果后再改口。"></textarea></div><div><label for="note-conclusion">目前结论与不确定的部分</label><textarea id="note-conclusion" data-note="conclusion" placeholder="哪些已得到支持？哪些仍只是可能？"></textarea></div></div><p class="worksheet-status" id="worksheet-status" role="status">填写内容会尝试保存在当前浏览器中，不上传。请勿把浏览器保存当作唯一备份。</p><noscript><p class="note">当前未启用 JavaScript，填写内容不会自动保存，打印按钮不可用；仍可通过浏览器菜单打印。</p></noscript></div>
+        <p class="closing">你找到了一个重要的收缩机制，但把它过早提升成了唯一机制和必然结局。下一步不是继续把链条拉长，而是检查每一根箭头，并认真寻找另一条可能的链条。</p>
+      </section>
+
+      <section class="references" id="references" aria-labelledby="references-heading"><h2 id="references-heading">资料依据与边界</h2><p class="note">分析中的思想实验、条件情景与训练方法用于检验推理，不是事实预测。数据保留明确年份；研究结论不等于对所有时期、所有群体都适用。</p><ol><li id="ref-1"><a href="https://www.stlouisfed.org/publications/page-one-economics/2012/05/01/wait-is-saving-good-or-bad-the-paradox-of-thrift" target="_blank" rel="noopener noreferrer">圣路易斯联储：《Wait, Is Saving Good or Bad? The Paradox of Thrift》</a>，2012 年 5 月。用于区分个人储蓄与总体需求，以及短期和长期机制。</li><li id="ref-2"><a href="https://www.stats.gov.cn/sj/zxfb/202601/t20260119_1962321.html" target="_blank" rel="noopener noreferrer">国家统计局：《2025 年居民收入和消费支出情况》</a>，2026 年 1 月 19 日。正文收入与消费增速均为全国居民人均数据，实际增速已扣除价格因素。</li><li id="ref-3"><a href="https://www.bis.org/publ/qtrpdf/r_qt1503e.htm" target="_blank" rel="noopener noreferrer">BIS 研究：《The costs of deflations: a historical perspective》</a>，2015 年 3 月。用于区分供给型降价、需求不足、资产价格与债务的作用；研究不是对通缩无害的普遍证明。</li><li id="ref-4"><a href="https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy" target="_blank" rel="noopener noreferrer">英格兰银行：《Money creation in the modern economy》</a>，2014 年 3 月 14 日。用于说明商业银行贷款创造存款货币，不代表货币创造没有约束。</li><li id="ref-5"><a href="https://www.stats.gov.cn/sj/sjjd/202601/t20260119_1962345.html" target="_blank" rel="noopener noreferrer">国家统计局：《国家统计局局长就 2025 年全年国民经济运行情况答记者问》</a>，2026 年 1 月 19 日。正文列出的数值是对当年经济增长的贡献率，不是 GDP 占比。</li><li id="ref-6"><a href="https://www.imf.org/en/news/articles/2026/02/18/cf-how-chinas-economy-can-pivot-to-consumption-led-growth" target="_blank" rel="noopener noreferrer">IMF：《How China’s Economy Can Pivot to Consumption-led Growth》</a>，2026 年 2 月 18 日。<strong>该项依据检索摘要，全文访问受限。</strong></li></ol></section>
+    </main>
+  </div>
+  <footer class="footer"><span>一份因果审查笔记 · 从讲得通，到可以被检验</span><span>单文件 HTML · 离线可读 · <a href="#top">返回顶部 ↑</a></span></footer>
+  <script>
+    const progressBar = document.querySelector('.reading-progress');
+    const navigationLinks = Array.from(document.querySelectorAll('.toc a'));
+    const contentSections = navigationLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+    const noteFields = Array.from(document.querySelectorAll('[data-note]'));
+    const storageStatus = document.getElementById('worksheet-status');
+    const storagePrefix = 'consumption-thinking-notes-v1:';
+    let scrollPending = false;
+
+    function updateReadingPosition() {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollableHeight > 0 ? Math.min(100, Math.max(0, window.scrollY / scrollableHeight * 100)) : 0;
+      progressBar.style.width = `${progress}%`;
+      let currentSection = contentSections[0];
+      for (const section of contentSections) {
+        if (section.getBoundingClientRect().top <= 150) currentSection = section;
+      }
+      for (const link of navigationLinks) {
+        const active = currentSection && link.getAttribute('href') === `#${currentSection.id}`;
+        link.classList.toggle('active', Boolean(active));
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+      scrollPending = false;
+    }
+
+    function resizeNoteField(field) {
+      field.style.height = 'auto';
+      field.style.height = `${Math.max(105, field.scrollHeight + 2)}px`;
+    }
+
+    for (const field of noteFields) {
+      try {
+        const savedValue = window.localStorage.getItem(storagePrefix + field.dataset.note);
+        if (savedValue !== null) field.value = savedValue;
+      } catch {
+        storageStatus.textContent = '当前浏览器不允许本地保存；请复制填写内容或打印备份。填写内容不上传。';
+      }
+      resizeNoteField(field);
+      field.addEventListener('input', () => {
+        resizeNoteField(field);
+        try {
+          window.localStorage.setItem(storagePrefix + field.dataset.note, field.value);
+          storageStatus.textContent = '已保存在当前浏览器中，不上传。请勿把浏览器保存当作唯一备份。';
+        } catch {
+          storageStatus.textContent = '当前浏览器不允许本地保存；请复制填写内容或打印备份。填写内容不上传。';
+        }
+      });
+    }
+
+    document.getElementById('print-button').addEventListener('click', () => window.print());
+    window.addEventListener('scroll', () => {
+      if (!scrollPending) {
+        scrollPending = true;
+        window.requestAnimationFrame(updateReadingPosition);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      noteFields.forEach(resizeNoteField);
+      updateReadingPosition();
+    });
+    window.addEventListener('beforeprint', () => noteFields.forEach(resizeNoteField));
+    updateReadingPosition();
+  </script>
+</body>
+</html>

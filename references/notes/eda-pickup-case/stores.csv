@@ -1,0 +1,9 @@
+﻿store_id,area,staffing,pilot_start,promise_history_coverage,software_monthly_quote_cny
+C01,city_center,dedicated,2026-05-01,complete,2500
+C02,city_center,dedicated,2026-05-01,complete,2500
+C03,city_center,dedicated,2026-05-01,complete,2500
+M01,transit_hub,dedicated,,complete,2100
+M02,transit_hub,shared,,partial,2100
+S01,residential,shared,,complete,2100
+S02,residential,shared,,partial,2100
+S03,residential,shared,,partial,2100
