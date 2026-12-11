@@ -1,0 +1,58 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[top=0.41in,bottom=0.41in,left=0.55in,right=0.55in]{geometry}
+\usepackage{enumitem,hyperref,titlesec,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\hypersetup{colorlinks=true,urlcolor=black,linkcolor=black}
+\pagestyle{empty}
+\titleformat{\section}{\bfseries\normalsize}{}{0em}{}[\vspace{-4pt}\rule{\linewidth}{0.5pt}]
+\titlespacing{\section}{0pt}{2pt}{0pt}
+\setlist[itemize]{leftmargin=1.05em,itemsep=0pt,parsep=0pt,topsep=0pt,label=\textbullet}
+\setlength{\parindent}{0pt}
+\begin{document}
+\fontsize{9.4pt}{10.25pt}\selectfont
+
+\begin{center}
+{\Large\bfseries WENTWORTH LIU}\\[2pt]
+{\small UK dependant visa (no sponsorship required) \;$\cdot$\; \href{mailto:gzliu0705@gmail.com}{gzliu0705@gmail.com} \;$\cdot$\; \href{https://www.linkedin.com/in/wentworth-liu-4a4a02413}{linkedin.com/in/wentworth-liu-4a4a02413}}\\[2pt]
+{\small Data Scientist \;$\vert$\; Applied ML, Statistical Modelling \& Decision Science}
+\end{center}
+\vspace{-4pt}
+
+\section{SUMMARY}
+{\frenchspacing\looseness=-1 Data Scientist leading statistical modelling and applied machine learning projects from problem definition to production. At Li~Auto, used real-world EV telemetry to forecast battery degradation and compare battery management strategies in simulation. Deployed an explainable risk-ranking system and used AI coding tools to build a safety investigation workbench for battery and after-sales teams. Previously developed multi-source measurement tools to guide marketing decisions at ByteDance.\par}
+
+\section{EXPERIENCE}
+\textbf{Li Auto} \hfill \textit{Jul 2024 -- Present}\\
+\textit{Data Scientist, Battery Intelligence Department}
+\begin{itemize}
+\item \textbf{Safety Risk Ranking \& MLOps}\hfill{\small\textit{0-to-1 Technical Lead}}\\[-1pt] Built an explainable risk-ranking system to prioritise vehicles for thermal runaway investigations under extreme class imbalance. Captured 93\% of evaluated failure cases in the top 2\% of ranked vehicles, narrowing the investigation pool from tens of thousands to thousands. Designed a statistical modelling workflow: normalised telemetry by platform, screened 1,500+ features using Mann--Whitney U tests and effect sizes, reduced redundancy through correlation clustering, and built interpretable scores using direction-adjusted CDFs.\\
+Deployed a monthly batch inference pipeline on Li Auto's internal MLOps platform, using Dockerised components, Git-based CI/CD and memory-optimised parallel scoring on large-scale Hive data. Published vehicle-level risk scores and monitored feature drift in production.
+\item \textbf{Risk Investigation Workbench}\hfill{\small\textit{AI-Assisted Development}}\\[-1pt] Built and deployed a web app for high-risk vehicle investigations, used by 8 of 13 intended users across the battery and after-sales teams. Designed an access-controlled API and asynchronous workers that query StarRocks for vehicle replay and on-demand rescoring. Used AI coding tools to implement the workflow, reviewed the code and checked recalculated scores against published results.
+\item \textbf{Battery Longevity \& OTA Strategy}\hfill{\small\textit{End-to-End Analytics Lead}}\\[-1pt] Led end-to-end analysis of cohort-targeted OTA strategies to extend battery life. Six-month rollout results informed simulations \emph{projecting} tens of millions of RMB in avoided warranty costs for one vehicle model. Applied causal inference (PSM and ATT) to estimate dose--response relationships between vehicle usage patterns and battery degradation. Worked with BMS, cell-design, performance and after-sales teams to translate those findings into feasible interventions. Evaluated staged OTA rollout by comparing observed battery state of health (SOH) with no-OTA time-series forecasts and matched-control trajectories.
+\item \textbf{Vehicle Usage Profiling \& Feature Engineering}\hfill{\small\textit{0-to-1 Technical Lead}}\\[-1pt] Designed vehicle-level usage profiles from EV telemetry to analyse how real-world usage patterns relate to battery performance. Defined event windows for charging sessions, driving trips and non-charging stationary periods to quantify time spent under specific operating conditions. Built a shared offline feature store with 1,500+ standardised features and 100\% team adoption. Developed an API linking Git-managed YAML definitions to PySpark so team members could build and maintain features together.
+\item \textbf{After-Sales NLP Classification}\hfill{\small\textit{Model \& Workflow Delivery}}\\[-1pt] Built a confidence-aware system for 50k+ noisy after-sales work orders across 30+ categories, routing low-confidence cases to expert review. Automated over 93\% of labelled samples, raising accuracy from 83\% to 96\% in three months (weighted F1 $>0.90$) and replacing roughly 12 manual hours weekly. Co-designed the label taxonomy, evaluated expert terms using keyword-level F1, engineered domain-informed TF-IDF features and trained a Random Forest classifier with weekly retraining on verified labels.
+\end{itemize}
+
+\textbf{ByteDance} \hfill \textit{May 2023 -- Sep 2023}\\
+\textit{Data Analytics}
+\begin{itemize}
+\item \textbf{Fanqie IP Popularity Model}\hfill{\small\textit{Model \& Dashboard Owner}}\\[-1pt] Built a daily model to inform which IPs warranted continued promotion. Integrated consumption, dissemination and search signals through automated ETL and data-quality monitoring; combined PCA-derived statistical weights with business-agreed AHP weights and cloud-deployed the dashboard. Reached approximately 60\% internal adoption; a business retrospective recorded approximately 40\% higher anchor-tracked app downloads across team-promoted videos in the month after marketing adjusted promotion priorities versus the preceding month---an observational comparison, not a measured causal effect of the model.
+\item \textbf{Qishui Music Acquisition Targeting}\hfill{\small\textit{Acquisition Diagnostics}}\\[-1pt] Diagnosed falling anchor-linked new-user activations as audience saturation in video-led acquisition. Used funnel-stage analysis and cross-product audience matching to compare installed-user penetration with anchor-linked new-user activation rates by content vertical. Marketing shifted promotion from saturated to higher-potential verticals; no unverified uplift is claimed.
+\end{itemize}
+
+\section{EDUCATION}
+\textbf{Nanjing University} \hfill \textit{Sep 2021 -- Jun 2024}\\
+MSc Computational Materials Science. Built an open-source 3D Fermi-surface analysis tool; first author in \textit{Physical Review B} (2024), co-first author in \textit{Physical Review Materials} (2023); named inventor on a related patent granted in 2025.\\[1pt]
+\textbf{Nanjing University} \hfill \textit{Sep 2017 -- Jul 2021}\\
+BSc Materials Science \& Engineering. GPA 4.6/5.0; top 1\%; National Scholarship; Outstanding Graduate; Jiangsu Province Outstanding Student; MCM/ICM 2020 Honorable Mention (team captain).
+
+\section{SKILLS}
+\begin{tabular}{@{}p{2.5cm}p{14.5cm}@{}}
+\textbf{Programming} & Python \textperiodcentered{} SQL \textperiodcentered{} PySpark \textperiodcentered{} Git \textperiodcentered{} Docker \\[0.5pt]
+\textbf{Modelling} & Statistical Modelling \textperiodcentered{} Causal Inference / PSM \textperiodcentered{} Feature Engineering \textperiodcentered{} Risk Ranking \textperiodcentered{} NLP \\[0.5pt]
+\textbf{Delivery} & MLOps \textperiodcentered{} Feature Stores \textperiodcentered{} Batch Pipelines \textperiodcentered{} Data Validation \textperiodcentered{} Model Monitoring \\[0.5pt]
+\textbf{Decision} & Behavioural Measurement \textperiodcentered{} Targeting \& Prioritisation \textperiodcentered{} Funnel / Cohort Analysis \\[0.5pt]
+\textbf{Languages} & English (TOEFL 104) \textperiodcentered{} Mandarin/Cantonese (Native) \textperiodcentered{} Japanese (JLPT N1) \\
+\end{tabular}
+\end{document}

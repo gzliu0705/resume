@@ -29,9 +29,11 @@
 
 ## 二、英文口语稿｜职业主线（第三版：根据本人修改润色）
 
-**使用方式：**以现有 [recruiter-call 自我介绍](recruiter-call-2026-10-16.md) 为基础，保留「当前工作 → 研究方法 → ByteDance 项目 → Li Auto 项目 → 为什么 MarketCast」的顺序。新增的择业动机只作简短转场，不把自我介绍变成逐段解释为什么转行。
+**使用方式：**以现有 [recruiter-call 自我介绍](recruiter-call-2026-10-16.md) 为基础，保留「当前工作 → 研究方法 → ByteDance 项目 → Li Auto 项目 → 为什么 MarketCast」的顺序。新增的择业动机只作简短转场，不把自我介绍变成逐段解释为什么转行。每个英文口语回答和反问前的 **Keyword-logic-chain** 只供默记逻辑，不要在面试中念出来。
 
 ### 1. Tell me about yourself（主版本；按实际语速试讲）
+
+**Keyword-logic-chain: Li Auto now → Research mindset → Videos and ByteDance → Digital cars and behaviour → Back to marketing with stronger delivery.**
 
 > I'm Wentworth Liu, a data scientist in Li Auto's Battery Intelligence team. I lead projects across battery health, safety and after-sales.
 >
@@ -47,6 +49,8 @@
 
 ### 2. Why MarketCast / why this role?（以「分析能否影响决策」为主线）
 
+**Keyword-logic-chain: Real decisions are the reward → Technical work earns trust → Want to be closer to the question → JD: scope, clients, varied data → Explore the fit.**
+
 > What I find most rewarding as a data scientist is seeing my work help someone make a real decision. I mean, the result doesn't just stay on a page; someone uses it to decide what to do, it turns to be a actionable decision in a real bussiness world. The modelling matters, of course, because that's what makes the result worth trusting. At ByteDance, marketers used the IP index to help choose what to promote. At Li Auto, engineers and after-sales teams used my work to decide what to investigate. Those were the moments I enjoyed most.
 >
 > I've learned a lot in large companies, but I've also found that my part of the work is often one step in a much bigger process. Lately I've wanted to get closer to the question at the start: why does someone need this analysis, and what decision is it meant to help with? When I read this JD, the parts about scoping client projects and discussing the analysis with clients stood out to me. So did the chance to explore new datasets and work on different kinds of problems. I don't know yet exactly how that works day to day at MarketCast, but it's the kind of work I'm curious to learn more about—especially when the data can tell us something about how people behave.
@@ -59,6 +63,8 @@
 
 **Why did you move from marketing to batteries?**
 
+**Keyword-logic-chain: Grow technically → More end-to-end ownership → Digital cars: scale plus rigour → Engineering meets behaviour → Skills carried forward.**
+
 > When I graduated, I wanted to become a stronger data scientist. I had enjoyed the marketing work at ByteDance, but I wanted to go deeper into modelling, learn how to deploy models properly, and take more responsibility for a project from start to finish. In a very large internet company, the work can be split into quite narrow parts. I was looking for a place where I could try more ideas and see more of my work through to use.
 >
 > An emerging digital car company felt like an interesting choice. There was a huge amount of data from how people actually used their cars, but battery work also had to be careful and reliable. So it offered both room to build things and a high bar for data and engineering. It also made sense with my materials background. At Li Auto, much of my work has been about how driving and charging behaviour relates to battery health. Looking back, it wasn't a break from my interest in behaviour. It was a way to explore it in a different setting, while developing the technical skills I wanted to build.
@@ -66,6 +72,8 @@
 **讲述顺序：**毕业时想提高建模、部署、全流程解决问题的能力 → 当时观察到超大型互联网公司的 DS 分工可能较窄，想找更有试验和交付空间的环境 → 新兴互联网车企兼有大规模真实数据与严谨的工程要求 → 自己的材料背景与用户行为兴趣都能派上用场 → 实际 Li Auto 项目印证了选择。这里表达的是本人当时的择业判断，不是行业普遍定律；*room to try ideas* 不等于安全项目可以放松验证。
 
 **Why are you interested in content and advertising?**
+
+**Keyword-logic-chain: Made videos → Became curious about audiences → Read, search, share → Help marketers choose IPs → People plus useful decisions.**
 
 > I've enjoyed making videos since high school—promotional videos for student clubs, vlogs, even a few short films. So when I joined ByteDance, I already had a personal interest in content. What I hadn't thought about as much was the audience's side of it. Why does one IP catch on while another doesn't? After someone sees a video, do they search for the IP, start reading it, or share it? I really enjoyed looking for those patterns. And it felt even better when the marketing team used the analysis to help decide which IPs to promote.
 >
@@ -82,6 +90,8 @@
 **选择方式：**OTA 回答「如何与不同专业团队一起设计可执行方案」；工单回答「怎样与领域专家日常协作，让模型持续改进」。都先用一两句讲清业务背景，再把篇幅留给你如何理解对方工作、共同作决定以及后续怎样验证。
 
 #### 1. 电池寿命／OTA：共同把分析变成可执行的策略（英文口语工作稿）
+
+**Keyword-logic-chain: Warranty versus driver experience → Learn BMS and after-sales constraints → SOC and ageing → Overnight charging idea → Joint design and staged evaluation.**
 
 > Battery life is a big issue for an electric car company. Batteries age over time, and if too many need replacing under warranty, that can get expensive. But any change we make also has to work for the driver. So our question was: how can we slow the ageing without making the car less convenient to use?
 >
@@ -101,6 +111,8 @@
 
 #### 2. 售后工单：把专家判断做成可维护的分类流程（英文口语工作稿）
 
+**Keyword-logic-chain: Manual labels no longer scale → BERT underwhelms → Learn expert rules → Simpler hybrid model → Human review and improvement.**
+
 > Earlier on, after-sales specialists could read customer work orders and classify them by hand. That helped them see which complaints kept coming up and whether a problem needed a closer look. As the number of cars grew, so did the work orders. The team still needed that view of customer problems, but checking every order manually was becoming too much work.
 >
 > We tried a BERT-based model early on, but it wasn't working as well as we'd hoped for this task. That made me step back and spend more time with the after-sales team. How were they deciding what a work order was about? It turned out they weren't just looking for a single word. They looked at combinations of terms, and sometimes a term that sounded relevant actually ruled out a category. We went through the categories together, and I turned some of those decisions into expert rules. Alongside TF-IDF and a Random Forest, that gave us an approach we could test and improve together. It was also easier for the specialists to challenge when a label looked wrong. For me, that was a good reminder that the most sophisticated model isn't always the most useful one. You have to think about the task, the data, and whether the people using it can work with it.
@@ -108,6 +120,8 @@
 > And that relationship didn't end when we started using the model. When it wasn't sure about a work order, we sent that one to an after-sales specialist rather than making them read everything. They also checked a sample of the other labels. If something was wrong, we'd look at it together: did the original category need changing, or had the model missed an important clue? We used those corrections to improve the next version. Over about three months, overall accuracy went from roughly 83% to 96%, and weighted F1 was above 0.90. What mattered to me wasn't only the score; it was that the team understood the system and could keep making it better.
 
 **If asked about recall（短答，不主动插入项目故事）：**
+
+**Keyword-logic-chain: Uneven classes → Weighted F1 and accuracy → Rare-class recall can be hidden → Check missed cases → Don't guess a number.**
 
 > I looked at weighted F1 as well as accuracy because we had more than 30 categories and they weren't equally common. But weighted F1 is still an average; it can hide problems in a rare category. For a complaint we really couldn't afford to miss, I'd look at that category's recall and at the cases the model got wrong. If I don't have the exact class-level number in front of me, I wouldn't guess it.
 
@@ -121,11 +135,15 @@
 
 **先说自己的交付理念（两段故事共用的开场）：**
 
+**Keyword-logic-chain: Explain it simply → Show useful evidence → Fit their decision → Otherwise it won't be used.**
+
 > When I share a model with people who aren't data scientists, I think about three things. Can I explain what it does in a way that makes sense to them? Can I show evidence that it's useful? And does it actually help with the decision *they* need to make? If one of those is missing, a good technical result may never get used.
 
 这三点在两个项目里的「证据」不同：Fanqie 的 IP 热度没有单一真值，主要靠可解释的信号、历史走势与业务背景交叉检查；风险排序有失效案例可用于评估调查名单的覆盖情况。两段都要先说对方的决策，不要把非 DS 同事说成不懂业务的人；讲单个项目时，把上面的原则自然带入，不必再完整念一次。
 
 #### 1. Fanqie：让营销同事听懂指数，也能用历史数据检查它（英文口语工作稿）
+
+**Keyword-logic-chain: Slow acquisition → Explain the search–read–share cycle → Combine data and marketing judgement → Review known events → Adoption and next decisions.**
 
 > When I joined the Fanqie team at ByteDance, the app was still growing and the marketing team was trying to bring in more users. Downloads through their promoted videos had slowed down. Every few days, they had to decide which IPs to keep promoting. They looked at video views and likes, and drew on their own experience. But a popular video didn't necessarily tell them whether people were becoming interested in the IP itself. I built a daily popularity index to give them a wider view. The harder part was making it something they could trust and use.
 >
@@ -138,6 +156,8 @@
 **本人新增事实与口径：**开头沿用 recruiter-call 版的业务背景：产品早期、推广视频锚点链路拉新乏力、每隔几天作 IP 续投选择；「变慢」是本人回忆，不额外声称未核实的具体增速。搜索→阅读→分享／创作→下一轮关注是用于沟通的**概念性循环**，覆盖几类主要可观察信号，不声称逐用户跨平台追踪或涵盖所有 IP 热度。口语稿把 PCA 译成处理重叠数据、与业务协商维度权重；如被问技术细节再说明 AHP 和具体方法，精确合成公式仍待核对。历史回看不是有标准真值的 accuracy 测试，也不是活动因果效果证明；具体 IP 和各信号 lag 天数未确认。约 60% 是目标内部用户采用率，投流选择和预算属营销团队。结尾「共享指标促进后续更深的数据策略」是对合作机制的理解，**不声称实习期间已建立完整投放实验或后续策略归因闭环**。40% 锚点链路下载是独立的前后月观察性业务复盘，不是历史回看对指数准确率的验证。[项目答复](../../../evidence/projects/bytedance/bytedance_project_answers.md) · [已有追问稿](fanqie-hiring-manager-followups.md)
 
 #### 2. 风险排序：交给售后的不是一个分数，而是一条可追查的证据链（英文口语工作稿）
+
+**Keyword-logic-chain: Rare serious failures → Investigate first, not predict certainty → Explainable ranking and workbench → 93% coverage → Specialists decide.**
 
 > At Li Auto, one of the hardest questions was how to spot a possible battery safety issue before something serious happened. Thermal runaway is very rare, but it can lead to smoke or fire. With so few confirmed cases, I didn't think it would be honest to say, “This car will fail, and that one won't.” The question the teams actually needed help with was: which vehicles should we investigate first?
 >
@@ -159,11 +179,17 @@
 
 **先说自己的理解（两例共用，不必每次都完整背）：**
 
-> To me, curiosity means not stopping at the first explanation. Sometimes a model looks right, but something about the result doesn't add up. Other times a business number drops, and I want to know what's changed behind it. I've had both experiences, at Li Auto and at ByteDance.
+**Keyword-logic-chain: Why did the number change? → What is happening in the business? → Ask the right people → Build something useful.**
 
-这里不说「靠好奇心就能快速精通任何行业」。好奇心的实际作用是驱使自己核对数据、学习领域知识、理解同事面临的约束，最后把分析做成能帮助他们调查或选择的工具。Li Auto 和汽水音乐两个例子分别回答「不满足于看似有效的答案」与「追问业务下滑背后的人群变化」。
+> I think curiosity matters in my work in two ways. First, I'm curious about the numbers. If a result changes or doesn't make sense, I want to know why. I don't want to stop at the first explanation, because I might miss something important.
+>
+> Second, I'm curious about what sits behind the numbers. How do people actually use the product? What are my colleagues seeing that I can't see in the data? And what decision are they trying to make? That side is just as important to me. It's helped me find my way into very different areas, from marketing to batteries. I ask people how things work, then use what I learn to build analysis and tools they can actually use.
+
+两点分别是「追问数字及其变化」和「了解数字背后的用户、业务与同事视角」；后者让跨领域学习不只停在读数据字典，而能进一步做出被使用的分析和工具。Li Auto 与汽水音乐案例各有两层好奇心，不把它们硬分成互不相干的两类。
 
 #### 例子一：Li Auto——模型有用，但为什么分数的含义在变？
+
+**Keyword-logic-chain: First failures score high → Later cases score lower → Ask what changed over time → Same production batch → Investigate with specialists, no causal claim.**
 
 > In one Li Auto project, one or two cars from the same model had a serious battery failure. Our risk model had ranked them highly, and their usage data looked unusual. That gave us a useful way to find cars to investigate. But it didn't answer the question that bothered me: why had these batteries failed? I wasn't comfortable saying it was because of the way people drove or charged. The data couldn't tell us that on its own.
 >
@@ -178,6 +204,8 @@
 **需核对才能深化技术追问：**后期是「不同车辆在失效前的评分，随失效时间变晚而降低」，还是「每辆车的评分随时间下降」？用生产日期、装车日期还是使用开始日对齐？二次曲线基于多少失效案例，能否与同批次未失效车辆区分？机理团队有无实际物证？后续售后／供应商具体采取了什么措施？这段口语稿只说发现线索、拟合辅助筛查、提出机理假设及观察到数月无新增，不把曲线当作已验证的定律，亦不把无新增等同于已证明「阻止失效」。原有风险模型的 93%／前 2% 是**整体失效案例覆盖指标**，不在这个批次故事中重新套用。[Li Auto 新口述](../../../evidence/projects/li-auto/li_auto_project_answers.md)
 
 #### 例子二：ByteDance 汽水音乐——下滑的不只是一个数字，观看的人也可能变了
+
+**Keyword-logic-chain: New activations fall → Trace observable audience → Existing-user share rises → Split by category → Redirect promotion, outcome unproven.**
 
 > At ByteDance, I also looked at new-user acquisition for Qishui Music. The team could see fewer new activations linked to its promotional videos. That result alone didn't tell us where things had changed. So I went back through the parts we could actually measure: who watched the promotional videos, and how many new activations were linked to them. We couldn't see every step, including the download in the app store. Looking only at the overall numbers still left me with a question: were the videos reaching fewer people, or were they reaching more people who already had the app?
 >
@@ -219,41 +247,202 @@
 **原则：**选择与当场对话有关的 **2–3 题**，先接住对方刚说的内容，再问一个真正想知道的点。以下是口语候选，不需要全部背；括号是自己备考提示，不说出口。
 
 1. **最优先：真实项目怎样从问题走向交付**
+
+   **Keyword-logic-chain: Client's initial question → DS scoping role → Join the client discussion.**
+
    > One part of the JD that caught my eye is scoping client projects. When a client first brings a question to the team, what does the data scientist usually help define? And how involved are they when the findings are discussed with the client?
 
    这题同时验证你重视的「问题背后的问题」和实际客户参与度；不问「我能不能主导客户决策」。如果面试官已讲过 scoping，可只问后半句。
 
 2. **研究同事与 DS 怎么互相补位**
+
+   **Keyword-logic-chain: Client insights expertise → DS analysis → How they shape a project together.**
+
    > The recruiter mentioned that the client's insights leads know research well, even if they aren't data scientists. How do their perspective and the data scientist's work usually come together on a project?
 
    显示对合作对象的兴趣，而不是默认自己要给非技术人员「上课」。若对方举例，可追问：*Has that ever changed the way the team framed a question?*
 
 3. **客户怎样使用结论，你能否看到反馈**
+
+   **Keyword-logic-chain: Deliver findings → Hear how clients use them → Check whether they helped.**
+
    > Once a project is delivered, does the team usually hear how the client used the findings? I'm asking because I enjoy seeing whether an analysis actually helps with the decision it was built for.
 
    和你的 Why MarketCast 主线一致；不要求咨询团队保证每项工作都有可追踪的商业因果收益。
 
 4. **团队内协作与跨地域接口**
+
+   **Keyword-logic-chain: India engineering → UK/US research and sales → DS handoffs.**
+
    > I noticed the role works with data engineers in India and research and sales teams in the UK and US. On a typical project, how do those teams work together, and where does this data scientist fit in?
 
    可根据对方回答选问「数据定义谁负责」或「新需求如何沟通」，无需同时追问时区和协调难度。
 
 5. **不同类型项目的实际配比**
+
+   **Keyword-logic-chain: Client reports → New algorithms → ML pipelines → Mix at this level.**
+
    > The JD mentions client reports, new algorithms and improving ML pipelines. What does the mix of those look like for someone joining at this level?
 
    温和地核实岗位是否有你希望的建模和持续交付空间，而不是暗示报告工作没价值。
 
 6. **团队喜欢什么样的好奇心**
+
+   **Keyword-logic-chain: Recruiter values curiosity → Colleagues' work → Daily example.**
+
    > The recruiter mentioned curiosity is important to the team, including taking an interest in other people's work. What's a good example of that in your team day to day?
 
    如果对话已很自然，不必生硬问价值观；可以根据对方提到的一个真实项目更具体地追问。
 
 7. **近期目标（有余裕时）**
+
+   **Keyword-logic-chain: First projects → What matters most → Team's quality bar.**
+
    > For someone joining the consulting team at this level, what would you most want them to get right in their first few projects?
 
    不问「如何快速升职」，而是了解质量标准、学习方式和最初项目的期待。
 
 **按面试走势挑题：**如果面试官主要聊客户沟通，选 1＋2＋3；如果主要聊团队／技术，选 1＋4＋5；如果已经回答了某题，不重复问，可用 *That connects to something I wanted to ask...* 自然承接。薪酬、签证和 Reading／London 现场安排重要，但更适合与 recruiter 或在流程合适阶段单独确认，不占用与 hiring manager 讨论研究／项目的有限时间。
+
+### G. 面试中的 challenge：先回应质疑，再讲证据和边界
+
+**用法：**这一节不是要主动背诵。面试官提出质疑时，先承认其中合理的部分，再说明自己做过什么、证据能支持到哪一步，以及如果要回答得更强还缺什么。每题约 20–40 秒；对方继续追问，再展开项目方法。重点是让人看见你的判断力，不是把每个项目辩成「绝对正确」。
+
+#### 1. “How do you know the Fanqie index actually made a difference? What about the 40%?”
+
+**Keyword-logic-chain: 40% before/after → No controlled test → 60% adoption and changed choices → Causal test would need a comparison.**
+
+> I wouldn't say the index caused a 40% increase. That number came from a business review: downloads tracked through the team's promoted videos were about 40% higher in the month after they changed which IPs to back than in the previous month. We didn't run a controlled test, and other things could have changed too. What I *can* say is that the team started using the index when making those choices. Around 60% of the intended internal users adopted the dashboard. To measure the index's incremental impact, I'd want to compare decisions made with and without it under similar campaign conditions.
+
+**考点：**区分「被使用」「观察到前后差异」「证明因果增量」。不可说全 App 下载增长或单位预算效率提高；40% 的前后两个月口径仍应按原始复盘核对。[Fanqie 追问](fanqie-hiring-manager-followups.md)
+
+#### 2. “PCA gives you mathematical weights. Why let marketers change them with AHP?”
+
+**Keyword-logic-chain: No single true index → PCA handles overlap → Marketers define what matters → AHP adds their view → Review historical trends.**
+
+> The index wasn't a law of nature. PCA helped me understand where the data carried overlapping information, but it couldn't tell us which kind of interest the marketing team cared about most. I wanted their judgement to be visible, not hidden in an informal decision after the model ran. So we agreed on the relative importance of the broader areas and used AHP to bring that into the index. Then we looked at historical IP trends together to see whether the result made sense. I wouldn't call either set of weights the one objectively correct answer.
+
+**考点：**能否把统计结构和业务目标分开。**待核** PCA 与 AHP 实际合成方式；若对方要求公式，先按自己真实实现解释，不把「PCA 消除所有冗余」或「业务可随时改权重」当事实。
+
+#### 3. “Your risk ranking says 93% in the top 2%. Does that mean it predicts failure accurately?”
+
+**Keyword-logic-chain: Failure-case denominator → 93% covered in earlier top 2% → Not shortlist precision → Check workload and time.**
+
+> No—it's a coverage measure, not an accuracy rate for every vehicle. Among the evaluated cars that failed later, around 93% had appeared in the top 2% of an earlier monthly ranking. It tells us that the shortlist included many of those cases. It does *not* mean that 93% of the cars on the shortlist will fail. Because failures are rare, I would still need to look at how many cars the team has to investigate, when the score was produced, and how well it works on later cases before making a stronger claim.
+
+**考点：**分母、时间和调查工作量。本人已确认 93% 的口述分母；归档训练成员、特征截止、重复计数及独立评估尚需核对。不说单车概率、事故已避免或已通过严格时间 holdout。[风险追问](li-auto-risk-ranking-followups.md)
+
+#### 4. “With only a handful of failures, how do you know your batch curve isn't overfitting?”
+
+**Keyword-logic-chain: Fair challenge → Batch is a lead, not proof → Curve prioritises checks → Include non-failures and later cases.**
+
+> That's a fair challenge. I wouldn't call the curve a proven law or use it on its own to make a safety decision. The unusual pattern made me check whether the cases shared something else, and the production batch gave us a concrete lead. We used the score and time relationship to focus the investigation, then discussed possible mechanisms with the battery specialists. To test it properly, I'd want to check more cases, including cars from the same batch that *haven't* failed, and see whether the rule still helps before relying on it more widely.
+
+**考点：**好奇心故事的结论是「找到值得查的线索」，不是从少量失效样本证明二次曲线具有预测泛化性。那几个月没有新报告，不等于证明某项干预阻止失效；目前还需本人确认分数时间轴及实际处置。[新增批次口述](../../../evidence/projects/li-auto/li_auto_project_answers.md)
+
+#### 5. “If usage patterns correlated with battery ageing, how do you know changing them would help?”
+
+**Keyword-logic-chain: Correlation isn't enough → Matched historical groups → Engineer feasible changes → Stage and check → Savings projected.**
+
+> Correlation alone wouldn't be enough to recommend changing how the car behaves. We used historical comparisons and matching to make the groups more comparable, but that can only address factors we measured. Then we worked with the engineering teams on changes that were actually possible, modelled the likely effect, and introduced strategies in stages so we could check what happened afterwards. I'd describe the long-term warranty saving as a projection, not a realised saving or proof that one charging change caused the whole result.
+
+**考点：**历史观察性分析、策略推演、上线后检查是三个不同环节。若被问是否做 A/B：不要说车企绝对不能做试验；长期寿命难以等所有随机试验结束后才开始筛选候选策略。[Li Auto evidence](../../../evidence/projects/li-auto/li_auto_project_answers.md)
+
+#### 6. “Why use a simpler model for work orders when you could use BERT?”
+
+**Keyword-logic-chain: Tried BERT → Learn expert logic → Rules plus TF-IDF and RF → Review uncertain cases → Fit the workflow.**
+
+> I did try BERT. For this task, it didn't give us a better way to work with the specialists' knowledge. After learning how they classified orders, I used expert rules, TF-IDF and a Random Forest. That let us test the rules, review uncertain cases and see what to fix when a category looked wrong. I don't think the lesson is that simple models always win. It's that the model has to work well *and* fit the way the team checks and improves it.
+
+**考点：**模型选择与实际使用场景；如追问数字，现有口述为三个月 overall accuracy 约 83%→96%、最终 weighted F1 > 0.90，不能用整体数代替关键少数类 recall。weighted F1 0.85→0.93 仍待评估记录核对。
+
+#### 7. “You haven't worked with external clients or TV/media datasets. Why this role?”
+
+**Keyword-logic-chain: Honest gap → Internal domain partners → Frame, combine, explain → Learn clients and media with the team.**
+
+> That's true—most of my partners so far have been internal teams, and I haven't worked directly with TV viewing data. What I have done is work with people who know the domain better than I do, agree what a useful answer would look like, combine data from different sources, and explain both the result and its limits. That's the part I would bring. The client relationship and media datasets would be new to me, and I'd want to learn how your research and data science teams approach them rather than pretend they're the same as my previous projects.
+
+**考点：**坦诚说明可迁移能力与学习曲线，不宣称「内部 stakeholder 就等于外部客户」。JD 明确 TV／media 经验不是先决条件；如被问 Pandas、Tableau 或 AWS，按自己实际使用经历答，不凭 Python／PySpark 推断掌握其他工具。
+
+#### 8. “You say you led these projects. What did you actually own, and what did others decide?”
+
+**Keyword-logic-chain: Own DS work → Engineers own controls → Marketers own spend → Lead delivery, not people management.**
+
+> I led the data science work: I helped frame the problem, chose and tested the approach, and built the analysis or tool the team used. But I didn't manage the engineers or make their decisions. On the battery-life work, they owned what could safely be changed through the car; after-sales brought the customer view. On Fanqie, I built the index and dashboard, while the marketers decided which IPs to promote. For me, leading the project meant bringing those views together and following the work through to use—not claiming every decision as mine.
+
+**考点：**项目 ownership 不等于人员管理、OTA 上线审批或预算权限。若要求一次真实的分歧与具体让步，现有文档仍需补亲历互动，不能用概念化总结冒充事件。
+
+#### 9. “Suppose a client asks whether an ad campaign worked. Where would you start?”
+
+**Keyword-logic-chain: Define “worked” → Client's next decision → Available measures and exposure → Comparison group → Change versus incrementality.**
+
+> I'd start by asking what *worked* means for this client. Are they asking whether more people noticed the brand, whether more people bought, or whether the campaign caused results they wouldn't otherwise have got? Those need different data and different comparisons. I'd then ask what was measured, who was exposed, what decision they need to make next, and whether we have a credible comparison group. I'd share what we can learn from the available data first, and be clear if it only shows a change after the campaign rather than the campaign's incremental effect.
+
+**考点：**JD 所说的 scoping、跨源数据、验证和客户沟通；这是**假设性客户情景**，不是声称自己做过广告 lift 项目。若对方继续问具体方案，再讨论随机 holdout／可比对照、选择偏差、时间窗、归因与效果指标，而不是见到前后涨幅就给因果结论。
+
+**短答节奏：**先回答问句，不先复述背景；如果面试官挑战数字，优先解释**分母和时间**；如果挑战模型，优先解释**决策、验证和替代方案**；如果挑战适配度，先承认经验边界，再讲一个具体可迁移行为。技术细节和真正的分歧场景留给追问，不把以上九段连起来念。
+
+### H. “What was your biggest challenge?”：四个不同角度的备选答案
+
+**先判断对方问的是什么。** 如果泛问 *biggest challenge*，优先用 **Fanqie 的从 0 到 1 采纳**：它最贴这个岗位的客户沟通和「结果要进入决策」。如果问 *technical challenge*，用 **风险排序的稀有案例与可信度**；问 *working with different teams*，用 **OTA 的策略取舍**；问 *a difficult analysis / ambiguous problem*，用 **汽水音乐的受众饱和诊断**。以下每段的 **keyword chain** 是默记的提示词，面试时不要念出来；尽量讲一个故事，不把困难列成四条。
+
+#### 1. Fanqie：最难的是让一个新指标进入营销决策（首选）
+
+**Keyword-logic-chain: Video views weren't enough → Explain the signals → Look back at real IPs → Marketers start using it → Adoption isn't causation.**
+
+**难点在哪里：**团队原本凭单视频播放／点赞、搜索和经验决定续投；IP 热度没有一个可以直接拿来算 accuracy 的真值。你不能只把一串分数交出去，说服大家用它。
+
+> The biggest challenge for me at ByteDance wasn't building the IP index itself. It was getting the marketing team to see why it was worth using alongside their own judgement. They knew the content well, and they already had video views and likes. A new score on its own wouldn't change how they chose which IPs to promote.
+>
+> So I tackled it in two ways. First, I explained the signals through what a person might do after seeing a video: search for the IP, start reading, then share it with others. That helped the team see why I was looking beyond views, and we worked their judgement into the broader weights. Second, we looked back at IPs where they knew an event had happened. We checked whether the index and the signals underneath it moved in a way they could recognise, and investigated anything that looked odd.
+>
+> That didn't prove there was a perfect popularity score. But it gave them a way to understand and challenge it. The dashboard became one input to their decisions, and about 60% of its intended internal users adopted it. I learned that the hard part of a data project is sometimes getting from a technically sound result to a shared measure people are willing to use.
+
+**边界：**这题的结果是采纳和营销团队参考指数改变续投对象；不要把观察性约 40% 锚点链路下载差异说成模型带来的因果 uplift。若追问具体哪位同事提出反对意见或哪次历史回看改变看法，现有材料还缺一个具名但可匿名描述的真实互动。[Fanqie evidence](../../../evidence/projects/bytedance/bytedance_project_answers.md)
+
+#### 2. Li Auto 风险排序：失效很少，模型却必须帮助人作判断（技术挑战）
+
+**Keyword-logic-chain: Rare failures → No reliable yes/no label → Rank instead → Show reasons → 93% coverage, not probability.**
+
+**难点在哪里：**已确认失效样本很少，未失效车辆也不是永久负例；但售后需要及时决定先调查谁，而且必须知道为什么一辆车被排在前面。
+
+> The hardest technical choice in my battery safety work was deciding what the model should actually predict. We had very few confirmed failures compared with the number of vehicles. It would have been easy to build a yes-or-no classifier and report a high overall accuracy, but that wouldn't answer the team's real question. They needed to know which cars to look at first, not be told with false certainty that a car would fail.
+>
+> I chose a relative risk ranking and made it explainable from the beginning. For each high-ranking car, the team could see which battery and usage signals drove its score and compare it with other cars and known cases in the workbench. That way the ranking was a starting point for an investigation, not a verdict.
+>
+> When we looked at the evaluated cars that later failed, around 93% had appeared in the top 2% of an earlier monthly ranking. That was encouraging evidence that the shortlist was useful. It didn't mean that most cars in the top 2% would fail. The challenge taught me to design the output and the evaluation around the decision people have to make—not around whichever model metric looks best.
+
+**边界：**93% 的分母是被评估的后续失效车辆；归档时间线及独立性还要核对。不说模型证明失效根因、单车失效概率、避免了事故，也不把同批次探索的曲线当成本题验证指标。[风险项目 evidence](../../../evidence/projects/li-auto/li_auto_project_answers.md)
+
+#### 3. Li Auto OTA：从可疑因素到不打扰司机的可行策略（跨团队挑战）
+
+**Keyword-logic-chain: Warranty cost versus driver experience → Ask BMS and after-sales → SOC and charging → Model feasible options → Stage and check.**
+
+**难点在哪里：**找出与老化有关的使用行为只是分析的前半段；真正难的是在工程控制、司机体验和长期质保成本之间找到可实施、可检查的方案。
+
+> In the battery-life project, the hardest part was moving from an analysis to a change the car could actually make. We wanted to slow battery ageing and reduce future warranty costs, but we couldn't make charging less convenient for drivers just because a model suggested it might help.
+>
+> So I worked with the BMS and performance teams to learn what they could change through software, and with after-sales to understand what customers might notice. One area we worked on was charging: if a car finishes charging long before the driver needs it, the battery may sit close to full for hours. We discussed whether it could finish nearer the usual departure time instead. My part was to look at usage patterns and estimate the possible effect on battery life. The engineers had to judge what was safe and feasible, and after-sales brought the customer perspective.
+>
+> We didn't treat the analysis as the end of the project. The wider OTA strategies were introduced in stages and evaluated afterwards. What I took from that is that a good statistical finding only becomes useful when you work out early who can act on it, what limits they face, and how you'll check the result.
+
+**边界：**夜间延后充满是本人确认的亲历方案，但该**单项**方案具体停在设计、推演、试点还是上线尚待确认；不将整体分阶段 OTA 的效果或预测质保成本全部归于它，也不说「80%」为实际上线参数。若面试官要求一个具体团队分歧、如何化解，还需要本人补一次真实的互动。[OTA evidence](../../../evidence/projects/li-auto/li_auto_project_answers.md)
+
+#### 4. 汽水音乐：总量下滑，真正的问题却藏在受众构成里（分析挑战）
+
+**Keyword-logic-chain: New activations down → Check who watched → Existing-user share up → Split by category → Shift promotion, no uplift claim.**
+
+**难点在哪里：**锚点链路关联的新用户激活下滑，只看汇总数据难以判断是视频、触达还是受众变化；应用商店下载环节也不可直接观测。
+
+> One difficult analysis at ByteDance was understanding why new activations linked to Qishui Music's promotional videos were falling. The first number told us there was a problem, but not what to change. We could see who watched the videos and the new activations linked to them, but not every step in between. So I asked a simpler question: were we still reaching people who didn't already have the app?
+>
+> I checked the viewers' existing-app status and found that the share who already had Qishui was rising. That could help explain why a video might still get views but bring in fewer *new* users. I didn't stop at the overall average, because different types of content reach different people. I broke it down by content and creator category, and found that some audiences looked more saturated while others still had room for new-user acquisition.
+>
+> That changed the discussion from “What's wrong with these videos?” to “Where can we still reach new people?” The marketing team reduced routine promotion in more saturated categories and tried others. I wasn't part of the final review, so I wouldn't claim it increased activations. The lesson was to keep asking what sits behind an aggregate number before recommending a change.
+
+**边界：**不要把「What's wrong with these videos?」写成团队真实说过的话；它是对问题转向的概括。现有记录不支持已经发现辛普森悖论，也没有证实最终激活 uplift 或 ROI。[汽水 evidence](../../../evidence/projects/bytedance/bytedance_project_answers.md)
+
+**选择与长度：**通用题先用 1；如果 Fanqie 已讲很多，改用 2 或 3。以上是完整练习稿，真实对话中讲完一段就停，让面试官决定是否深入；如对方明确问 *biggest difficulty in working with people*，不要把纯技术题 2 当主答。四题最需要补的不是更漂亮的英文，而是能回答「**当时哪一步卡住了，你做了哪一个具体改变**」的亲历细节。
 
 ## 四、制作顺序与可交付版本
 

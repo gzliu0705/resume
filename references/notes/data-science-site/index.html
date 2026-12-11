@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="从零开始学数据科学：贝叶斯推断、A/B 测试和时间序列预测的互动教程与真实数据练习。">
+  <title>把不确定，变成可行动的判断 · 数据科学互动实验室</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./deep.css">
+  <link rel="stylesheet" href="./interval-course.css">
+  <script src="./bike-data.js" defer></script>
+  <script src="./interval-course.js" defer></script>
+  <script src="./interval-labs.js" defer></script>
+  <script src="./lessons-deep.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到主要内容</a>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="学习导航">
+      <a href="#home" class="brand" aria-label="数据科学互动实验室首页"><span class="brand-mark">∑</span><span>FIELD NOTES <small>数据科学互动实验室</small></span></a>
+      <div class="sidebar-label">学习路径 <span>01 — 07</span></div>
+      <nav id="main-nav" class="main-nav" aria-label="课程章节">
+        <a href="#home" data-route="home"><span class="nav-index">00</span><span>学习总览</span></a>
+        <a href="#basics" data-route="basics"><span class="nav-index">01</span><span>起步 · 指标与概率</span></a>
+        <a href="#intervals" data-route="intervals"><span class="nav-index">02</span><span>区间 · 从原理到选法</span></a>
+        <a href="#bayes" data-route="bayes"><span class="nav-index">03</span><span>贝叶斯 · 更新判断</span></a>
+        <a href="#ab" data-route="ab"><span class="nav-index">04</span><span>A/B · 识别因果</span></a>
+        <a href="#forecast" data-route="forecast"><span class="nav-index">05</span><span>预测 · 看见未来</span></a>
+        <a href="#cases" data-route="cases"><span class="nav-index">06</span><span>真实数据挑战</span></a>
+        <a href="#review" data-route="review"><span class="nav-index">07</span><span>复盘与面试表达</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="progress-label"><span>学习进度</span><strong id="progress-text">0 / 7</strong></div>
+        <div class="progress-rail" role="progressbar" aria-label="课程完成进度" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="progress-bar"><span id="progress-fill"></span></div>
+        <p>仅保存在这台设备的浏览器中 · 无账号 · 无上传</p>
+        <a href="../data-science-practice/README.md" class="side-link">↗ 打开文字版实操手册</a>
+      </div>
+    </aside>
+
+    <main id="content" class="main-content" tabindex="-1">
+      <header class="topbar"><span class="topbar-eyebrow">AN INTERACTIVE FIELD GUIDE / 互动学习手册</span><span class="topbar-right"><span class="status-dot"></span> 本地离线运行</span></header>
+      <div class="mobile-nav-wrap"><label for="mobile-nav">跳转章节</label><select id="mobile-nav" aria-label="选择学习章节"><option value="home">00 · 学习总览</option><option value="basics">01 · 指标与概率</option><option value="intervals">02 · 区间与选法</option><option value="bayes">03 · 贝叶斯</option><option value="ab">04 · A/B 测试</option><option value="forecast">05 · 时间序列预测</option><option value="cases">06 · 真实数据挑战</option><option value="review">07 · 复盘与面试</option></select></div>
+      <div id="route-view" aria-live="polite"></div>
+      <footer class="site-footer"><span>DATA SCIENCE FIELD NOTES</span><span>例子注明模拟与真实来源 · 学习记录仅存在本机</span></footer>
+    </main>
+  </div>
+  <noscript><p class="noscript">这个网站需要 JavaScript 来呈现动画和互动练习。你也可以从 <a href="../数据科学入门-零基础预备课.md">文字版教程</a>学习。</p></noscript>
+</body>
+</html>

@@ -1,0 +1,7 @@
+﻿venue_id,location,layout,volunteered,monthly_license_quote_cny,loaded_hourly_pay_cny
+V01,city_centre,two_foyers,1,2400,72
+V02,city_centre,two_foyers,1,2500,72
+V03,city_centre,one_foyer,0,2600,72
+V04,neighbourhood,two_foyers,0,2700,72
+V05,neighbourhood,one_foyer,0,2800,72
+V06,neighbourhood,one_foyer,0,2900,72

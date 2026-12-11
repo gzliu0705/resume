@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小兔送蛋糕</title>
+<style>
+  /* 渡口账本：先顺着三行船账读，再往下看这些数是怎么推出来的。 */
+  :root {
+    --paper: #f3f8f8;
+    --ink: #172f35;
+    --muted: #44616a;
+    --rule: #a9c2c5;
+    --wash: #e1efed;
+    --river: #005f56;
+    --heading: "Noto Serif CJK SC", "Songti SC", STSong, SimSun, serif;
+    --prose: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    --math: "Cambria Math", "STIX Two Math", math, serif;
+    color-scheme: light;
+    padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #101d21;
+      --ink: #e5f0ef;
+      --muted: #b2c9cc;
+      --rule: #4c686c;
+      --wash: #203438;
+      --river: #91dfce;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #101d21;
+    --ink: #e5f0ef;
+    --muted: #b2c9cc;
+    --rule: #4c686c;
+    --wash: #203438;
+    --river: #91dfce;
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding-inline: clamp(1.125rem, 5vw, 3rem);
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem / 1.85 var(--prose);
+  }
+  main {
+    display: grid;
+    gap: clamp(2.25rem, 6vw, 3.75rem);
+    max-inline-size: 43rem;
+    margin-inline: auto;
+    padding-block: clamp(2rem, 7vw, 4.75rem);
+  }
+  h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
+  h1, h2, h3 { line-height: 1.3; text-wrap: balance; }
+  h1, h2 { font-family: var(--heading); }
+  h1 { font-size: clamp(2.45rem, 7vw, 3.85rem); letter-spacing: 0.025em; }
+  h2 { font-size: clamp(1.55rem, 4.8vw, 2rem); }
+  h3 { font-size: 1.12rem; }
+  a { color: var(--river); text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 2px solid var(--river); outline-offset: 4px; }
+  math { font-family: var(--math); }
+  mtext { font-family: var(--prose); }
+  .flow { display: grid; gap: 0.95rem; }
+  .flow > *, .ledger > div > *, .formula > * { min-inline-size: 0; }
+  .eyebrow { color: var(--river); font-size: 0.83rem; font-weight: 700; letter-spacing: 0.1em; }
+  .lede { font-size: clamp(1.125rem, 3vw, 1.25rem); }
+  .notes-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; font-size: 0.92rem; }
+  .section { padding-block-start: 1.35rem; border-block-start: 1px solid var(--rule); }
+  .rule-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 1.35rem;
+    padding: 0.9rem 1.15rem;
+    background: var(--wash);
+  }
+  .rule-label { color: var(--river); font-weight: 700; }
+  .rule-box math, .ledger math, .formula math { math-style: normal; font-size: 1.18em; }
+  .ledger { border-block-end: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .ledger > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 1rem;
+    align-items: center;
+    padding-block: 0.72rem;
+    border-block-start: 1px solid var(--rule);
+  }
+  .ledger dt { display: grid; gap: 0.08rem; font-weight: 700; }
+  .ledger dt span { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+  .kinds { display: grid; gap: 0.65rem; padding-inline-start: 1.4em; }
+  .formula { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; }
+  .step + .step { margin-block-start: 0.55rem; }
+  .muted { color: var(--muted); }
+  @media (max-width: 33rem) {
+    .ledger > div { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="flow">
+    <p class="eyebrow">渡口手记</p>
+    <h1>小兔送蛋糕</h1>
+    <p class="lede">小兔要把生日蛋糕送到河对岸。新船跑了四趟，一次也没迟到；老船跑了一百趟，迟到过十次。今天只能选一条船，你会选谁？</p>
+    <nav class="notes-nav" aria-label="阅读顺序">
+      <a href="#count">先看数字怎么算</a>
+      <a href="#derivation">再看公式怎么来</a>
+    </nav>
+  </header>
+
+  <section id="count" class="section flow">
+    <h2>把船账数一遍</h2>
+    <p>小兔说：“新船一次都没误过，选它！”老乌龟问：“如果一条船真实的准时率是八成，它连着四趟都准时，奇怪吗？”</p>
+    <p>四次都准时的概率是 <strong>0.8 × 0.8 × 0.8 × 0.8 ≈ 41%</strong>（假设这四趟互相独立）。所以四趟都准时是个好消息，还不足以说明这条船特别稳。</p>
+    <p>老乌龟翻了翻附近条件相似的渡口的旧账：平均十趟里有八趟准时。他给每条船准备了一样的木珠：<strong>8 颗代表准时，2 颗代表迟到</strong>。这些木珠不算真的船次，只在估计下一趟时，给同类经验一点分量。这里先假设这份经验的分量相当于 10 趟。</p>
+    <div class="rule-box">
+      <span class="rule-label">估计下一趟准时的概率</span>
+      <math>
+        <mfrac>
+          <mrow><mtext>本船准时趟数</mtext><mo>+</mo><mn>8</mn></mrow>
+          <mrow><mtext>本船总趟数</mtext><mo>+</mo><mn>10</mn></mrow>
+        </mfrac>
+      </math>
+    </div>
+    <dl class="ledger" aria-label="三笔船账">
+      <div>
+        <dt>第一次 · 新船 <span>4 趟里有 4 趟准时</span></dt>
+        <dd><math><mfrac><mrow><mn>4</mn><mo>+</mo><mn>8</mn></mrow><mrow><mn>4</mn><mo>+</mo><mn>10</mn></mrow></mfrac><mo>=</mo><mfrac><mn>12</mn><mn>14</mn></mfrac><mo>≈</mo><mn>85.7</mn><mo>%</mo></math></dd>
+      </div>
+      <div>
+        <dt>第一次 · 老船 <span>100 趟里有 90 趟准时</span></dt>
+        <dd><math><mfrac><mrow><mn>90</mn><mo>+</mo><mn>8</mn></mrow><mrow><mn>100</mn><mo>+</mo><mn>10</mn></mrow></mfrac><mo>=</mo><mfrac><mn>98</mn><mn>110</mn></mfrac><mo>≈</mo><mn>89.1</mn><mo>%</mo></math></dd>
+      </div>
+      <div>
+        <dt>几个月后 · 新船 <span>100 趟里有 95 趟准时</span></dt>
+        <dd><math><mfrac><mrow><mn>95</mn><mo>+</mo><mn>8</mn></mrow><mrow><mn>100</mn><mo>+</mo><mn>10</mn></mrow></mfrac><mo>=</mo><mfrac><mn>103</mn><mn>110</mn></mfrac><mo>≈</mo><mn>93.6</mn><mo>%</mo></math></dd>
+      </div>
+    </dl>
+    <p>第一次，两条船的价钱一样，小兔选了预测更准时的老船。几个月后，新船攒够自己的好成绩，小兔再按同样的办法，就选了新船。<strong>木珠还是原来那十颗。变的是本船记录在整本账里占的份量。</strong></p>
+  </section>
+
+  <section class="section flow">
+    <h2>这就叫「部分汇聚」</h2>
+    <p>我们在估计的是每条船<strong>下一趟</strong>准时的概率。用第一次送蛋糕来比较三种做法：</p>
+    <ul class="kinds">
+      <li><strong>不汇聚：</strong>两条船各算各的。新船是 4 ÷ 4 = 100%，老船是 90 ÷ 100 = 90%。各自的历史比例直接当作预测。</li>
+      <li><strong>完全汇聚：</strong>假设两条船的准时率相同，把两份记录合在一起。两条船都用 94 ÷ 104 ≈ 90.4%。</li>
+      <li><strong>部分汇聚：</strong>每条船有自己的准时率，也能向同类船借经验。在这个例子里，新船从 100% 拉到 85.7%，老船只从 90% 拉到 89.1%。两条船都往同一个参考值 80% 靠，记录少的那条靠得更多。</li>
+    </ul>
+    <p>第一次算新船时，木珠占 <strong>10 ÷ 14，约七成</strong>。等它跑满一百趟，木珠只占 <strong>10 ÷ 110，约一成</strong>。记录多不代表船一定更好，只代表我们有更多理由相信它自己的记录。</p>
+  </section>
+
+  <section id="derivation" class="section flow">
+    <h2>为什么这样加，数学上说得通？</h2>
+    <div class="step flow">
+      <h3>先写清楚我们知道什么</h3>
+      <p>用 <var>p</var> 表示一条船在相似条件下真实的准时率，<var>n</var> 表示它跑了几趟，<var>s</var> 表示其中有几趟准时。我们知道后面两个数，不知道 <var>p</var>。假设给定 <var>p</var>，各趟相互独立、准时概率相同，那么准时次数就服从二项分布。</p>
+      <p>看本船记录之前，用 Beta 分布描述同类船的 <var>p</var>。两个参数 <var>α</var>（阿尔法）和 <var>β</var>（贝塔）都大于零。对照故事，前者是白木珠的分量，后者是黑木珠的分量。</p>
+    </div>
+    <div class="step flow">
+      <h3>把同类经验和本船证据合在一起</h3>
+      <p>下面的「∝」读作「正比于」：只写随 <var>p</var> 变化的部分。先验写成：</p>
+      <div class="formula">
+        <math><mi>f</mi><mo>(</mo><mi>p</mi><mo>)</mo><mo>∝</mo><msup><mi>p</mi><mrow><mi>α</mi><mo>−</mo><mn>1</mn></mrow></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>β</mi><mo>−</mo><mn>1</mn></mrow></msup></math>
+      </div>
+      <p>本船的记录里，<var>s</var> 次准时各贡献一个 <var>p</var>，其余每次迟到各贡献一个（1 − <var>p</var>）。这给出似然：</p>
+      <div class="formula">
+        <math><mi>L</mi><mo>(</mo><mi>p</mi><mo>)</mo><mo>∝</mo><msup><mi>p</mi><mi>s</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>s</mi></mrow></msup></math>
+      </div>
+      <p>按贝叶斯公式，后验正比于「先验 × 似然」。两个式子相乘，同底数的指数相加：<var>α</var> 增加 <var>s</var>，<var>β</var> 增加 <var>n</var> − <var>s</var>。所以更新后的准时率仍服从 Beta 分布：</p>
+      <div class="formula">
+        <math><mi>p</mi><mo>∣</mo><mi>s</mi><mo>,</mo><mi>n</mi><mo>∼</mo><mi>Beta</mi><mo>(</mo><mi>α</mi><mo>+</mo><mi>s</mi><mo>,</mo><mi>β</mi><mo>+</mo><mi>n</mi><mo>−</mo><mi>s</mi><mo>)</mo></math>
+      </div>
+    </div>
+    <div class="step flow">
+      <h3>预测下一趟，就是给各种可能的准时率取平均</h3>
+      <p>要是知道 <var>p</var>，下一趟准时的概率就是 <var>p</var>。现在只知道 <var>p</var> 的后验分布，就用它的均值。Beta 分布的均值是<strong>第一个参数 ÷ 两个参数之和</strong>：</p>
+      <div class="formula">
+        <math><mi>𝔼</mi><mo>[</mo><mi>p</mi><mo>∣</mo><mi>s</mi><mo>,</mo><mi>n</mi><mo>]</mo><mo>=</mo><mfrac><mrow><mi>s</mi><mo>+</mo><mi>α</mi></mrow><mrow><mi>n</mi><mo>+</mo><mi>α</mi><mo>+</mo><mi>β</mi></mrow></mfrac></math>
+      </div>
+      <p>对照上面的船账：分子是本船准时趟数加白木珠，分母是本船总趟数加全部木珠。设 <strong><var>κ</var> = <var>α</var> + <var>β</var></strong> 是木珠总数，<strong><var>μ</var> = <var>α</var> ÷ <var>κ</var></strong> 是同类船的参考准时率。只要本船跑过至少一趟，就可以把结果拆成两份：</p>
+      <div class="rule-box">
+        <span class="rule-label">本船的一份 ＋ 同类的一份</span>
+        <math>
+          <mfrac><mi>n</mi><mrow><mi>n</mi><mo>+</mo><mi>κ</mi></mrow></mfrac><mo>×</mo><mfrac><mi>s</mi><mi>n</mi></mfrac>
+          <mo>+</mo><mfrac><mi>κ</mi><mrow><mi>n</mi><mo>+</mo><mi>κ</mi></mrow></mfrac><mo>×</mo><mi>μ</mi>
+        </math>
+      </div>
+      <p>左边的权重是「本船趟数占总分量的多少」，右边是「木珠占总分量的多少」。一趟也没跑过时，没有本船比例可算，直接用同类参考值 <var>μ</var>。本船越跑越多，同类的权重就越接近零。</p>
+    </div>
+  </section>
+
+  <section class="section flow">
+    <h2>为什么往平均值靠，有时会更准？</h2>
+    <p>想象我们让同一条船重新跑很多轮，每轮只观察四趟。每轮算出来的准时比例会晃来晃去。往固定的同类平均值靠一点，可以让结果更稳定；但要是这条船确实比同类好很多，拉得太多也会算偏。这就是<strong>偏差和方差的取舍</strong>。</p>
+    <p>设本船记录的权重是 <var>w</var>，同类经验的权重是 1 − <var>w</var>。只看本船时，样本比例的方差是 <var>p</var>(1 − <var>p</var>) ÷ <var>n</var>，它的平均值等于真实的 <var>p</var>。加权后，方差变成原来的 <var>w</var>² 倍，平均值则偏离真实值（1 − <var>w</var>）(<var>μ</var> − <var>p</var>)。两项合起来就是均方误差：</p>
+    <div class="formula" aria-label="均方误差等于方差加上偏差的平方">
+      <span>均方误差 =</span>
+      <math>
+        <msup><mi>w</mi><mn>2</mn></msup><mfrac><mrow><mi>p</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mi>n</mi></mfrac>
+        <mo>+</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo>)</mo></mrow><mn>2</mn></msup><msup><mrow><mo>(</mo><mi>μ</mi><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mn>2</mn></msup>
+      </math>
+    </div>
+    <p>如果按 Beta 先验对各种可能的 <var>p</var> 再取平均，记 <var>v</var> 为同类船真实准时率的方差，那么（<var>μ</var> − <var>p</var>）² 的平均值是 <var>v</var>，<var>p</var>(1 − <var>p</var>) 的平均值是 <var>κv</var>。后一个等式来自 <var>v</var> = <var>μ</var>(1 − <var>μ</var>) ÷ (<var>κ</var> + 1)。所以平均均方误差为：</p>
+    <div class="formula">
+      <math>
+        <mi>R</mi><mo>(</mo><mi>w</mi><mo>)</mo><mo>=</mo><mi>v</mi><mo>[</mo><mfrac><mi>κ</mi><mi>n</mi></mfrac><msup><mi>w</mi><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo>
+      </math>
+    </div>
+    <p>对 <var>w</var> 求导并令导数为零，得到 <var>κw</var> ÷ <var>n</var> = 1 − <var>w</var>，解出来还是 <strong><var>w</var> = <var>n</var> ÷ (<var>n</var> + <var>κ</var>)</strong>。这是个开口向上的二次函数，所以该权重让模型下的平均均方误差最小。它不保证每一条船都比单独估计更准。</p>
+  </section>
+
+  <section class="section flow">
+    <h2>为什么借十颗，而不是两颗？</h2>
+    <p><strong>平均八成准时，只说明 <var>μ</var> 是 80%，没说借多少。</strong>八白两黑和八十白二十黑，参考值都是八成，后者分量却大十倍。当同类船的真实水平彼此很接近时，可以多借；如果它们差异很大，就该少借。因为在平均值不变时，<var>κ</var> 越大，上面的组间方差 <var>v</var> 就越小。</p>
+    <p>现实里可以用<strong>经验贝叶斯</strong>来定木珠数量。对每条船，把未知的 <var>p</var> 按先验分布积分掉，得到观测到 <var>s</var> 次准时的边际概率。式子里的 <var>B</var> 是 Beta 函数：</p>
+    <div class="formula">
+      <math><mi>P</mi><mo>(</mo><mi>S</mi><mo>=</mo><mi>s</mi><mo>∣</mo><mi>n</mi><mo>,</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo>)</mo><mo>=</mo></math>
+      <math>
+        <mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>s</mi></mfrac><mo>)</mo>
+        <mfrac><mrow><mi>B</mi><mo>(</mo><mi>s</mi><mo>+</mo><mi>α</mi><mo>,</mo><mi>n</mi><mo>−</mo><mi>s</mi><mo>+</mo><mi>β</mi><mo>)</mo></mrow><mrow><mi>B</mi><mo>(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo>)</mo></mrow></mfrac>
+      </math>
+    </div>
+    <p>用许多条船的记录找出让联合边际似然最大的 <var>α</var> 和 <var>β</var>。这样就把「四趟记录本来就容易波动」考虑进去了。完整的分层贝叶斯还会给 <var>α</var> 和 <var>β</var> 本身设先验，预测时也纳入它们的不确定性。</p>
+  </section>
+
+  <section class="section flow">
+    <h2>从渡口到广告点击</h2>
+    <p>一条新广告展示了一次，正好被点了。要预测下一次展示，不必直接给它一个 100% 的点击率。先借用同类广告的历史，等它积累更多展示和点击，再让它自己的数据占更大比重。</p>
+    <p class="muted">借之前先问：这些广告面对的是相似的受众、出现在相似的位置吗？如果条件不同，先分组或在模型里考虑这些差异。</p>
+  </section>
+</main>
+</body>
+</html>
