@@ -1,0 +1,28 @@
+/* Static SVG poses are the default, including when motion paths are unavailable. */
+@media (prefers-reduced-motion: no-preference) {
+ @supports (offset-path: path("M0 0L10 0")) and (offset-anchor: 0 0) {
+  .studio-home .hero-scene .studio-street .street-scenery {
+   transform: none;
+   transform-box: view-box;
+   offset-path: var(--street-track);
+   offset-anchor: 0 0;
+   offset-rotate: auto;
+   animation: studio-street-pass var(--street-time) linear var(--street-delay) infinite;
+  }
+
+  /* The SVG consumes this variable instead of the legacy hero dash animation. */
+  .studio-home .hero-scene .studio-street .hero-road-markings {
+   --street-dash-motion: studio-street-dashes var(--street-dash-time) linear infinite;
+  }
+
+  @keyframes studio-street-pass {
+   0% { offset-distance: var(--street-from); opacity: 0; }
+   14%, 86% { opacity: 1; }
+   100% { offset-distance: var(--street-to); opacity: 0; }
+  }
+
+  @keyframes studio-street-dashes {
+   to { stroke-dashoffset: var(--street-dash-period); }
+  }
+ }
+}

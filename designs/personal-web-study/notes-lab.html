@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#15382d">
+  <title>随记索引实验 · Notes Lab</title>
+  <link rel="icon" href="studio-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="notes-lab.css">
+  <script src="studio-sample-content.js" defer></script>
+  <script src="notes-lab.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到正文</a>
+  <header class="site-head">
+    <div class="wrap masthead">
+      <a href="index.html" class="brand" aria-label="研究导览">
+        <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6 23C6 13 12 6 22 5c-1 10-7 17-16 18Zm-2 2L16 12M10 18C5 16 4 12 5 8c4 1 6 3 6 6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>个人网站研究<small lang="en">FIELD STUDIES</small></span>
+      </a>
+      <nav class="site-links" aria-label="研究导航">
+        <a href="studio-sample.html#notes">随记原版 <span aria-hidden="true">↗</span></a>
+        <a href="#compare">取舍对照 <span aria-hidden="true">↓</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span>研究附录</span><span aria-hidden="true">/</span><span lang="en">NOTES LAB</span></p>
+        <h1>随记索引实验</h1>
+        <p class="hero-lead">记得哪天，就按日子找。<br>记得一点内容，就顺着线索读。</p>
+        <p class="hero-facts" id="facts">同一组虚构随记，六种入口。</p>
+      </div>
+      <div class="cover-art" aria-hidden="true">
+        <svg viewBox="0 0 490 280" preserveAspectRatio="xMidYMid slice" width="490" height="280" fill="none">
+          <g stroke="#a4c3a5" opacity=".28">
+            <path d="M137-15c-84 32-96 93-63 133 27 32 81 23 87 63 7 53 63 103 119 101 74-1 72-83 118-108 25-14 55-15 101-2"/>
+            <path d="M164-14C89 22 60 74 91 110c27 31 76 25 83 64 8 47 61 92 109 90 69-3 58-75 108-103 32-17 64-18 122-4"/>
+            <path d="M188-12C120 22 77 67 107 103c25 29 72 27 80 63 9 40 59 82 98 81 61-3 50-70 99-96 36-19 76-20 128-8"/>
+            <path d="M210-8C145 26 94 66 123 97c26 26 67 27 78 62 10 34 53 71 84 70 45-1 42-59 89-86 40-23 77-21 141-12"/>
+            <path d="M270-26c-2 39-79 52-107 74-49 39 27 53 45 76 28 37 46 92 80 90 31-1 34-52 77-80 39-25 82-26 137-18"/>
+            <path d="M293-21c-3 38-60 57-101 73-53 21 4 37 24 62 21 26 49 82 72 82 18 0 25-41 69-69 39-25 86-30 144-25"/>
+            <path d="M330-18c-8 37-41 58-95 76-24 8-43 20-15 46 25 23 56 78 67 74s26-34 62-58 94-38 155-29"/>
+          </g>
+          <path d="M36 203c42-1 55-58 104-63s86 43 126 11 21-83 86-87c36-2 63 20 97-11" stroke="#e0bc80" stroke-width="1.5" stroke-dasharray="3 6" stroke-linecap="round"/>
+          <g fill="#15382d" stroke="#f0d7a5" stroke-width="1.5">
+            <circle cx="140" cy="140" r="6"/><circle cx="266" cy="151" r="6"/><circle cx="352" cy="64" r="6"/>
+          </g>
+          <circle cx="352" cy="64" r="13" stroke="#f0d7a5" stroke-width="1" opacity=".5"/>
+          <path d="M405 213v23m-11-11h23m-15-3 3-9 3 9-3 8Z" stroke="#bed0ab" stroke-width="1.1"/>
+        </svg>
+        <span class="art-caption" lang="en">01 — 06 / INDEX ROUTES</span>
+      </div>
+    </header>
+
+    <div class="lab" id="lab" hidden>
+      <div class="lab-controls" id="lab-controls">
+        <div class="control-header">
+          <p class="eyebrow">选择一条找法</p>
+          <nav class="families" id="families" aria-label="索引类型"></nav>
+        </div>
+        <nav class="views" id="views" aria-label="索引方案"></nav>
+      </div>
+      <section class="experiment" id="experiment" aria-labelledby="panel-title"></section>
+      <p class="sr-only" id="lab-status" role="status" aria-atomic="true"></p>
+    </div>
+
+    <section class="fallback" id="fallback" aria-labelledby="fallback-title">
+      <h2 id="fallback-title">随记直达</h2>
+      <p>交互对照需要 JavaScript。下面是这组虚构随记的详情入口；也可以先读下方的取舍。</p>
+      <ul>
+        <li><a href="studio-sample.html#note/light">玻璃上的浅影</a></li>
+        <li><a href="studio-sample.html#note/bench">雨停后的长椅</a></li>
+        <li><a href="studio-sample.html#note/fold">纸还要再薄一点</a></li>
+        <li><a href="studio-sample.html#note/corner">沿着没有名字的小路</a></li>
+        <li><a href="studio-sample.html#note/sign">手写招牌的两种字</a></li>
+        <li><a href="studio-sample.html#note/paper">一张纸的第三次折叠</a></li>
+      </ul>
+      <p class="muted">原版详情同样需要 JavaScript。</p>
+    </section>
+
+    <section class="comparison" id="compare" aria-labelledby="compare-title">
+      <header class="compare-head">
+        <div>
+          <p class="eyebrow">取舍对照 <span aria-hidden="true">/</span> <span lang="en">FIELD NOTES</span></p>
+          <h2 id="compare-title">哪种找法值得留下？</h2>
+          <p>对照的是入口，不是内容。试着找同一则「雨停后的长椅」，比较每种方案需要多少步。</p>
+        </div>
+        <a href="studio-sample.html#notes" class="quiet-link">打开主样站的月度手账与主题索引 <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="compare-grid">
+        <section aria-labelledby="compare-date">
+          <h3 id="compare-date">按日期 <span lang="en">BY DATE</span></h3>
+          <dl>
+            <div><dt>01 · 月度手账 <a hidden data-view="month-notebook" href="#month-notebook" aria-label="试月度手账">试用 <span aria-hidden="true">↗</span></a></dt><dd>翻到月份就看见文章。空月不占地方；也因此不容易看出写作中断了多久。</dd></div>
+            <div><dt>02 · 活动条带 <a hidden data-view="activity-ribbon" href="#activity-ribbon" aria-label="试活动条带">试用 <span aria-hidden="true">↗</span></a></dt><dd>能看出空档、聚集和同日多篇。选中日期才会收窄结果；它不是按星期排列的日历。</dd></div>
+            <div><dt>03 · 年月档案 <a hidden data-view="year-archive" href="#year-archive" aria-label="试年月档案">试用 <span aria-hidden="true">↗</span></a></dt><dd>用篇数和折叠快速扫过长档案。知道大概年月时好用，想漫读则多一次展开。</dd></div>
+          </dl>
+        </section>
+        <section aria-labelledby="compare-topic">
+          <h3 id="compare-topic">按线索 <span lang="en">BY CLUE</span></h3>
+          <dl>
+            <div><dt>04 · 主题书架 <a hidden data-view="topic-shelves" href="#topic-shelves" aria-label="试主题书架">试用 <span aria-hidden="true">↗</span></a></dt><dd>每个架子先露出一则随记，适合随手翻读。主题变多时，页面也会变长。</dd></div>
+            <div><dt>05 · 词语索引 <a hidden data-view="phrase-index" href="#phrase-index" aria-label="试词语索引">试用 <span aria-hidden="true">↗</span></a></dt><dd>记得几个字就能缩小范围。匹配原文字面，不会猜同义词。</dd></div>
+            <div><dt>06 · 主题地图 <a hidden data-view="topic-atlas" href="#topic-atlas" aria-label="试主题地图">试用 <span aria-hidden="true">↗</span></a></dt><dd>能看出每则随记属于哪一组，小集合里适合探索。节点一多，文字列表更耐用。</dd></div>
+          </dl>
+        </section>
+      </div>
+      <p class="recommendation"><strong>试做建议</strong><span>默认用月度手账，进来就能读；再给读者一个词语索引。条带与地图只有在读者确实想看写作密度或主题归属时才值得保留。</span></p>
+    </section>
+  </main>
+  <footer class="site-foot wrap">
+    <span>虚构样例 · 本地设计研究</span>
+    <nav aria-label="页脚导航"><a href="index.html">研究导览</a><a href="studio-sample.html#notes">随记原版</a></nav>
+  </footer>
+</body>
+</html>

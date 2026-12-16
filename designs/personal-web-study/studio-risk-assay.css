@@ -1,0 +1,136 @@
+/* Fictional rule-fitting assay, inset as a pine plate in the technical notes. */
+.risk-assay {
+  --risk-assay-surface: #142d25;
+  --risk-assay-raised: #203d30;
+  --risk-assay-text: #f0f2e5;
+  --risk-assay-muted: #bccbbc;
+  --risk-assay-accent: #e0edba;
+  --risk-assay-rule: #526d5f;
+  --risk-assay-control-border: #638171;
+  --risk-assay-gridline: #304d3f;
+  /* Two-series dark all-pairs validator passes on the pine surface. */
+  --risk-assay-group-a: #859f39;
+  --risk-assay-group-b: #489ed0;
+  color-scheme: dark;
+  isolation: isolate;
+  container: risk-assay / inline-size;
+  min-inline-size: 0;
+  padding: clamp(.75rem, 2.4vw, 1.6rem);
+  display: grid;
+  gap: clamp(.8rem, 2vw, 1.25rem);
+  border: 1px solid var(--risk-assay-rule);
+  border-radius: 8px;
+  background: var(--risk-assay-surface);
+  color: var(--risk-assay-text);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+[data-risk-assay].risk-assay :focus-visible { outline: 2px solid var(--risk-assay-accent); outline-offset: 3px; }
+.risk-assay-heading { display: grid; gap: .4rem; }
+.risk-assay-eyebrow { color: var(--risk-assay-accent); font: 650 .72rem/1.45 var(--mono, monospace); letter-spacing: .07em; }
+.risk-assay-heading h3 { max-inline-size: 28ch; font-size: clamp(1.25rem, 3vw, 2rem); letter-spacing: -.025em; }
+.risk-assay-heading > p:last-child, .risk-assay-caption, .risk-assay-method, .risk-assay-pair-reading p { color: var(--risk-assay-muted); }
+.risk-assay-toolbar, .risk-assay-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.risk-assay-toolbar { justify-content: space-between; gap: .55rem 1rem; padding-block: .6rem; border-block: 1px solid var(--risk-assay-rule); }
+.risk-assay-control {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: .2rem .55rem;
+  border: 1px solid var(--risk-assay-control-border);
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-size: .83rem;
+  text-align: start;
+}
+.risk-assay-control[aria-pressed="true"] { border-color: var(--risk-assay-accent); background: var(--risk-assay-accent); color: var(--risk-assay-surface); font-weight: 680; }
+.risk-assay-control[aria-pressed="false"]:hover { border-color: var(--risk-assay-text); background: var(--risk-assay-raised); }
+.risk-assay-code { display: inline-block; margin-inline-end: .16em; font: 650 .74rem/1.3 var(--mono, monospace); }
+.risk-assay-body, .risk-assay-pair-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-inline-size: 0; }
+.risk-assay-figure, .risk-assay-pair-figure { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; gap: .55rem; align-content: start; margin: 0; }
+.risk-assay-legend { display: flex; flex-wrap: wrap; gap: .15rem 1rem; font-size: .78rem; color: var(--risk-assay-muted); }
+.risk-assay-legend > span { display: inline-flex; align-items: center; gap: .42rem; }
+.risk-assay [data-risk-assay-group="0"] { --risk-assay-mark: var(--risk-assay-group-a); --risk-assay-shape: 50%; }
+.risk-assay [data-risk-assay-group="1"] { --risk-assay-mark: var(--risk-assay-group-b); --risk-assay-shape: 1px; }
+.risk-assay-key, .risk-assay-point > span { display: inline-block; inline-size: .62rem; block-size: .62rem; border-radius: var(--risk-assay-shape); background: var(--risk-assay-mark); }
+.risk-assay-strip { display: grid; gap: .28rem; padding: .55rem .65rem; border: 1px solid var(--risk-assay-rule); border-radius: 5px; }
+.risk-assay-lane-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .16rem .65rem; font-size: .78rem; color: var(--risk-assay-muted); }
+.risk-assay-lane-label strong { color: var(--risk-assay-text); }
+.risk-assay-track, .risk-assay-scatter { position: relative; margin-inline: 14px; block-size: 76px; }
+.risk-assay-lane:last-of-type .risk-assay-track { margin-block-end: 1.2rem; }
+.risk-assay-ticks { position: absolute; inset: 0; pointer-events: none; }
+.risk-assay-ticks > span { position: absolute; inset-block: 0; inset-inline-start: var(--risk-assay-tick); inline-size: 1px; background: var(--risk-assay-gridline); }
+.risk-assay-ticks b { position: absolute; inset-block-start: calc(100% + .14rem); inset-inline-start: 0; transform: translateX(-50%); color: var(--risk-assay-muted); font: 450 .71rem/1.3 var(--mono, monospace); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.risk-assay-lane:not(:last-of-type) .risk-assay-ticks b { display: none; }
+.risk-assay-axis { color: var(--risk-assay-muted); font-size: .76rem; font-weight: 600; text-align: center; }
+.risk-assay-point {
+  position: absolute;
+  inset-block-start: var(--risk-assay-y);
+  inset-inline-start: var(--risk-assay-x);
+  inline-size: 26px;
+  block-size: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.risk-assay-point[hidden] { display: none; }
+.risk-assay-point > span { box-shadow: 0 0 0 2px var(--risk-assay-surface); pointer-events: none; }
+.risk-assay-point[data-risk-assay-read="true"], .risk-assay-point:focus-visible { z-index: 1; }
+.risk-assay-point[data-risk-assay-read="true"] > span { outline: 1px solid var(--risk-assay-text); outline-offset: 2px; }
+.risk-assay[data-risk-assay-animate="true"] [data-risk-assay-point] { transition: inset-inline-start 380ms cubic-bezier(.2, .7, .1, 1), inset-block-start 380ms cubic-bezier(.2, .7, .1, 1); }
+.risk-assay-caption, .risk-assay-method { display: grid; gap: .35rem; font-size: .82rem; }
+.risk-assay-inspect { min-block-size: 2.6em; padding: .35rem .55rem; border-inline-start: 2px solid var(--risk-assay-rule); color: var(--risk-assay-text); background: var(--risk-assay-raised); font-size: .8rem; }
+.risk-assay-stats, .risk-assay-context { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .48rem .7rem; margin: 0; }
+.risk-assay-stats > div, .risk-assay-context > div { min-inline-size: 0; padding: .22rem .05rem .47rem; border-block-end: 1px solid var(--risk-assay-rule); }
+.risk-assay-stats dt, .risk-assay-context dt, .risk-assay-pair-reading dt { color: var(--risk-assay-muted); font-size: .76rem; }
+.risk-assay-stats dd, .risk-assay-context dd, .risk-assay-pair-reading dd { margin: .15rem 0 0; font-weight: 680; }
+.risk-assay-stats dd { font-size: 1.16rem; line-height: 1.2; }
+.risk-assay-context { margin-block-start: .45rem; }
+.risk-assay-context dd { font-size: .82rem; }
+.risk-assay-context dd > span { display: block; font-weight: 400; color: var(--risk-assay-muted); }
+.risk-assay-method { padding-block-start: .65rem; border-block-start: 1px solid var(--risk-assay-rule); }
+.risk-assay-disclosure { min-inline-size: 0; border-block-start: 1px solid var(--risk-assay-rule); }
+.risk-assay-disclosure > summary { min-block-size: 44px; padding: .58rem .05rem; font-weight: 680; }
+.risk-assay-disclosure > summary::marker { color: var(--risk-assay-accent); }
+.risk-assay-disclosure-body { display: grid; gap: .65rem; padding-block: .25rem .65rem; }
+.risk-assay-scatter-wrap { min-inline-size: 0; padding: .65rem 1rem 1.2rem 2rem; border: 1px solid var(--risk-assay-rule); border-radius: 5px; }
+.risk-assay-scatter { block-size: clamp(155px, 38cqi, 230px); margin: 0; }
+.risk-assay-scatter-y > span { inset: auto 0 var(--risk-assay-tick); inline-size: auto; block-size: 1px; }
+.risk-assay-scatter-y b { inset: 0 calc(100% + .35rem) auto auto; transform: translateY(-50%); }
+.risk-assay-y-axis { text-align: start; }
+.risk-assay-pair-reading { display: grid; align-content: start; gap: .5rem; }
+.risk-assay-pair-reading dl { margin: 0; }
+.risk-assay-pair-reading dd { font-size: 1.45rem; line-height: 1.2; }
+.risk-assay-pair-reading p { font-size: .82rem; }
+.risk-assay-pair-reading .risk-assay-inspect { color: var(--risk-assay-text); }
+.risk-assay-table { inline-size: 100%; max-inline-size: 47rem; border-collapse: collapse; text-align: end; font: 450 .76rem/1.35 var(--mono, monospace); font-variant-numeric: tabular-nums; }
+.risk-assay-table caption { padding-block-end: .45rem; color: var(--risk-assay-muted); text-align: start; font-family: var(--sans, sans-serif); }
+.risk-assay-table :is(th, td) { padding: .3rem .24rem; border-block-end: 1px solid var(--risk-assay-rule); }
+.risk-assay-table :is(th, td):first-child { text-align: start; }
+.risk-assay-table .risk-assay-key { margin-inline-end: .28rem; inline-size: .49rem; block-size: .49rem; }
+.risk-assay-table [data-risk-assay-active="true"] { background: var(--risk-assay-raised); }
+.risk-assay-table thead [data-risk-assay-active="true"] { text-decoration: underline; text-underline-offset: .15em; }
+.risk-assay-live { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container risk-assay (min-width: 36rem) {
+  .risk-assay-body { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1rem, 3.5cqi, 2rem); }
+  .risk-assay-pair-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .risk-assay[data-risk-assay-animate] [data-risk-assay-point] { transition: none; }
+}
+@media (forced-colors: active) {
+  .risk-assay { --risk-assay-accent: Highlight; --risk-assay-rule: CanvasText; --risk-assay-gridline: GrayText; }
+  [data-risk-assay].risk-assay :focus-visible { outline-color: Highlight; }
+  .risk-assay [data-risk-assay-group="0"] { --risk-assay-mark: CanvasText; }
+  .risk-assay [data-risk-assay-group="1"] { --risk-assay-mark: Canvas; }
+  .risk-assay-key, .risk-assay-point > span { forced-color-adjust: none; border: 1px solid CanvasText; box-shadow: 0 0 0 2px Canvas; }
+  .risk-assay-point[data-risk-assay-read="true"] > span { outline-color: Highlight; }
+  .risk-assay-ticks > span { forced-color-adjust: none; }
+  .risk-assay-control[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+}

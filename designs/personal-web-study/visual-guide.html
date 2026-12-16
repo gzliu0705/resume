@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>个人网站视觉选型</title>
+  <link rel="stylesheet" href="visual-guide.css">
+  <script defer src="visual-guide.js"></script>
+</head>
+<body>
+  <a class="skip" href="#compare">直接看界面对照</a>
+  <header class="mast"><div class="wrap"><a href="index.html">个人网站设计研究</a><nav aria-label="本页导航"><a href="#compare">界面对照</a><a href="#decisions">细节取舍</a><a href="#references">实网站参考</a><a href="concepts.html#workshop">原型 ↗</a></nav></div></header>
+  <main class="wrap">
+    <header class="intro">
+      <p class="idline">视觉选型 · 基于「边走，边做」</p>
+      <h1>同一个网站，<br>可以长成什么样？</h1>
+      <p>同一套导航和内容，不重选网站结构。拿同一张地图、同一组随记和同一个虚构作者，比较颜色、字、图片和内容排列怎么改变阅读体验。</p>
+      <div class="start-links"><a class="primary" href="#compare">试着搭配</a><a href="#references">直接看实网站参考</a></div>
+    </header>
+    <section aria-labelledby="looks-title" class="section">
+      <div class="section-head"><div><p class="idline">01 / 视觉基调</p><h2 id="looks-title">先选作品在什么背景上出现</h2></div><p>三种都保留同样的导航和内容。差别在作品、文字和页面本身，谁优先被看见。</p></div>
+      <div class="look-grid">
+        <article><div class="sample sample-paper" aria-hidden="true"><span>11.24 / 试做中</span><b>口袋散步地图</b><div class="swatches"><i></i><i></i><i></i></div></div><div class="look-text"><h3>暖白纸面</h3><p>留出正文空间，用铁锈红标链接。适合中文长文和手稿。没有真实材料时，别叠纸纹来补气氛。</p><small>米白底 · 墨绿黑正文 · 铁锈红链接</small><a href="#compare" data-try-look="paper">在右侧试看</a></div></article>
+        <article><div class="sample sample-night" aria-hidden="true"><span>11.24 / 试做中</span><b>口袋散步地图</b><div class="swatches"><i></i><i></i><i></i></div></div><div class="look-text"><h3>深梅工作室</h3><p>沿用原型。深色负责退到后面，琥珀色地图跳出来。适合首屏和互动，长文要关注亮度和行宽。</p><small>深梅底 · 暖白正文 · 琥珀色链接</small><a href="#compare" data-try-look="night">在右侧试看</a></div></article>
+        <article><div class="sample sample-index" aria-hidden="true"><span>11.24 / 试做中</span><b>口袋散步地图</b><div class="swatches"><i></i><i></i><i></i></div></div><div class="look-text"><h3>冷灰索引</h3><p>白灰底和蓝色文字链接，靠分隔线对齐信息。适合逐渐增多的条目。首页如果也全是行列表，会把作品缩得太小。</p><small>白灰底 · 深蓝灰正文 · 蓝色链接</small><a href="#compare" data-try-look="index">在右侧试看</a></div></article>
+      </div>
+    </section>
+    <section id="compare" class="section comparison" aria-labelledby="compare-title">
+      <div class="section-head"><div><p class="idline">02 / 浏览器里的样页</p><h2 id="compare-title">同页对照，细节可以单独选</h2></div><p>先只改视觉，再改布局。两边切到同一个页面，才能看清差异。样页内的导航、筛选、地图和明信片也可以点。</p></div>
+      <div class="page-picker" aria-label="选择对照页面" role="group" id="page-picker"></div>
+      <p id="page-advice" class="page-advice"></p>
+      <div class="compare-bar"><label for="view-width">样页宽度 <select id="view-width"><option value="auto">随窗口</option><option value="compact">手机排版</option></select></label><button type="button" id="reset-view">恢复建议对照</button></div>
+      <div class="bench" id="bench" data-width="auto">
+        <section class="pane" aria-label="当前方向样页" data-pane="left"><div class="pane-head"><h3>左 · 建议起点</h3><div class="pane-controls"></div></div><div class="frame"><div class="specimen"></div></div></section>
+        <section class="pane" aria-label="比较方向样页" data-pane="right"><div class="pane-head"><h3>右 · 另一种做法</h3><div class="pane-controls"></div></div><div class="frame"><div class="specimen"></div></div></section>
+      </div>
+      <noscript><p>此页需要 JavaScript 来生成可切换样页。下方的细节取舍与参考链接仍可阅读。</p></noscript>
+      <p class="after-bench">样页使用虚构内容。地图和明信片只示范展示方式，不是对正式网站素材的选择。</p>
+    </section>
+    <section id="decisions" class="section" aria-labelledby="decisions-title">
+      <div class="section-head"><div><p class="idline">03 / 细节取舍</p><h2 id="decisions-title">怎么选到组件这一级</h2></div><p>先定导航、标题和颜色规则，再允许不同内容用不同版式。无需把每页做成同样的网格。</p></div>
+      <div class="detail-grid">
+        <article><h3>中文排字</h3><p><b>系统黑体：</b>适合导航、按钮、状态和说明。<b>宋体标题：</b>能让笔记或 About 更像在阅读，但细字在深底上不够稳。用对照里的「字体」切换，尤其看长标题换行。</p><p class="recommend">选型：导航与状态用黑体。若选宋体，只用于阅读型页面的标题，正文仍用系统字。长文从手机上读一段再定。</p></article>
+        <article><h3>大小与留白</h3><p>首屏标题可以大，因为一屏只有一个主入口。目录改用紧凑行距，让条目一眼扫过。正文说明用小标题分段，不用靠背景色不断切块。</p><p class="recommend">选型：正文先试 16–18 px、约 1.7–1.8 倍行高；中文长文先试每行约 28–35 字。以真文章和手机测试为准。</p></article>
+        <article><h3>色彩、边线与圆角</h3><p>可比较暖底、深底、冷底。归档页读行与日期，分隔线往往够用。明信片才是需要边框或阴影的物件。状态必须写明「进行中」或「已完成」，不能只靠颜色。</p><p class="recommend">选型：一种链接色，加一个作品自己的色。普通正文对比度以 WCAG AA 的 4.5:1 为底线，焦点始终可见。</p></article>
+        <article><h3>图像怎么放</h3><p>纸面项目优先放正面、反面和使用中的照片。软件项目优先放完成一次操作的截图。随记的图要有发生地点、时间或具体观察，不拿泛用氛围图硬填卡片。</p><p class="recommend">选型：封面系列可以共用图幅，但原图在详情保持比例。照片可裁，关键界面的文字和折线不可裁。</p></article>
+        <article><h3>导航、状态和按钮</h3><p>主导航只留 Projects、Notes、About。Career 用独立入口。链接负责去另一个页面；按钮负责翻面、展开和筛选。选中按钮用文字状态与轮廓共同表达。</p><p class="recommend">选型：用清楚的文字链接，不做一排胶囊。按钮写「展开地图」，不写「探索更多」。</p></article>
+        <article><h3>动画什么时候应当出现</h3><p>翻卡对应正反面，折地图对应信息隐藏。动效结束后要能读到结果。纯导航不加进场动画，滚动不劫持。长文保留静态解释，系统要求减弱动效时直接切换状态。</p><p class="recommend">选型：只在有物理或信息状态变化时动一次，先试约 250–400 毫秒的反馈。</p></article>
+      </div>
+      <div class="editorial">
+        <div><p class="idline">文案对照</p><h3>少一点套话，多一点现场</h3><p>不靠深色、手写体或「有温度」几个字解决模板感。最难替代的是你真正注意到的细节、取消过的方案和做事顺序。</p></div>
+        <dl><div><dt>少写</dt><dd>用设计与技术连接城市中的日常体验。</dd></div><div><dt>换成</dt><dd>第三次折完，站在路口不用摊开整张纸，就能看见起点。</dd></div><div><dt>图片旁写</dt><dd>第二版。起点还在内页，拿在手里时看不见。</dd></div></dl>
+      </div>
+      <aside class="decision-note"><h3>我的起步搭配</h3><p>首页保留深梅色和一张近期作品，Notes 用暖白和日期列表。Projects 只有几件时先看封面，等到需要快速定位再改索引。项目详情先说清一个取舍，再放可玩的两种状态。About 放一段本人叙述与能点进去的兴趣，Career 用浅底、简历式信息顺序。</p><p>不是给每页换一套设计系统。导航、排字层级、焦点和按钮形状仍统一，变化的是阅读底色与内容密度。</p></aside>
+    </section>
+    <section id="references" class="section" aria-labelledby="references-title">
+      <div class="section-head"><div><p class="idline">04 / 实网站参考</p><h2 id="references-title">打开原站，看具体的做法</h2></div><p>这是参考书签，不是视觉素材库。每条都指向原页，并说明借什么。外部参考需要联网。</p></div>
+      <div class="reference-grid" id="verified-references">
+        <article><p class="idline">首页 / 主作品</p><h3>Craig Mod</h3><p>首页给 <i>Things Become Other Things</i> 留一块图文空间，下一段才放更紧凑的书架。借一个作品先说清楚、其他内容降一级的顺序。不借商店和订阅位。</p><a href="https://craigmod.com/">看首页的书与书架 ↗</a></article>
+        <article><p class="idline">Projects / 项目索引</p><h3>Julia Evans</h3><p>项目先按名称和年份列出来，下方再交代为什么做。<i>rbspy</i> 甚至注明交接给谁维护。借标题、时间、职责和证据链接，不用给每项配首屏。</p><a href="https://jvns.ca/projects/">看项目索引和单项说明 ↗</a></article>
+        <article><p class="idline">Notes / 日期归档</p><h3>Brandur Leach</h3><p>Fragments 表明这里收的是短记，按年分组，标题旁带日期。借标题优先的时间列表，等真的积累多年再放年份跳转。</p><a href="https://brandur.org/fragments">看 Fragments 归档 ↗</a></article>
+        <article><p class="idline">About / 本人叙述</p><h3>Manuel Moreale</h3><p>几句事实和联络方式在前，接一张有具体时间和名字的照片，再展开长版自述。借这种先认人、再慢慢读的顺序。</p><a href="https://manuelmoreale.com/about">看带图注的 About ↗</a></article>
+        <article><p class="idline">项目详情 / 案例开头</p><h3>Visual Cinnamon</h3><p>《Searching for Birds》把项目链接、工作范围和工具放在开头叙述旁，读者不必读完整篇才知道作者做了什么。借这个顺序，不必给个人实验硬加客户栏或工具清单。</p><a href="https://www.visualcinnamon.com/portfolio/searching-for-birds/">看案例如何交代背景与工作范围 ↗</a></article>
+        <article><p class="idline">项目详情 / 交互解释</p><h3>Bartosz Ciechanowski</h3><p>《Mechanical Watch》刚开始就告诉读者，拖转是为了换观察角度，滑块是为了看到机芯内部。借“先说明操作能发现什么”，不需要照搬三维技术或拖动方式。</p><a href="https://ciechanow.ski/mechanical-watch/">看机械表怎样逐层拆开 ↗</a></article>
+        <article><p class="idline">中文界面 / 混排与密度</p><h3>ManateeLazyCat</h3><p>归档把中文长标题、英文术语、摘要、标签和日期放进同一条目，元信息没有抢标题的位置。借这个层级；只有几则随记时不需要字数或标签栏。</p><a href="https://manateelazycat.github.io/">看中文标题和元信息怎么排 ↗</a></article>
+        <article><p class="idline">中文长文 / 过程与截图</p><h3>Tw93</h3><p>Mole 的复盘用「图标和文案改了好几轮」这样的具体小标题带出过程，封面还能点开看大图。借真实过程和可放大的图，不必照搬楷体或把每张配图都做成弹层。</p><a href="https://tw93.fun/2026-10-26/mole-product">看中文项目复盘和图片查看 ↗</a></article>
+        <article><p class="idline">Career / 职责与证据</p><h3>Jim Nielsen</h3><p>履历用职位、日期和职责起头，工作截图有讲清任务的图注。打印样式收掉图片，图注仍留在简历里。借这个证据层，不必给每段工作做作品集。</p><a href="https://www.jim-nielsen.com/resume/">看简历和工作样例 ↗</a></article>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap"><span>本地选型稿 · 未对外发布</span><a href="concepts.html#workshop">回到「边走，边做」原型 ↗</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,112 @@
+/* Play once on arrival, or loop on mouse hover. SVG attributes are the resting pose. */
+@media (prefers-reduced-motion: no-preference) {
+ .work-cards .cover-link { --work-animation: none; }
+ /* The initial value lets each animation fall back to its own keyframes. */
+ .work-cards [data-work-visible] .cover-link { --work-animation: initial; }
+ @media (hover: hover) and (pointer: fine) {
+  .work-cards .cover-link:hover {
+   --work-animation: initial;
+   --work-loop: 2200ms;
+   --work-repeats: infinite;
+   transform: scale(1.026);
+  }
+ }
+
+ /* Risk ranking: lock onto the prioritized vehicle and emphasize its ranks. */
+ .work-cards .art .work-priority-target {
+  transform-origin: 0 0;
+  animation: var(--work-animation, work-priority-lock) var(--work-loop, 1180ms) ease-in-out 80ms var(--work-repeats, 1);
+ }
+ .work-cards .art .work-priority-marks {
+  animation: var(--work-animation, work-priority-emphasis) var(--work-loop, 900ms) ease-in-out 220ms var(--work-repeats, 1);
+ }
+ @keyframes work-priority-lock {
+  36%, 56% { transform: scale(.86); }
+ }
+ @keyframes work-priority-emphasis {
+  40%, 62% { transform: translateX(-3px); stroke-width: 2px; opacity: 1; }
+ }
+
+ /* Battery longevity: contrast the two discharge profiles inside fixed cells. */
+ .work-cards .art .work-battery-low-use { --work-wave-travel: -5px; }
+ .work-cards .art .work-battery-high-use { --work-wave-travel: 8px; }
+ .work-cards .art .work-battery-wave {
+  animation: var(--work-animation, work-battery-compare) var(--work-loop, 1410ms) ease-in-out 205ms var(--work-repeats, 1);
+ }
+ @keyframes work-battery-compare {
+  42%, 60% { transform: translateY(var(--work-wave-travel)); }
+ }
+
+ /* Feature store: pull the middle drawer forward, then slide it home. */
+ .work-cards .art .work-feature-drawer {
+  animation: var(--work-animation, work-drawer-pull) var(--work-loop, 1250ms) ease-in-out 110ms var(--work-repeats, 1);
+ }
+ @keyframes work-drawer-pull {
+  38%, 58% { transform: translate(16px, 5px); }
+ }
+
+ /* Workbench: scan across the open folder with the magnifier. */
+ .work-cards .art .work-magnifier {
+  animation: var(--work-animation, work-lens-scan) var(--work-loop, 1460ms) ease-in-out 295ms var(--work-repeats, 1);
+ }
+ @keyframes work-lens-scan {
+  42%, 54% { transform: translate(-13px, 3px); }
+ }
+
+ /* Work orders: send a packet along the existing route, then confirm the result. */
+ .work-cards .art .work-classification-route {
+  animation: var(--work-animation, work-route-packet) var(--work-loop, 960ms) linear 65ms var(--work-repeats, 1);
+ }
+ .work-cards .art .work-classification-check {
+  animation: var(--work-animation, work-classification-confirm) var(--work-loop, 740ms) ease-in-out 910ms var(--work-repeats, 1);
+ }
+ @keyframes work-route-packet {
+  from { stroke-dashoffset: 7; }
+  12%, 88% { opacity: 1; }
+  to { stroke-dashoffset: -100; }
+ }
+ @keyframes work-classification-confirm {
+  34%, 56% { stroke-width: 3.8px; }
+ }
+
+ /* Fanqie: one stage-light cue and a glint over the open book. */
+ .work-cards .art .work-book-spotlight {
+  animation: var(--work-animation, work-book-light) var(--work-loop, 1350ms) ease-in-out 180ms var(--work-repeats, 1);
+ }
+ .work-cards .art .work-book-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: var(--work-animation, work-book-spark) var(--work-loop, 1090ms) ease-in-out 275ms var(--work-repeats, 1);
+ }
+ @keyframes work-book-light {
+  40%, 55% { opacity: .57; }
+ }
+ @keyframes work-book-spark {
+  40% { transform: scale(1.26); stroke-width: 1.8px; }
+ }
+
+ /* Qishui: reach spreads outward along three grooves on the front record. */
+ .work-cards .art .work-reach-groove {
+  animation: var(--work-animation, work-reach-pulse) var(--work-loop, 620ms) ease-in-out calc(135ms + var(--work-reach-step) * 135ms) var(--work-repeats, 1);
+ }
+ @keyframes work-reach-pulse {
+  43% { stroke: #f3eedb; stroke-width: 2.1px; }
+ }
+
+ /* Equity research: index the gear against the stationary engineering guides. */
+ .work-cards .art .work-equity-gear {
+  transform-origin: 0 0;
+  animation: var(--work-animation, work-gear-index) var(--work-loop, 1260ms) ease-in-out 265ms var(--work-repeats, 1);
+ }
+ @keyframes work-gear-index {
+  40%, 58% { transform: rotate(24deg); }
+ }
+
+ /* Fermi surface: sweep the existing seam segments in mesh order, with occlusion. */
+ .work-cards .art .work-orbit-seam {
+  animation: var(--work-animation, work-orbit-sweep) var(--work-loop, 460ms) ease-in-out calc(120ms + var(--work-orbit-step) * 24ms) var(--work-repeats, 1);
+ }
+ @keyframes work-orbit-sweep {
+  42% { stroke: #fff8d7; stroke-width: 3.8px; }
+ }
+}
