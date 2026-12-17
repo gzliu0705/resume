@@ -14,7 +14,13 @@ const stepCount = 4;
 const stepPanel = "[data-risk-step]";
 const panelTitle = "#risk-panel-title";
 const scorecard = ".risk-scorecard";
-const notesSelector = ".risk-technical-notes";
+const notesSelector = ".risk-technical-notes#risk-technical-notes";
+const sheetOpen = "[data-risk-sheet-open]";
+const sheetClose = "[data-risk-sheet-close]";
+const sheetScroll = "[data-risk-sheet-scroll]";
+const calculationTitle = "#risk-calculation-title";
+const desktopThreshold = 851;
+const near = (a, b) => Math.abs(a - b) <= 1;
 const liveSlots = 3;
 const railRisk = ".work-rail [data-project-card='risk-ranking']";
 const gridRisk = ".project-grid.work-cards [data-project-card='risk-ranking']";
@@ -105,6 +111,10 @@ async function assertStep(page, stage, step, locale = "en") {
   assert.deepEqual(await stage.locator(stepPanel).evaluateAll(steps => steps.map(el => el.dataset.riskStep)),
     ["1", "2", "3", "4"], "all four step panes stay mounted in order");
   assert.equal(await stage.locator(`${stepPanel}:visible`).count(), 1, "only the active pane is visible");
+  if (step !== 3) {
+    await stage.locator("[data-risk-value]").evaluate(el => el.focus());
+    assert.equal(await title.evaluate(el => el === document.activeElement), true, "the inactive scoring slider cannot take focus");
+  }
   assert.equal(await opener(page).getAttribute("aria-expanded"), "true");
   assert.equal(await stage.evaluate(el => el.inert), false);
   await progress.waitFor();
@@ -169,7 +179,10 @@ async function assertOverview(page) {
   await assertOrder(page, ".risk-overview", ".risk-hero");
   await assertOrder(page, ".risk-hero", evidenceSection);
   await assertOrder(page, evidenceSection, deliverySection);
+  await assertOrder(page, deliverySection, sheetOpen);
   await assertOrder(page, deliverySection, notesSelector);
+  assert.equal(await page.locator(sheetOpen).count(), 1, "the narrative has its own technical-sheet opener");
+  await assertSheetClosed(page.locator(notesSelector));
   assert.equal(await page.locator("[data-risk-open]").count(), 1, "there is one primary explanation opener, in the scorecard");
   assert.equal(await opener(page).getAttribute("aria-controls"), "risk-stage");
   assert.equal(await opener(page).getAttribute("aria-expanded"), "false");
@@ -180,17 +193,88 @@ async function assertOverview(page) {
 }
 
 async function assertHeroLayout(page, mobile) {
-  const [card, stage, queue] = await page.locator(".risk-hero").evaluate(el =>
-    [".risk-scorecard", "#risk-stage", ".risk-queue"].map(selector => el.querySelector(selector).getBoundingClientRect().toJSON()));
-  const near = (a, b) => Math.abs(a - b) <= 1;
+  const { card, stage, queue, intro, impact, queueTop, evidence, panel } = await page.evaluate(evidenceSection => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+    const panel = document.querySelector("#risk-stage .risk-panel");
+    return {
+      card: box(".risk-scorecard"), stage: box("#risk-stage"), queue: box(".risk-queue"),
+      intro: box(".risk-overview-head .risk-intro"), impact: box(".risk-overview-head .risk-impact"),
+      queueTop: box(".risk-queue").top + scrollY, evidence: box(evidenceSection).top + scrollY,
+      panel: { height: panel.clientHeight, contentHeight: panel.scrollHeight, overflowY: getComputedStyle(panel).overflowY },
+    };
+  }, evidenceSection);
   assert.ok(near(card.left, queue.left) && near(card.width, queue.width), "scorecard and queue align to the same column");
   if (mobile) {
     assert.ok(near(card.left, stage.left) && card.bottom <= stage.top + 1 && stage.bottom <= queue.top + 1,
-      "the narrow-screen stage is between the scorecard and the ranked rows");
+      `the narrow-screen stage is between the scorecard and the ranked rows (card bottom ${card.bottom}, stage ${stage.top}…${stage.bottom}, queue top ${queue.top})`);
+    assert.ok(panel.contentHeight <= panel.height + 1 && !/auto|scroll/.test(panel.overflowY),
+      "the narrow-screen stage grows with its content rather than nesting a scroller");
   } else {
-    assert.ok(near(card.top, stage.top) && stage.left >= card.right - 1 && queue.top >= card.bottom - 1,
-      "desktop places the stage beside the scorecard and aligns their top edges");
+    assert.ok(impact.left >= intro.right - 1 && near(intro.top, impact.top) && near(intro.bottom, impact.bottom),
+      `desktop overview frames share both edges (intro ${intro.top}…${intro.bottom}, impact ${impact.top}…${impact.bottom})`);
+    assert.ok(near(card.top, stage.top) && near(card.bottom, stage.bottom) && stage.left >= card.right - 1 && queue.top >= card.bottom - 1,
+      `desktop stage shares the scorecard row, not the queue (card ${card.top}…${card.bottom}, stage ${stage.top}…${stage.bottom})`);
   }
+  return { height: stage.height, queue: queueTop, evidence, panel };
+}
+
+async function exerciseDesktopLayouts(page) {
+  const viewport = page.viewportSize();
+  for (const width of [1440, desktopThreshold, desktopThreshold - 1]) {
+    await page.setViewportSize({ width, height: viewport.height });
+    for (const locale of Object.keys(projectTitles)) {
+      await page.goto(`${studio}#project/risk-ranking?lang=${locale}`);
+      await page.locator(`html[lang="${locale}"] .risk-scorecard`).waitFor();
+      const stage = page.locator("#risk-stage");
+      const panel = stage.locator(".risk-panel");
+      const mobile = width < desktopThreshold;
+      const label = `${width}px, ${locale}`;
+      let first, scrolled = false;
+      await opener(page).click();
+      // Geometry must be sampled after the column reveal, not partway through it.
+      await page.locator(".risk-hero").evaluate(el => Promise.allSettled([...el.getAnimations(), ...el.querySelector(".risk-stage-shell").getAnimations()]
+        .filter(animation => /^(grid-template|row-gap|column-gap)/.test(animation.transitionProperty))
+        .map(animation => animation.finished)));
+      for (const step of [1, 2, 3, 4]) {
+        if (step === 1) await assertStep(page, stage, step, locale);
+        else await goStep(page, stage, "next", step, "click", locale);
+        const layout = await assertHeroLayout(page, mobile);
+        await assertNoOverflow(page, `${label}, step ${step}`);
+        if (mobile) continue;
+        first ??= layout;
+        for (const measure of ["height", "queue", "evidence"]) {
+          assert.ok(near(first[measure], layout[measure]), `${label}, step ${step}: ${measure} stays within 1px`);
+        }
+        assert.equal(await panel.evaluate(el => el.scrollTop), 0, `${label}, step ${step}: body scroll resets`);
+        if (layout.panel.contentHeight <= layout.panel.height + 1) continue;
+        assert.match(layout.panel.overflowY, /^(auto|scroll)$/, `${label}: long body content is scrollable`);
+        const clip = await panel.evaluate(el => {
+          const stage = el.closest("#risk-stage");
+          const header = stage.querySelector(".risk-panel-head");
+          const footer = stage.querySelector(".risk-step-actions");
+          const edges = node => [node.getBoundingClientRect().top, node.getBoundingClientRect().bottom];
+          const chrome = () => [...edges(header), ...edges(footer)];
+          const before = chrome();
+          el.scrollTop = el.scrollHeight;
+          return {
+            remaining: el.scrollHeight - el.clientHeight - el.scrollTop,
+            top: el.scrollTop, before, after: chrome(),
+            body: edges(el), card: edges(stage),
+          };
+        });
+        assert.ok(clip.top > 1 && clip.remaining <= 1, `${label}, step ${step}: the end of the body is reachable`);
+        assert.deepEqual(clip.after, clip.before, `${label}: scrolling keeps the header and actions in place`);
+        const [headTop, headBottom, footerTop, footerBottom] = clip.after;
+        assert.ok(headTop >= clip.card[0] - 1 && headBottom <= clip.body[0] + 1 && footerTop >= clip.body[1] - 1 && footerBottom <= clip.card[1] + 1,
+          `${label}: the header and action buttons remain outside the clipping body and within the card`);
+        scrolled = true;
+      }
+      if (width === desktopThreshold) assert.ok(scrolled, `${label}: at least one long step exercises body scrolling near the breakpoint`);
+      await stage.locator("[data-risk-close]").click();
+      await assertClosed(stage);
+    }
+  }
+  await page.setViewportSize(viewport);
 }
 
 async function assertLayoutMotion(page) {
@@ -230,9 +314,9 @@ async function assertLayoutMotion(page) {
           const { top, bottom } = el.querySelector(selector).getBoundingClientRect();
           return top >= 0 && bottom <= innerHeight;
         };
-        return [inView(".risk-panel-head"), inView("#risk-panel-title"), inView("[data-risk-next]")];
+        return [inView(".risk-panel-head"), inView("#risk-panel-title")];
       });
-      assert.deepEqual(shown, [true, true, false], "the panel header and heading fit, but the footer does not");
+      assert.deepEqual(shown, [true, true], "the panel header and heading fit in the short viewport");
       assert.ok(scroll.every(y => Math.abs(y - scroll[0]) <= 1),
         "opening does not scroll to show every control when the panel header and heading are already visible");
     }
@@ -316,13 +400,125 @@ async function dragTo(page, slider, target) {
   assert.equal(Number(await slider.inputValue()), target, "dragging previews the target value before release");
 }
 
-async function revealTechnicalNotes(page, action = "click") {
-  const notes = page.locator(notesSelector);
+async function assertSheetClosed(notes) {
+  const page = notes.page();
+  await page.waitForFunction(selector => {
+    const sheet = document.querySelector(selector);
+    return sheet instanceof HTMLDialogElement && !sheet.open && !document.documentElement.classList.contains("risk-sheet-lock");
+  }, notesSelector, { timeout: 2000 });
+  assert.equal(await notes.isVisible(), false, "the closed native dialog is hidden");
   assert.equal(await notes.locator(".risk-term:visible, [data-risk-plot]:visible").count(), 0,
-    "technical details start collapsed");
-  await notes.locator(":scope > summary")[action]();
-  assert.equal(await notes.evaluate(el => el.open), true);
+    "the closed sheet cannot expose terms or a duplicate chart");
+}
+
+async function revealTechnicalNotes(page, action = "click", trigger = page.locator(sheetOpen)) {
+  const notes = page.locator(notesSelector);
+  await assertSheetClosed(notes);
+  if (action === "keyboard") await trigger.press("Enter");
+  else await trigger[action]();
+  await page.waitForFunction(selector => {
+    const sheet = document.querySelector(selector);
+    return sheet.open && sheet.matches(":modal") && !sheet.hasAttribute("data-sheet-phase");
+  }, notesSelector, { timeout: 2000 });
+  assert.equal(await notes.isVisible(), true);
+  assert.equal(await page.locator("html").evaluate(el => el.classList.contains("risk-sheet-lock")), true);
+  await assertFocused(notes.locator(calculationTitle), "the sheet focuses the selected pack’s calculation heading");
+  assert.equal(await notes.locator(sheetScroll).evaluate(el => el.scrollTop), 0, "opening resets the sheet's own scroll");
   return notes;
+}
+
+async function dismissTechnicalNotes(notes, trigger, action = "click") {
+  if (action === "Escape") await notes.page().keyboard.press("Escape");
+  else await notes.locator(sheetClose)[action]();
+  await assertSheetClosed(notes);
+  await assertFocused(trigger, "closing the sheet returns focus to the exact opener");
+}
+
+async function assertSheetGeometry(notes, mobile) {
+  const sample = await notes.evaluate(el => {
+    const { left, right, bottom } = el.getBoundingClientRect();
+    const backdrop = getComputedStyle(el, "::backdrop");
+    const color = document.createElement("canvas").getContext("2d");
+    color.fillStyle = backdrop.backgroundColor;
+    color.fillRect(0, 0, 1, 1);
+    return {
+      left, right, bottom, width: innerWidth, height: innerHeight,
+      tint: [...color.getImageData(0, 0, 1, 1).data], blur: backdrop.backdropFilter,
+    };
+  });
+  assert.ok(near(sample.bottom, sample.height), `the sheet ends at the viewport bottom (${sample.bottom} vs ${sample.height})`);
+  if (mobile) assert.ok(near(sample.left, 0) && near(sample.right, sample.width), "the mobile sheet runs edge to edge");
+  else assert.ok(sample.right - sample.left < sample.width - 2, "the desktop sheet width is capped");
+  return sample;
+}
+
+async function exerciseSheet(page, notes, trigger) {
+  const geometry = await assertSheetGeometry(notes, false);
+  const [r, g, b, alpha] = geometry.tint;
+  assert.ok(Math.max(r, g, b) < 128 && alpha >= 64, "the modal backdrop visibly dims the page");
+  assert.match(geometry.blur, /blur\([1-9][\d.]*px\)/, "a supporting browser blurs the background");
+
+  const documentPosition = () => page.evaluate(() => ({
+    y: scrollY, contentTop: document.querySelector(".risk-case").getBoundingClientRect().top,
+    contentWidth: document.querySelector(".risk-case").getBoundingClientRect().width,
+  }));
+  const before = await documentPosition();
+  const scroller = notes.locator(sheetScroll);
+  const close = notes.locator(sheetClose);
+  const closeBox = await close.boundingBox();
+  // Send actual pointer input to the backdrop and the sheet, not scrollTo() on the page.
+  await page.mouse.click(Math.max(1, geometry.left / 2), geometry.height / 2);
+  assert.equal(await notes.evaluate(el => el.open), true, "the backdrop is not a dismissal control");
+  await page.mouse.wheel(0, 650);
+  await scroller.hover();
+  await page.mouse.wheel(0, 10000);
+  await page.waitForFunction(selector => {
+    const el = document.querySelector(selector);
+    return el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+  }, sheetScroll, { timeout: 2000 });
+  await page.mouse.wheel(0, 800);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.deepEqual(await documentPosition(), before, "scrolling the backdrop or chaining past the sheet end leaves the page in place");
+  assert.deepEqual(await close.boundingBox(), closeBox, "the close button stays put while the sheet scrolls");
+  await close.scrollIntoViewIfNeeded();
+  assert.equal(await scroller.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop <= 1), true,
+    "the close button is reachable without scrolling the content back");
+
+  const lastTabStop = notes.locator(".risk-term summary").last();
+  for (const [from, to, key] of [[lastTabStop, close, "Tab"], [close, lastTabStop, "Shift+Tab"]]) {
+    await from.focus();
+    await page.keyboard.press(key);
+    // Chromium can briefly give focus to browser chrome at the native tab boundary.
+    // Allow that, but never let a background document control acquire focus.
+    if (await page.evaluate(() => document.activeElement === document.body)) await page.keyboard.press(key);
+    await assertFocused(to, `${key} wraps to the other end of the sheet, not to a background control`);
+  }
+  await trigger.evaluate(el => el.focus());
+  assert.equal(await notes.evaluate(el => el.contains(document.activeElement)), true, "the native modal makes background controls inert");
+
+  const closing = await notes.evaluate(async el => {
+    el.querySelector("[data-risk-sheet-close]").click();
+    await new Promise(requestAnimationFrame);
+    return { open: el.open, modal: el.matches(":modal"), phase: el.dataset.sheetPhase, locked: document.documentElement.classList.contains("risk-sheet-lock") };
+  });
+  assert.deepEqual(closing, { open: true, modal: true, phase: "closing", locked: true },
+    "animated closing keeps the sheet modal and the page locked until it slides out");
+  await assertSheetClosed(notes);
+  await assertFocused(trigger, "animated close restores the exact trigger");
+  assert.deepEqual(await documentPosition(), before, "closing preserves page position and reserved scrollbar width");
+
+  const dialog = await notes.elementHandle();
+  const calculator = await notes.locator(calculationTitle).elementHandle();
+  for (const [openWith, closeWith] of [["click", "Escape"], ["click", "click"]]) {
+    await revealTechnicalNotes(page, openWith, trigger);
+    assert.equal(await notes.evaluate((el, existing) => el === existing, dialog), true);
+    assert.equal(await notes.locator(calculationTitle).evaluate((el, existing) => el === existing, calculator), true,
+      "reopening reuses the same calculation DOM");
+    assert.equal(await page.locator("[data-risk-plot]").count(), 1);
+    await dismissTechnicalNotes(notes, trigger, closeWith);
+  }
+  await dialog.dispose();
+  await calculator.dispose();
 }
 
 async function exerciseAssay(page, notes, initial) {
@@ -378,6 +574,33 @@ async function exerciseAssay(page, notes, initial) {
   await shot(page, 'risk-1440-assay', assay);
 }
 
+async function assertTimeline(stage) {
+  const chapter = stepContent(stage, 1);
+  const timeline = chapter.locator(".risk-window");
+  await timeline.waitFor();
+  assert.match(await timeline.innerText(), /Old pack record[\s\S]*Pack swap[\s\S]*Scoring date[\s\S]*Later charge/i,
+    "the timeline marks the previous pack, both window endpoints and the later record in order");
+  const example = chapter.locator("[data-risk-history-example]");
+  await example.waitFor();
+  assert.match(await example.innerText(), /Illustrated with V-04/i, "the timeline is illustrative even when showing V-04");
+}
+
+async function assertAggregate(stage, inputs) {
+  const chapter = stepContent(stage, 2);
+  const example = chapter.locator("[data-risk-aggregate-example]");
+  await example.waitFor();
+  assert.match(await example.innerText(), /not scoring inputs/i, "the duration example is explicitly separate from scoring");
+  assert.match(await chapter.locator(".risk-aggregate-sum").innerText(), /18\s+min\s*\+\s*24\s+min\s*=\s*42\s+min/);
+  const selectedInputs = chapter.locator("[data-risk-example-measure]:visible");
+  assert.deepEqual((await selectedInputs.allTextContents()).map(text => text.trim()), inputs,
+    "Step 2 shows committed inputs for the selected pack, not the example duration or the V-04 default");
+}
+
+async function advanceToScoring(page, stage) {
+  await goStep(page, stage, "next", 2);
+  await goStep(page, stage, "next", 3);
+}
+
 async function exerciseWorkbench(page) {
   await openRisk(page);
   assert.equal(await page.locator("main h1").innerText(), projectTitles.en);
@@ -421,10 +644,10 @@ async function exerciseWorkbench(page) {
   await assertLayoutMotion(page);
   await opener(page).press("Enter");
   const headings = [await assertStep(page, stage, 1)];
-  const timeline = stepContent(stage, 1).locator(".risk-window");
-  await timeline.waitFor();
-  assert.ok((await timeline.innerText()).trim(), "the history step shows the cut-off timeline");
-  for (const step of [2, 3, 4]) headings.push(await goStep(page, stage, "next", step, "keyboard"));
+  await assertTimeline(stage);
+  headings.push(await goStep(page, stage, "next", 2, "keyboard"));
+  await assertAggregate(stage, ["61 points", "27 °C"]);
+  for (const step of [3, 4]) headings.push(await goStep(page, stage, "next", step, "keyboard"));
   assert.equal(new Set(headings).size, stepCount, "the one panel heading reflects each step");
   await assertRank(page, stage, riskId, 3, "52.2", true);
   assert.deepEqual(await queue(page), initial, "all steps can be read without editing a value");
@@ -439,19 +662,17 @@ async function exerciseWorkbench(page) {
   assert.equal(await assertStep(page, stage, 3), headings[2], "rapid step changes settle on the last requested step");
   await goStep(page, stage, "next", 4);
 
-  const notes = page.locator(notesSelector);
-  const calcTitle = notes.locator("#risk-calculation-title");
+  const details = stage.locator("[data-risk-details]");
+  const notes = await revealTechnicalNotes(page, "click", details);
+  const calcTitle = notes.locator(calculationTitle);
   const figure = notes.locator("[data-risk-plot]");
   const plot = figure.locator("svg");
   const marker = plot.locator("[data-risk-marker]");
   const chartRead = notes.locator("[data-risk-plot-read]");
   const committedPoint = notes.locator("[data-risk-points]");
-  assert.equal(await notes.evaluate(el => el.open), false);
-  assert.equal(await figure.isVisible(), false, "the plot starts collapsed in the technical notes");
   assert.equal(await stage.locator("[data-risk-plot], [data-risk-points], [data-risk-plot-read]").count(), 0);
-  await stage.locator("[data-risk-details]").click();
-  assert.equal(await notes.evaluate(el => el.open), true, "the deep jump opens the technical disclosure");
-  await assertFocused(calcTitle, "the jump focuses the selected pack’s calculation");
+  assert.equal(await page.locator("[data-risk-plot]").count(), 1, "only the sheet owns the full calculation plot");
+  assert.match(await notes.locator("[data-risk-calc-context]").innerText(), /V-04/);
   await plot.hover();
   assert.match(await chartRead.innerText(), /Curve reading [0-9.]+%/);
   await page.mouse.move(0, 0);
@@ -464,6 +685,9 @@ async function exerciseWorkbench(page) {
   assert.equal(await notes.locator("[data-risk-max-points]").innerText(), "60");
   assert.equal(await notes.locator("[data-risk-contribution-row='2'] dd").innerText(), "52.2");
   const interval = notes.locator("[data-risk-interval]");
+  const curve = plot.locator(".risk-curve");
+  const chargeCurve = await curve.getAttribute("d");
+  assert.match(chargeCurve, /^M[\d.]+,[\d.]+ L/);
   assert.match(await interval.getAttribute("d"), /^M300 104V/);
   await notes.locator("[data-risk-calc-feature='1']").press("Enter");
   assert.equal(await notes.locator(".risk-calc-equation").innerText(), "z = (27 − 32) ÷ 5 = -1.00");
@@ -472,11 +696,17 @@ async function exerciseWorkbench(page) {
   assert.equal(await notes.locator("[data-risk-max-points]").innerText(), "40");
   assert.equal(await committedPoint.innerText(), "26.8");
   await page.waitForFunction(() => document.querySelector("[data-risk-interval]").getAttribute("d").startsWith("M300 22V"));
+  const heatCurve = await stage.locator("[data-risk-step-curve]").getAttribute("d");
+  assert.notEqual(heatCurve, chargeCurve, "the mini curve independently reflects the selected calculation feature");
+  await page.waitForFunction(heatCurve => document.querySelector("[data-risk-plot] .risk-curve").getAttribute("d") === heatCurve,
+    heatCurve, { timeout: 2000 });
   await shot(page, "risk-1440-calculation", calcTitle);
   await notes.locator("[data-risk-calc-feature='0']").click();
   await page.waitForFunction(cx => document.querySelector("[data-risk-marker]").getAttribute("cx") === cx, originalMarker);
 
   await exerciseAssay(page, notes, initial);
+  await dismissTechnicalNotes(notes, details, "Escape");
+  await assertRank(page, stage, riskId, 3, "52.2", true);
 
   const scoring = stepContent(stage, 3);
   const value = scoring.locator("[data-risk-value]");
@@ -485,14 +715,23 @@ async function exerciseWorkbench(page) {
   const reset = scoring.locator("[data-risk-reset]");
   const features = scoring.locator("[data-risk-feature]");
   await buttonInRow(page, riskId).click();
-  await assertStep(page, stage, 3);
+  await assertStep(page, stage, 1);
+  await advanceToScoring(page, stage);
   assert.equal(await features.count(), 2);
+  const mini = scoring.locator("[data-risk-step-plot]");
+  await mini.waitFor();
+  assert.equal(await page.locator("[data-risk-plot]:visible").count(), 0, "Step 3 has its own mini, not a second deep plot");
+  const miniMarker = mini.locator("[data-risk-step-marker]");
+  const miniInterval = mini.locator("[data-risk-step-interval]");
+  assert.match(await miniInterval.getAttribute("d"), /^M300 104V/);
+  assert.equal(await mini.locator("[data-risk-step-curve]").getAttribute("d"), chargeCurve);
+  const initialMini = await miniMarker.getAttribute("cx");
   assert.deepEqual((await points.allTextContents()).map(text => text.trim()), ["25.5", "26.8"]);
   const active = scoring.locator("[data-active='true'] [data-risk-preview-point]");
   assert.equal(await active.getAttribute("data-risk-preview-point"), "0");
   assert.equal(await value.inputValue(), "61");
   assert.equal((await charge.innerText()).trim(), "25.5");
-  await assertNoOverflow(page, "1440px, scoring step and open technical notes");
+  await assertNoOverflow(page, "1440px, scoring step with the sheet closed");
   await shot(page, "risk-1440-score", stage);
 
   await value.evaluate(input => {
@@ -501,8 +740,10 @@ async function exerciseWorkbench(page) {
   });
   assert.equal((await charge.innerText()).trim(), "16.3", "input alone previews the changed contribution");
   assert.deepEqual(await queue(page), initial, "uncommitted input leaves the queue unchanged");
-  assert.equal(await marker.getAttribute("cx"), originalMarker, "the plot ignores draft edits");
-  assert.equal((await committedPoint.innerText()).trim(), "25.5");
+  assert.equal(await marker.getAttribute("cx"), originalMarker, "the deep plot ignores draft edits");
+  assert.equal((await committedPoint.textContent()).trim(), "25.5");
+  assert.notEqual(await miniMarker.getAttribute("cx"), initialMini, "the mini plot previews draft edits");
+  assert.equal((await scoring.locator("[data-risk-step-points]").innerText()).trim(), "16.3");
   await goStep(page, stage, "next", 4);
   await assertRank(page, stage, riskId, 3, "52.2", true);
   await goStep(page, stage, "prev", 3);
@@ -521,8 +762,18 @@ async function exerciseWorkbench(page) {
     "only the selected pack's score was edited");
   assertBoundary(reRanked, liveSlots);
   assert.deepEqual(await contributions(), ["16.3", "26.8"]);
-  assert.equal((await committedPoint.innerText()).trim(), "16.3", "the plot updates on commit");
+  assert.equal((await committedPoint.textContent()).trim(), "16.3", "the deep calculation updates on commit");
   await page.waitForFunction(cx => document.querySelector("[data-risk-marker]").getAttribute("cx") !== cx, originalMarker);
+  await goStep(page, stage, "next", 4);
+  await assertRank(page, stage, riskId, 4, "43.0", false);
+  await buttonInRow(page, riskId).click();
+  await assertStep(page, stage, 1);
+  await assertTimeline(stage);
+  assert.deepEqual(await queue(page), reRanked, "opening the edited row keeps its committed score and position");
+  await goStep(page, stage, "next", 2);
+  await assertAggregate(stage, ["50 points", "27 °C"]);
+  await goStep(page, stage, "next", 3);
+  assert.equal(await value.inputValue(), "50", "the edited row carries its committed input through to Step 3");
   await goStep(page, stage, "next", 4);
   await assertRank(page, stage, riskId, 4, "43.0", false);
   assert.deepEqual(await retrospective(page, table), frozen, "editing the live score cannot change the replay");
@@ -570,6 +821,8 @@ async function exerciseWorkbench(page) {
   assert.equal(await features.nth(1).getAttribute("aria-pressed"), "true");
   assert.equal(await active.getAttribute("data-risk-preview-point"), "1");
   assert.equal(await value.inputValue(), "27", "switching feature loads its own value");
+  assert.match(await miniInterval.getAttribute("d"), /^M300 22V/, "the mini plot uses the opposite interval for heat");
+  assert.equal(await mini.locator("[data-risk-step-curve]").getAttribute("d"), heatCurve);
   assert.equal((await heat.innerText()).trim(), "26.8");
   await value.press("End");
   assert.ok(Number(await heat.innerText()) < 26.8, "more heat lowers its contribution");
@@ -583,8 +836,10 @@ async function exerciseWorkbench(page) {
   await assertFocused(buttonInRow(page, riskId), "closing returns focus to the row that opened the explanation");
   for (const { id } of initial) {
     const trigger = buttonInRow(page, id);
-    await trigger.click();
-    await assertStep(page, stage, 3);
+    await trigger.focus();
+    await assertFocused(trigger, `${packName(id)} can take focus while the stage is closed`);
+    await page.keyboard.press("Enter");
+    await assertStep(page, stage, 1);
     assert.equal(await page.locator(`${row}[data-selected="true"]`).getAttribute("data-risk-row"), id);
     assert.equal(await trigger.getAttribute("aria-pressed"), "true");
     assert.equal((await stage.locator("[data-risk-panel-pack]").innerText()).trim(), packName(id));
@@ -595,28 +850,43 @@ async function exerciseWorkbench(page) {
   const firstRow = buttonInRow(page, initial[0].id);
   const secondRow = buttonInRow(page, initial[1].id);
   await firstRow.click();
-  await assertStep(page, stage, 3);
-  await goStep(page, stage, "prev", 2);
-  const aggregateExample = stepContent(stage, 2).locator("[data-risk-aggregate-example]");
-  await aggregateExample.waitFor();
-  assert.match(await aggregateExample.innerText(), /V-04/);
-  await goStep(page, stage, "prev", 1);
-  const historyExample = stepContent(stage, 1).locator("[data-risk-history-example]");
-  await historyExample.waitFor();
-  assert.match(await historyExample.innerText(), /V-04/);
+  await assertStep(page, stage, 1);
+  await assertTimeline(stage);
+  await goStep(page, stage, "next", 2);
+  await assertAggregate(stage, ["86 points", "24 °C"]);
+  await goStep(page, stage, "next", 3);
+  const preview = raw => value.evaluate((input, raw) => {
+    input.value = raw;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }, raw);
+  await preview("50");
   await secondRow.click();
-  await assertStep(page, stage, 3);
+  await assertStep(page, stage, 1);
   assert.equal((await stage.locator("[data-risk-panel-pack]").innerText()).trim(), packName(initial[1].id));
+  assert.deepEqual(ranking(await queue(page)), ranking(initial), "switching packs discards the previous preview");
+  await goStep(page, stage, "next", 2);
+  await assertAggregate(stage, ["74 points", "29 °C"]);
+  await goStep(page, stage, "next", 3);
   assert.equal((await active.innerText()).trim(), "37.2", "the active contribution switches with the selected pack");
+  await preview("50");
   await page.keyboard.press("Escape");
   await assertClosed(stage);
   await assertFocused(secondRow, "switching rows while open updates the focus return target");
   await opener(page).click();
   await assertStep(page, stage, 1);
+  assert.equal((await stage.locator("[data-risk-panel-pack]").innerText()).trim(), packName(initial[1].id));
+  await advanceToScoring(page, stage);
+  assert.equal(await value.inputValue(), "74", "closing discards the preview but reopening keeps the selected pack");
   await opener(page).click();
   await assertClosed(stage);
   assert.equal(await opener(page).getAttribute("aria-expanded"), "false", "the primary button also closes its explanation");
 
+  const independent = page.locator(sheetOpen);
+  await revealTechnicalNotes(page);
+  assert.match(await notes.locator("[data-risk-calc-context]").innerText(), /V-02/,
+    "the independent entry uses the selected pack even with the walkthrough closed");
+  await exerciseSheet(page, notes, independent);
+  await revealTechnicalNotes(page, "keyboard", independent);
   const glossary = notes.locator(".risk-term").first();
   const term = glossary.locator("summary");
   await term.hover();
@@ -629,6 +899,16 @@ async function exerciseWorkbench(page) {
   assert.equal(await glossary.evaluate(el => el.open), true, "keyboard activation keeps the definition open after blur");
   await term.press("Escape");
   assert.equal(await glossary.evaluate(el => el.open), false);
+  assert.equal(await notes.evaluate(el => el.open), true, "Escape on an open glossary first dismisses the definition");
+  await dismissTechnicalNotes(notes, independent, "Escape");
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ ...viewport, height: 340 });
+  await revealTechnicalNotes(page, "click", independent);
+  await assertSheetGeometry(notes, false);
+  assert.ok(await notes.locator(sheetScroll).evaluate(el => el.scrollHeight > el.clientHeight && el.clientHeight > 0),
+    "the sheet's content remains scrollable in a short viewport");
+  await dismissTechnicalNotes(notes, independent, "Escape");
+  await page.setViewportSize(viewport);
 }
 
 async function exerciseNeededScroll(page) {
@@ -657,7 +937,7 @@ async function exerciseNeededScroll(page) {
     const rect = heading.getBoundingClientRect();
     return { offScreenAbove, from, samples, to: scrollY, visible: rect.top >= viewportTop() - 1 && rect.bottom <= innerHeight };
   });
-  await assertStep(page, stage, 3);
+  await assertStep(page, stage, 1);
   await assertHeroLayout(page, true);
   assert.equal(scroll.offScreenAbove, true, "the narrow-screen stage starts above the row viewport");
   assert.ok(scroll.to < scroll.from, "opening from the queue scrolls up towards the stage");
@@ -750,7 +1030,11 @@ async function probeTransitions(page, missing = false) {
     };
     document.startViewTransition = function (update) {
       const old = named();
-      const sample = { old: old.map(describe), next: [], elements: [...old] };
+      const sample = {
+        old: old.map(describe), next: [], elements: [...old],
+        riskSheetOpen: Boolean(document.querySelector("#risk-technical-notes[open]")),
+        riskSheetLocked: document.documentElement.classList.contains("risk-sheet-lock"),
+      };
       window.transitionProbe.calls.push(sample);
       const transition = native.call(this, async () => {
         await update();
@@ -884,6 +1168,68 @@ async function exerciseTransitions(page) {
   await assertTransition(page, beforeRapid + 2);
 }
 
+async function exerciseSheetNavigation(page) {
+  const unlocked = () => page.locator("html").evaluate(el => !el.classList.contains("risk-sheet-lock"));
+  const projectHash = "#projects?lang=en";
+  // Browser Back still works with the rest of the document inert. It must
+  // remove the sheet before the native transition can take its old snapshot.
+  await page.goto(`${studio}${projectHash}`);
+  await page.locator(gridRisk).click();
+  await opener(page).waitFor();
+  await assertCleanTransitions(page);
+  let notes = await revealTechnicalNotes(page);
+  let detached = await notes.elementHandle();
+  const beforeBack = await transitionCount(page);
+  await page.goBack();
+  await page.locator(gridRisk).waitFor();
+  assert.equal(new URL(page.url()).hash, projectHash);
+  assert.equal(await notes.count(), 0);
+  assert.equal(await detached.evaluate(el => el.open), false, "Back closes the old dialog before unmounting the route");
+  assert.equal(await unlocked(), true, "Back clears the scroll lock");
+  if (await page.evaluate(() => window.transitionProbe.supported)) {
+    await assertTransition(page, beforeBack);
+    assert.deepEqual(await page.evaluate(i => {
+      const { riskSheetOpen, riskSheetLocked } = window.transitionProbe.calls[i];
+      return [riskSheetOpen, riskSheetLocked];
+    }, beforeBack), [false, false], "the top layer and lock are gone when the old route is captured");
+  }
+  await detached.dispose();
+
+  await page.goForward();
+  await opener(page).waitFor();
+  await assertCleanTransitions(page);
+  notes = await revealTechnicalNotes(page);
+  detached = await notes.elementHandle();
+  assert.equal(await notes.evaluate(el => {
+    el.querySelector("[data-risk-sheet-close]").click();
+    // Initiate a hash change while the close animation still owns the top layer.
+    const closing = el.open && el.dataset.sheetPhase === "closing";
+    location.hash = "#projects?lang=en";
+    return closing;
+  }), true, "the route change starts during animated close");
+  await page.locator(gridRisk).waitFor();
+  assert.equal(await unlocked(), true, "a route change racing the close animation cannot leak the scroll lock");
+  assert.equal(await detached.evaluate(el => el.open), false);
+  await detached.dispose();
+  await assertCleanTransitions(page);
+
+  await page.locator(gridRisk).click();
+  await opener(page).waitFor();
+  await assertCleanTransitions(page);
+  notes = await revealTechnicalNotes(page);
+  detached = await notes.elementHandle();
+  // A hash-driven locale switch, rather than clicking the inert language popover.
+  await page.evaluate(() => { location.hash = "#project/risk-ranking?lang=ja"; });
+  await riskBack(page, "ja").waitFor();
+  assert.equal(await unlocked(), true, "a locale change clears the scroll lock");
+  assert.equal(await detached.evaluate(el => el.open), false, "the previous locale's dialog no longer owns the top layer");
+  await detached.dispose();
+  await assertSheetClosed(notes);
+  assert.equal(await page.locator("#risk-calculation-title").count(), 1);
+  await revealTechnicalNotes(page);
+  await dismissTechnicalNotes(notes, page.locator(sheetOpen));
+}
+
 async function exerciseTransitionFallback(page, mode) {
   await probeTransitions(page, mode === "missing API");
   await page.goto(`${studio}#home?lang=en`);
@@ -920,6 +1266,23 @@ async function exerciseTouch(page) {
   await assay.locator('[data-risk-assay-point="A3"]').tap();
   assert.match(await assay.locator('[data-risk-assay-inspect]').innerText(), /A3.*rank 8/);
   await assertNoOverflow(page, 'touch charts');
+  await assertSheetGeometry(notes, true);
+  await dismissTechnicalNotes(notes, page.locator(sheetOpen), "tap");
+  const stage = page.locator("#risk-stage");
+  const entry = buttonInRow(page, "1");
+  await entry.tap();
+  await assertStep(page, stage, 1);
+  assert.equal((await stage.locator("[data-risk-panel-pack]").innerText()).trim(), "V-02");
+  for (const step of [2, 3, 4]) {
+    await stage.locator("[data-risk-next]").tap();
+    await assertStep(page, stage, step);
+  }
+  const details = stage.locator("[data-risk-details]");
+  await revealTechnicalNotes(page, "tap", details);
+  await dismissTechnicalNotes(notes, details, "tap");
+  await stage.locator("[data-risk-close]").tap();
+  await assertClosed(stage);
+  await assertFocused(entry, "closing the touch walkthrough restores its row trigger");
 }
 
 async function main() {
@@ -934,7 +1297,9 @@ async function main() {
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     listen(desktop);
     await exerciseWorkbench(desktop);
+    await exerciseDesktopLayouts(desktop);
     await exerciseNeededScroll(desktop);
+    await desktop.close();
     const mobile = await browser.newPage({ viewport: { width: 320, height: 844 }, reducedMotion: "reduce" });
     listen(mobile);
     await exerciseSmallScreens(mobile);
@@ -955,28 +1320,39 @@ async function main() {
           await assertNoOverflow(mobile, `${width}px, ${locale} step ${step}`);
         }
         assert.equal(new Set(headings).size, stepCount, `${locale} has a distinct heading for each step`);
-        await stage.locator('[data-risk-details]').click();
-        const notes = mobile.locator(notesSelector);
-        await assertFocused(notes.locator('#risk-calculation-title'), 'calculator receives focus on mobile');
+        const details = stage.locator("[data-risk-details]");
+        const notes = await revealTechnicalNotes(mobile, "click", details);
+        await assertSheetGeometry(notes, true);
         const assay = notes.locator('[data-risk-assay]');
         assert.ok((await assay.locator('h3').innerText()).trim());
+        const [coverageTitle, rankAnnouncement] = {
+          "zh-Hans": ["复核名额与覆盖率", "充电暴露量，秩次"],
+          en: ["Coverage by review slots", "Charge exposure, Ranks"],
+          ja: ["調査枠と捕捉率", "充電負荷、順位"],
+        }[locale];
+        assert.equal(await mobile.locator('#risk-coverage-title').innerText(), coverageTitle);
         await assay.locator('[data-risk-assay-mode="ranks"]').click();
+        assert.ok((await assay.locator('[data-risk-assay-live]').textContent()).includes(rankAnnouncement));
         await assertNoOverflow(mobile, `${width}px, ${locale} technical figures`);
         if (width === 320 && locale === 'ja') {
           await shot(mobile, 'risk-320-ja-calculation', notes.locator('#risk-calculation-title'));
           await shot(mobile, 'risk-320-ja-assay', assay.locator('h3'));
         }
+        await dismissTechnicalNotes(notes, details, "Escape");
         await stage.locator('[data-risk-close]').click();
         await assertClosed(stage);
       }
     }
     await exerciseNavigation(mobile);
+    await mobile.close();
     const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     listen(touch);
     await exerciseTouch(touch);
     const routes = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     listen(routes);
     await exerciseTransitions(routes);
+    await exerciseSheetNavigation(routes);
+    await routes.close();
     for (const [mode, options] of [
       ["missing API", {}],
       ["forced colors", { forcedColors: "active" }],
@@ -994,11 +1370,12 @@ async function main() {
         assert.equal(await assay.locator('[data-risk-assay-mode="ranks"]').getAttribute('aria-pressed'), 'true');
         if (mode === 'reduced motion') assert.equal(await assay.getAttribute('data-risk-assay-animate'), 'false');
         await assertNoOverflow(fallback, mode);
+        await dismissTechnicalNotes(notes, fallback.locator(sheetOpen), "Escape");
       }
       await fallback.close();
     }
     assert.deepEqual(errors, [], "no uncaught browser errors");
-    console.log("Risk ranking browser checks passed in Chrome (1440, 390 and 320px; en, zh-Hans and ja).");
+    console.log("Risk ranking browser checks passed in Chrome (1440, 851, 850, 390 and 320px; en, zh-Hans and ja).");
   } catch (error) {
     if (errors.length) console.error("Browser errors:\n" + errors.join("\n"));
     throw error;

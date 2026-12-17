@@ -1,32 +1,34 @@
 "use strict";
 const main=document.getElementById("main"), head=document.getElementById("site-head"), foot=document.getElementById("foot");
 let topSlot;
-const langs=["简体中文","English","日本語"], languageShort=["中文","EN","日本語"];
+const languageNames=[["简体中文","英语","日语"],["Simplified Chinese","English","Japanese"],["簡体字中国語","英語","日本語"]];
+const languageShort=["中文","EN","日本語"];
 const svgIcon=(paths)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const catMark=svgIcon('<path d="M5.5 14c-1.2-2.1-.7-5.1-.3-7.9.1-.7.6-.8 1.1-.3l2.6 2.5a8.9 8.9 0 0 1 5.5-.1l2.6-2.4c.5-.5 1-.4 1.1.3.4 2.7.9 5.6-.2 7.9-1 2.1-3.2 3.6-6.3 3.6-2.7 0-5.1-1.3-6.1-3.6Z"/><path d="m7.5 14.1-4.6-.5m4.8 2.2-4.4 1.3m13.1-3 4.4-.5m-4.6 2.2 4.4 1.3m-9.8-2.5.9.7.9-.7"/><path d="M9.15 12.15h.1m5-.1h.1" stroke-width="2.3"/>');
 const globe=svgIcon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/>');
 const linkedInMark=svgIcon('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.4v6.4m4-6.4v6.4m0-3.7c0-3.6 5-3.9 5-.1v3.8"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor" stroke="none"/>');
 const googleMark=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-1.99 3.02A5.94 5.94 0 0 1 6.47 14a6 6 0 0 1 0-4A5.94 5.94 0 0 1 16.55 7.7l2.82-2.82A9.94 9.94 0 0 0 3.04 7.51a10 10 0 0 0 0 8.98A9.99 9.99 0 0 0 12 22c2.7 0 4.97-.9 6.63-2.44 1.9-1.75 2.97-4.33 2.97-7.33Z"/></svg>`;
 const upMark=svgIcon('<path d="M12 20V4m-6 6 6-6 6 6"/>');
+const learningById=new Map((typeof studyNotes==="undefined"?[]:studyNotes).map(n=>[n.id,n]));
+const studyKinds={lesson:"studyLesson",guide:"studyGuide",scenario:"studyScenario"};
+const noteById=new Map([...notes.map(n=>[n.id,n]),...learningById]);
 const orderedNotes=[...notes].sort((a,b)=>b.date.localeCompare(a.date));
 const noteMonths=[...new Set(orderedNotes.map(n=>n.date.slice(0,7)))];
 const indexDate=noteMonths[0], monthStyle={year:"numeric",month:"long",calendar:"gregory"};
 const projectById=id=>projects.find(p=>p.id===id);
 const featured=projectById(featuredProject), riskProject="risk-ranking";
 
-let state, lastHash="", pendingFocus, lastNotes={}, lastFilter="all", workIndex=0, notebookIndex=0, workRail, notesReader, notesModeMotion, activeTransition, homeMotion, stopNotebook, stopWorkCovers, stopCareer;
+let state, lastHash="", pendingFocus, lastNotes={}, lastFilter="all", workIndex=0, notebookIndex=0, workRail, notesReader, notesModeMotion, activeTransition, homeMotion, stopNotebook, stopWorkCovers, stopCareer, riskMount, caseMount;
 const reduced=matchMedia("(prefers-reduced-motion:reduce)");
 const routeForcedColors=matchMedia("(forced-colors:active)");
 const smooth=()=>reduced.matches?"instant":"smooth";
-const pick=values=>values[state.locale] || values[0];
+const hasTranslation=values=>typeof values?.[state.locale]==="string"&&!!values[state.locale].trim();
+const pick=values=>hasTranslation(values)?values[state.locale]:copy.translationUnavailable[state.locale];
 const t=key=>pick(copy[key]);
 const entities={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
 const escapeHTML=text=>String(text).replace(/[&<>"']/g,char=>entities[char]);
-function localized(values){
- const text=escapeHTML(pick(values));
- return values[state.locale]?text:`<span lang="${locales[0]}">${text}</span>`;
-}
-function missing(){return `<div class="plain-notice"><p>${t("missing")}</p><a href="${url(state.path,params(),0)}" hreflang="zh-Hans">${t("original")}</a></div>`;}
+const localized=values=>escapeHTML(pick(values));
+const translationNotice=()=>`<p class="plain-notice">${localized(copy.translationUnavailable)}</p>`;
 function externalLink({href,label}){
  if(!href.startsWith("https://"))return "";
  return `<a class="quiet" href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${localized(label)}${arrow()}</a>`;
@@ -38,7 +40,7 @@ function route(){
   const legacyAbout=requestedPath==="about";
   const rawPath=legacyAbout?"career":requestedPath;
   const simple=["home","projects","notes","career"].includes(rawPath);
-  const detail=[...projects.map(p=>"project/"+p.id),...notes.map(n=>"note/"+n.id)].includes(rawPath);
+  const detail=[...projects.map(p=>"project/"+p.id),...[...noteById.keys()].map(id=>"note/"+id)].includes(rawPath);
   const path=simple||detail?rawPath:"not-found";
   const [page,id]=path.split("/"); const q=new URLSearchParams(query);
   const l=locales.indexOf(q.get("lang")); const mode=q.get("view")==="topics"?"topics":"notebook";
@@ -50,15 +52,16 @@ function route(){
   const topic=Object.hasOwn(topics,q.get("topic"))?q.get("topic"):"all";
   const filter=projects.some(p=>p.stage===q.get("filter"))?q.get("filter"):"all";
   const careerSection=Object.hasOwn(careerSections,q.get("section"))?q.get("section"):"";
-  return {path,page,id,legacyAbout,careerSection,locale:Math.max(0,l),mode,month,requestedMonth,day,topic,filter,entry};
+  const studyEntry=page==="notes"&&learningById.has(q.get("study"))?q.get("study"):"";
+  return {path,page,id,studyEntry,legacyAbout,careerSection,locale:Math.max(0,l),mode,month,requestedMonth,day,topic,filter,entry};
 }
 function url(path, opts={}, l=state.locale){
   const q=new URLSearchParams(); if(l)q.set("lang",locales[l]);
   Object.entries(opts).forEach(([k,v])=>{if(v)q.set(k,v);});
   return `#${path}${q.size?"?"+q:""}`;
 }
-function noteParams({mode,month,requestedMonth,day,topic,entry}=state){return mode==="topics"?{view:"topics",topic:topic==="all"?"":topic,entry}:{month:month!==indexDate||requestedMonth===month?month:"",day,entry};}
-function params(){return state.page==="notes"?noteParams():state.page==="projects"&&state.filter!=="all"?{filter:state.filter}:state.page==="career"?{section:state.careerSection}:{};}
+function noteParams({mode,month,requestedMonth,day,topic,entry,studyEntry}=state){return mode==="topics"?{view:"topics",topic:topic==="all"?"":topic,entry,study:studyEntry}:{month:month!==indexDate||requestedMonth===month?month:"",day,entry,study:studyEntry};}
+function params(){return state.page==="notes"?noteParams():state.page==="projects"&&state.filter!=="all"?{filter:state.filter}:state.page==="career"?{section:state.careerSection}:state.page==="note"&&learningById.has(state.id)?noteParams():{};}
 function signature(animate){
   const drawing=inkSignature(t("name"));
   return drawing?`<span class="signature${animate?" ink-draw":""}"><span class="sr">${localized(copy.name)}</span>${drawing}</span>`:localized(copy.name);
@@ -66,16 +69,16 @@ function signature(animate){
 // Keep the real label in place. Only the aria-hidden layer changes during the handoff.
 function mixType(html){return `<span class="type-shift"><span class="type-readable">${html}</span><span class="type-glyphs" aria-hidden="true"></span></span>`;}
 function typeKeys(values){
- const text=pick(values), language=locales[values[state.locale]?state.locale:0];
+ const text=pick(values), language=locales[state.locale];
  const letters=typeof Intl.Segmenter==="function"?[...new Intl.Segmenter(language).segment(text)].map(({segment})=>segment):[...text];
  return `<span class="sr">${localized(values)}</span><span lang="${language}" aria-hidden="true">${letters.map(char=>`<span class="type-letter">${escapeHTML(char)}</span>`).join("")}</span>`;
 }
 function navMarkup(){
   const current=state.page==="project"?"projects":state.page==="note"?"notes":state.page;
   const nav=["projects","notes","career"].map(k=>`<a class="nav-link studio-tab" href="${url(k)}"${k===current?' aria-current="page"':""}>${t(k)}</a>`).join("");
-  head.innerHTML=`<a class="brand studio-brand" href="${url("home")}"><span class="cat-mark">${catMark}</span>${signature(false)}</a><nav class="studio-nav" aria-label="${t("menu")}">${nav}<details class="pop" id="language"><summary class="toggle studio-tab" aria-label="${t("language")} · ${langs[state.locale]}">${globe}${languageShort[state.locale]}</summary><div class="pop-panel">${langs.map((s,i)=>`<a class="language-link" lang="${locales[i]}" hreflang="${locales[i]}" href="${url(state.path,params(),i)}"${i===state.locale?' aria-current="true"':""}>${s}</a>`).join("")}</div></details></nav>`;
+  head.innerHTML=`<a class="brand studio-brand" href="${url("home")}"><span class="cat-mark">${catMark}</span>${signature(false)}</a><nav class="studio-nav" aria-label="${t("menu")}">${nav}<details class="pop" id="language"><summary class="toggle studio-tab" aria-label="${t("language")} · ${languageNames[state.locale][state.locale]}">${globe}${languageShort[state.locale]}</summary><div class="pop-panel">${languageNames[state.locale].map((s,i)=>`<a class="language-link" hreflang="${locales[i]}" href="${url(state.path,params(),i)}"${i===state.locale?' aria-current="true"':""}>${s}</a>`).join("")}</div></details></nav>`;
   const email=escapeHTML(contactEmail);
-  foot.innerHTML=`<div class="foot-identity" lang="en"><strong>${escapeHTML(copy.name[1])}</strong><span>Studio</span></div>
+  foot.innerHTML=`<div class="foot-identity"><strong>${localized(copy.name)}</strong><span>${localized(copy.studioLabel)}</span></div>
     <div class="foot-contact" role="group" aria-label="${t("contact")}">
       <a class="foot-linkedin" href="${escapeHTML(linkedinProfile)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">${linkedInMark}</a>
       <a class="foot-email" href="mailto:${email}" aria-label="Gmail: ${email}">${googleMark}<span>${email}</span></a>
@@ -169,7 +172,7 @@ function title(name,desc="",meta=""){return `<header class="page-head">${meta?`<
 function linkedInLink(){
  return `<a class="hero-profile" href="${escapeHTML(linkedinProfile)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">${linkedInMark}</a>`;
 }
-function home(){return `<section class="hero" aria-labelledby="hero-name">${featured?featuredScene(featured):""}<div class="hero-copy"><p class="hero-hello">${mixType(t("hello"))}</p><h1 id="hero-name">${mixType(signature(true))}</h1><h2 class="hero-title">${mixType(localized(copy.title))}</h2><p class="intro">${mixType(localized(copy.intro))}</p>${copy.title[state.locale]&&copy.intro[state.locale]?"":`<p class="micro motto-language">${mixType(t("missingMotto"))}</p>`}<div class="hero-actions"><a class="button is-primary hero-career" href="${url("career")}">${mixType(t("career"))}${arrow("→")}</a>${linkedInLink()}</div></div>${featured?featuredLink(featured):""}</section>
+function home(){return `<section class="hero" aria-labelledby="hero-name">${featured?featuredScene(featured):""}<div class="hero-copy"><p class="hero-hello">${mixType(t("hello"))}</p><h1 id="hero-name">${mixType(signature(true))}</h1><h2 class="hero-title">${mixType(localized(copy.title))}</h2><p class="intro">${mixType(localized(copy.intro))}</p><div class="hero-actions"><a class="button is-primary hero-career" href="${url("career")}">${mixType(t("career"))}${arrow("→")}</a>${linkedInLink()}</div></div>${featured?featuredLink(featured):""}</section>
 ${projects.length?`<section class="section things work-theme" id="more-works" aria-labelledby="more">
 <div class="work-surface" aria-hidden="true"></div>
 <div class="section-head"><h2 id="more">${mixType(typeKeys(copy.more))}</h2><a class="button work-all" href="${url("projects")}">${mixType(typeKeys(copy.allProjects))}${arrow("→")}</a></div>
@@ -290,14 +293,13 @@ function mountWorkCovers(list){
  reduced.addEventListener("change",sync);
  return ()=>{observer.disconnect();reduced.removeEventListener("change",sync);};
 }
-const noteCount=n=>`${n} ${t(n===1?"countOne":"count")}`;
+const noteCount=n=>`${new Intl.NumberFormat(locales[state.locale]).format(n)}${state.locale===1?" ":""}${t(n===1?"countOne":"count")}`;
 const noteSymbols={method:"ring",thinking:"diamond",everyday:"sun"};
 const noteSymbol=key=>`<span class="note-symbol" data-symbol="${noteSymbols[key]}" aria-hidden="true"></span>`;
 function notePreview(n,{showTopic=false,timeline=false}={}){
  const topic=showTopic?`<span class="notes-entry-topic">${noteSymbol(n.topic)}${localized(topics[n.topic])}</span>`:"";
  const status=n.date?(timeline?"":date(n.date)):`<span class="note-draft-label">${t("draftLabel")}</span>`;
- const translation=n.text[state.locale]?"":`<span>${t("noteChinese")}</span>`;
- const meta=status+topic+translation;
+ const meta=status+topic;
  const shortDate=timeline?`<time class="notes-entry-day" datetime="${n.date}">${niceDate(n.date,{month:"short",day:"numeric",calendar:"gregory"})}</time>`:"";
  const heading=localized(n.title);
  return `<article class="note-preview${timeline?' note-timeline-entry':''}" data-note-entry="${escapeHTML(n.id)}"${n.date?` data-reading-day="${n.date}"`:""} tabindex="-1">
@@ -342,17 +344,22 @@ function readingBookmarks(chapters,current,byMonth){
    return `<details class="reading-year" data-reading-year="${year}"${active?" open data-current-year":""}><summary><span>${year}</span><span class="reading-year-chevron" aria-hidden="true"></span></summary><div class="reading-months">${months.map(c=>bookmark(c,niceDate(c.key,{month:"long",calendar:"gregory"}))).join("")}</div></details>`;
  }).join("");
 }
+function studyHref(id){return url("note/"+id,noteParams({...state,studyEntry:""}));}
+function studyShelf(){
+ const links=[...learningById.values()].map(n=>`<li><a class="study-entry" data-study-kind="${n.kind}" id="${n.id}" href="${studyHref(n.id)}"><span class="study-kind">${t(studyKinds[n.kind])}</span><strong>${localized(n.title)}</strong><span>${localized(n.summary)}</span><span class="study-read">${t("readStudy")}${arrow("↗")}</span></a></li>`).join("");
+ return `<section class="notes-paper study-shelf" aria-labelledby="study-shelf-title"><header><h2 id="study-shelf-title">${localized(copy.learningShelf)}</h2><p>${t("learningLead")}</p></header>${links?`<ul class="study-grid" role="list">${links}</ul>`:translationNotice()}</section>`;
+}
 function notesPage(){
  const {mode,month,topic}=state, byMonth=mode==="notebook";
  const chapters=byMonth?monthChapters():topicChapters();
  const current=chapters.find(c=>c.key===(byMonth?month:topic))||chapters[0];
  const drafts=byMonth?draftNotes():"";
  const reader=current?`<div class="notes-reader" data-reading-mode="${mode}">
- <div class="reading-bar">${byMonth?"":`<div class="reading-current"><span class="micro">${t("currentTopic")}</span><strong data-reading-current>${current.label}</strong></div>`}
+ <div class="reading-bar" tabindex="-1">${byMonth?"":`<div class="reading-current"><span class="micro">${t("currentTopic")}</span><strong data-reading-current>${current.label}</strong></div>`}
  <nav class="reading-index" aria-label="${t(byMonth?"yearsWithNotes":"topics")}">${readingBookmarks(chapters,current,byMonth)}</nav></div>
  <div class="reading-chapters">${chapters.map(c=>notesChapter(c,byMonth)).join("")}${drafts}</div></div>`:"";
- return `<div class="page notes-page"><header class="notes-mast"><h1>${t("notes")}</h1><p>${t("noteLead")}</p><div class="notes-mode" role="group" aria-label="${t("notes")}"><button type="button" class="segment" lang="en" data-mode="notebook" aria-pressed="${byMonth}">Monthly</button><button type="button" class="segment" lang="en" data-mode="topics" aria-pressed="${!byMonth}">Topic</button></div></header>
- ${reader||drafts||`<p class="notes-empty">${t("noNotes")}</p>`}</div>`;
+ return `<div class="page notes-page"><header class="page-head notes-mast"><h1>${t("notes")}</h1><p>${t("noteLead")}</p><div class="notes-mode" role="group" aria-label="${t("notes")}"><button type="button" class="segment" data-mode="notebook" aria-pressed="${byMonth}">${t("notebook")}</button><button type="button" class="segment" data-mode="topics" aria-pressed="${!byMonth}">${t("topics")}</button>${reader?`<button type="button" class="notes-archive-jump" data-notes-archive>${t("goNotesArchive")}${arrow("↓")}</button>`:""}</div></header>
+ ${studyShelf()}${reader||drafts||`<p class="notes-empty">${t("noNotes")}</p>`}</div>`;
 }
 function mountNotesReader(reader){
  const bar=reader.querySelector(".reading-bar"), label=reader.querySelector("[data-reading-current]"), rail=reader.querySelector(".reading-index");
@@ -393,6 +400,9 @@ function mountNotesReader(reader){
    // jump selected at the scroll limit, without padding out the last page.
    if(pinnedEnd!==null){if(Math.abs(scrollY-pinnedEnd)<=2)return;pinnedEnd=null;}
    const line=offset()+6;
+   // Scrolling within the study shelf must not rewrite the selected archive bookmark.
+   if(reader.getBoundingClientRect().top>line)return;
+   if(state.studyEntry){state.studyEntry="";rememberReading();}
    let active=chapters[0];
    for(const chapter of chapters){if(chapter.getBoundingClientRect().top>line)break;active=chapter;}
    if(limit>2&&scrollY>=limit-2&&chapters.at(-1).getBoundingClientRect().top<innerHeight-18)active=chapters.at(-1);
@@ -420,74 +430,133 @@ function mountNotesReader(reader){
  addEventListener("scroll",queue,{passive:true});
  return {go,queue,stop(){removeEventListener("scroll",queue);observer.disconnect();cancelAnimationFrame(frame);}};
 }
+const notesModePanes=()=>[
+ main.querySelector(".notes-reader > .reading-chapters, .notes-page > :is(.notes-drafts,.notes-empty)"),
+ main.querySelector(".notes-reader > .reading-bar")
+];
 function stopNotesModeMotion(){
  const job=notesModeMotion;
+ if(!job)return;
  notesModeMotion=null;
- job?.animations.forEach(animation=>animation.cancel());
+ job.events.abort();
+ job.stage.remove();
+ job.live.forEach(pane=>pane?.classList.remove("notes-mode-covered"));
+ job.animations.forEach(animation=>animation.cancel());
  notesReader?.queue();
 }
-function rollNotesPanes(direction,entering){
- const panes=main.querySelectorAll(".notes-reader > :is(.reading-bar,.reading-chapters), .notes-page > :is(.notes-drafts,.notes-empty)");
- const headerBottom=head.parentElement.getBoundingClientRect().bottom;
- return [...panes].map(pane=>{
-   const rect=pane.getBoundingClientRect();
-   const visibleMiddle=(Math.max(rect.top,headerBottom)+Math.min(rect.bottom,innerHeight))/2;
-   // Turn both faces about the same axis. Swap the live content edge-on,
-   // so the two quarter-turns read as one roll, without showing mirrored text.
-   const transformOrigin=`50% ${Math.max(0,Math.min(rect.height,visibleMiddle-rect.top))}px`;
-   const perspective=Math.max(680,Math.round(rect.width*1.4));
-   const frame=angle=>({transform:`perspective(${perspective}px) rotateY(${angle}deg)`,transformOrigin});
-   const edge=direction*(entering?-90:90);
-   return pane.animate(entering?[frame(edge),frame(0)]:[frame(0),frame(edge)],{
-     duration:entering?260:200,fill:entering?"backwards":"forwards",
-     easing:entering?"cubic-bezier(.20,.32,.34,1)":"cubic-bezier(.52,0,.78,.65)"
+function snapshotNotesPane(pane){
+ if(!pane)return null;
+ const copy=pane.cloneNode(true);
+ copy.classList.add("notes-mode-face");
+ copy.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
+ return {copy,rect:pane.getBoundingClientRect(),indexScroll:pane.querySelector(".reading-index")?.scrollTop};
+}
+function mountNotesStack(job,layers,direction){
+ const bounds=layers.filter(Boolean).map(layer=>layer.rect);
+ if(!bounds.length)return;
+ const top=Math.max(head.parentElement.getBoundingClientRect().bottom,Math.min(...bounds.map(r=>r.top))-18);
+ const bottom=Math.min(innerHeight,Math.max(...bounds.map(r=>r.bottom))+18);
+ if(bottom<=top)return;
+ const anchor=layers[1]?.rect||layers[0].rect;
+ const windowEl=document.createElement("div"), depthEl=document.createElement("div");
+ windowEl.className="notes-mode-window";
+ Object.assign(windowEl.style,{top:`${top}px`,height:`${bottom-top}px`});
+ depthEl.className="notes-mode-depth";
+ const perspective=Math.max(560,anchor.width*1.05);
+ Object.assign(depthEl.style,{perspective:`${perspective}px`,perspectiveOrigin:`${anchor.left+anchor.width/2}px 50%`});
+ windowEl.append(depthEl);
+ job.stage.append(windowEl);
+ layers.forEach((layer,i)=>{
+   if(!layer)return;
+   const entering=i===1,{copy,rect,indexScroll}=layer;
+   Object.assign(copy.style,{left:`${rect.left}px`,top:`${rect.top-top}px`,width:`${rect.width}px`,
+     transformOrigin:`50% ${(top+bottom)/2-rect.top}px`});
+   depthEl.append(copy);
+   if(indexScroll)copy.querySelector(".reading-index").scrollTop=indexScroll;
+   const travel=Math.min(innerWidth<=800?20:76,Math.max(18,rect.width*.10));
+   const frames=Array.from({length:13},(_,step)=>{
+     const p=step/12, side=direction*(entering?-1:1);
+     const arc=Math.sin(Math.PI*p), back=(1-Math.cos(Math.PI*(entering?1-p:p)))/2;
+     // Follow opposite arcs, but paint each sheet whole as their depth order
+     // changes. Intersecting 3D planes would cut a line through the text.
+     const front=entering?p>=.5:p<.5;
+     return {transform:`translate3d(${side*travel*arc}px,0,${-perspective*.24*back}px) rotateY(${direction*10*arc}deg)`,
+       zIndex:front?2:1,filter:`brightness(${1-.28*back})`,opacity:Math.min(1,(entering?p:1-p)*7)};
    });
+   job.animations.push(copy.animate(frames,{duration:620,easing:"cubic-bezier(.30,.08,.26,1)",fill:"both"}));
  });
 }
-async function switchNotesMode(mode){
- if(state.page!=="notes"||notesModeMotion?.mode===mode)return;
+function switchNotesMode(mode){
+ if(state.page!=="notes"||mode===state.mode||location.hash!==lastHash)return;
  stopNotesModeMotion();
- if(mode===state.mode)return;
- const forward=mode==="topics", direction=forward?1:-1;
- const canRoll=()=>!reduced.matches&&!routeForcedColors.matches&&typeof main.animate==="function";
- if(canRoll()){
-   const exit=notesModeMotion={mode,animations:rollNotesPanes(direction,false)};
-   await Promise.allSettled(exit.animations.map(animation=>animation.finished));
-   if(notesModeMotion!==exit)return;
-   stopNotesModeMotion();
-   if(location.hash!==lastHash)return;
- }
+ const animated=!reduced.matches&&!routeForcedColors.matches&&typeof main.animate==="function";
+ const outgoing=animated?notesModePanes().map(snapshotNotesPane):null;
  const focusMode=document.activeElement.closest(".notes-mode [data-mode]")?.dataset.mode;
+ const forward=mode==="topics";
  selectState("notes",{view:forward?"topics":""},focusMode?`[data-mode="${focusMode}"]`:undefined);
- if(!canRoll())return;
- const enter=notesModeMotion={mode,animations:rollNotesPanes(direction,true)};
- await Promise.allSettled(enter.animations.map(animation=>animation.finished));
- if(notesModeMotion===enter)stopNotesModeMotion();
+ if(!outgoing)return;
+ const stage=document.createElement("div"), live=notesModePanes();
+ stage.className="notes-mode-stage";
+ stage.setAttribute("aria-hidden","true");stage.inert=true;
+ main.append(stage);
+ const job=notesModeMotion={stage,live,animations:[],events:new AbortController()};
+ live.forEach((pane,i)=>mountNotesStack(job,[outgoing[i],snapshotNotesPane(pane)],forward?1:-1));
+ if(!job.animations.length){stopNotesModeMotion();return;}
+ live.forEach(pane=>pane?.classList.add("notes-mode-covered"));
+ const {signal}=job.events, startX=scrollX, startY=scrollY;
+ addEventListener("scroll",()=>{if(scrollX!==startX||scrollY!==startY)stopNotesModeMotion();},{passive:true,signal});
+ addEventListener("resize",stopNotesModeMotion,{signal});
+ main.addEventListener("focusin",event=>{if(live.some(pane=>pane?.contains(event.target)))stopNotesModeMotion();},{signal});
+ Promise.allSettled(job.animations.map(animation=>animation.finished)).then(()=>{
+   if(notesModeMotion===job)stopNotesModeMotion();
+ });
 }
-function finishNotesModeMotion(){notesModeMotion?.animations.forEach(animation=>animation.finish());}
 function rememberReading(){
  lastNotes=noteParams();
  const target=url("notes",lastNotes);
  if(target!==location.hash){history.replaceState(history.state,"",target);lastHash=target;}
  refreshLanguageLinks();
+ for(const card of main.querySelectorAll(".study-entry"))card.href=studyHref(card.id);
 }
 function projectLink(p){return quiet("project/"+p.id,localized(p.title));}
 function projectPage(p,scene=false){
  if(p.id===riskProject)return riskCasePage(p,scene);
- const sections=[["context",p.story],["role",p.role],["method",p.method],["limits",p.limits]].filter(([,text])=>text?.[0]);
+ const sections=[["context",p.story],["role",p.role],["method",p.method],["limits",p.limits]].filter(([,text])=>!!text);
  const toc=p.long?`<details class="toc" ${matchMedia("(min-width:721px)").matches?"open":""}><summary>${t("toc")}</summary><ol>${sections.map(([key])=>`<li><button type="button" data-jump="${key}">${t(key)}</button></li>`).join("")}</ol></details>`:"";
  const body=sections.map(([key,text])=>`<section class="content-block" aria-labelledby="${key}"><h2 id="${key}" tabindex="-1">${t(key)}</h2><p class="prose">${localized(text)}</p></section>`).join("");
  const related=(p.related||[]).map(projectById).filter(Boolean);
  const links=(p.links||[]).map(externalLink).join("");
  const supplements=`${links?`<section class="content-block case-links"><h2>${t("sources")}</h2>${links}</section>`:""}${related.length?`<section class="content-block case-links"><h2>${t("related")}</h2>${related.map(projectLink).join("")}</section>`:""}`;
- return `<article class="page">${backProjects()}${title(localized(p.title),localized(p.desc),t(p.stage))}<div class="${p.long?"detail-layout":""}">${toc}<div class="detail-main" data-project-hero="${p.id}">${art(p)}${sections.some(([,text])=>!text[state.locale])?missing():""}${body}${supplements}</div></div></article>`;
+ return `<article class="page">${backProjects()}${title(localized(p.title),localized(p.desc),t(p.stage))}<div class="${p.long?"detail-layout":""}">${toc}<div class="detail-main" data-project-hero="${p.id}">${art(p)}${sections.every(([,text])=>hasTranslation(text))?body:translationNotice()}${supplements}</div></div></article>`;
 }
 function urlBack(page){const hash=url(page,page==="notes"?lastNotes:lastFilter==="all"?{}:{filter:lastFilter});return hash.slice(1);}
 function backProjects(){return `<a class="project-back" href="#${urlBack("projects")}" aria-label="${escapeHTML(t("backProjects"))}">${workArrow(-1)}</a>`;}
 function backLink(page,key){return `<a class="quiet" href="#${urlBack(page)}">${arrow("←")}${t(key)}</a>`;}
+function studyArticle(n){
+ const texts=([type,value,rows])=>{
+   if(type==="h"||type==="p")return [value];
+   if(type==="list")return value;
+   if(type==="table")return [...value,...rows.flat()];
+   if(type==="link")return [rows];
+   return [];
+ };
+ const renderBlock=([type,value,rows])=>{
+   if(type==="h")return `<h2>${localized(value)}</h2>`;
+   if(type==="p")return `<p>${localized(value)}</p>`;
+   if(type==="list")return `<ul>${value.map(item=>`<li>${localized(item)}</li>`).join("")}</ul>`;
+   if(type==="formula"||type==="code")return `<pre class="study-example" tabindex="0"><code>${escapeHTML(value)}</code></pre>`;
+   if(type==="table")return `<div class="study-table" tabindex="0"><table><thead><tr>${value.map(item=>`<th scope="col">${localized(item)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((cell,i)=>i===0?`<th scope="row">${localized(cell)}</th>`:`<td>${localized(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+   if(type==="link"&&learningById.has(value))return `<p><a href="${url("note/"+value,noteParams())}">${localized(rows)}${arrow("→")}</a></p>`;
+   return "";
+ };
+ const complete=[n.title,n.summary,...n.blocks.flatMap(texts)].every(hasTranslation);
+ const back=url("notes",{...noteParams(),study:n.id});
+ return `<article class="page note-detail study-article" data-study-kind="${n.kind}"><a class="quiet" href="${back}">${arrow("←")}${t("backStudy")}</a>${title(localized(n.title),localized(n.summary),t(studyKinds[n.kind]))}<div class="notes-paper study-body">${complete?n.blocks.map(renderBlock).join(""):translationNotice()}</div></article>`;
+}
 function notePage(n){
+ if(learningById.has(n.id))return studyArticle(n);
  const related=projectById(n.related);
- return `<article class="page note-detail">${backLink("notes","backNotes")}${title(localized(n.title),"",`${date(n.date)} / ${localized(topics[n.topic])}`)}<div class="prose">${n.text[state.locale]?"":missing()}<p>${localized(n.text)}</p>${related?projectLink(related):""}</div></article>`;
+ return `<article class="page note-detail">${backLink("notes","backNotes")}${title(localized(n.title),"",`${date(n.date)} / ${localized(topics[n.topic])}`)}<div class="prose">${hasTranslation(n.text)?`<p>${localized(n.text)}</p>`:translationNotice()}${related?projectLink(related):""}</div></article>`;
 }
 function careerTags(items){
  return `<ul class="career-tags" role="list">${items.map(item=>`<li>${Array.isArray(item)?localized(item):`<span lang="en">${escapeHTML(item)}</span>`}</li>`).join("")}</ul>`;
@@ -505,16 +574,11 @@ function careerCase(id){
  return project&&item?`<div class="career-case"><div class="career-case-cover" aria-hidden="true">${art(project)}</div><div class="career-case-copy"><div class="career-case-heading"><h4>${careerProject(id)}</h4><p class="career-case-role">${localized(item.role)}</p></div><p class="career-case-summary">${careerEmphasis(item.summary)}</p>${careerTags(item.methods)}</div></div>`:"";
 }
 function careerPaper({role,title,journal,doi}){
- return `<li><a class="career-paper" href="https://doi.org/${escapeHTML(doi)}" target="_blank" rel="noopener noreferrer"><span class="career-label">${localized(careerCopy[role])}</span><strong lang="en">${escapeHTML(title)}</strong><span class="career-citation" lang="en">${escapeHTML(journal)}</span>${arrow()}</a></li>`;
+ return `<li><a class="career-paper" href="https://doi.org/${escapeHTML(doi)}" target="_blank" rel="noopener noreferrer"><span class="career-label">${localized(careerCopy[role])}</span><strong>${localized(title)}</strong><span class="career-citation" lang="en">${escapeHTML(journal)}</span>${arrow()}</a></li>`;
 }
-const careerWideIndex=matchMedia("(width > 900px)");
-let careerIndexPreference;
 function career(){
  const labels=Object.entries(careerSections);
  const sectionNumber=i=>String(i+1).padStart(2,"0");
- const indexOpen=careerIndexPreference??careerWideIndex.matches;
- const indexName=escapeHTML(pick(careerCopy.indexLabel));
- const index=`<div class="career-index"><button class="career-index-toggle" type="button" aria-label="${indexName}" aria-controls="career-section-index" aria-expanded="${indexOpen}">${svgIcon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16m6-10-2 2 2 2"/>')}</button><div class="career-index-panel"><nav id="career-section-index" aria-label="${indexName}"${indexOpen?"":" inert"}><ol role="list">${labels.map(([key,label],i)=>`<li><a href="${url("career",{section:key})}" data-career-link="${key}"><span aria-hidden="true">${sectionNumber(i)}</span>${localized(label)}</a></li>`).join("")}</ol></nav></div></div>`;
  const employers=`<ul class="career-employers" role="list" aria-label="${escapeHTML(pick(careerCopy.employers))}">${careerExperience.map(({org,site,logo})=>`<li><a href="${escapeHTML(site)}" target="_blank" rel="noopener noreferrer"><img src="career-marks/${escapeHTML(logo)}" alt="" width="20" height="20">${localized(org)}${arrow()}</a></li>`).join("")}</ul>`;
  const experience=`<ol class="career-timeline" role="list">${careerExperience.map(entry=>`<li><article class="career-entry">
   <header class="career-entry-head"><div><h3>${localized(entry.org)}</h3><p class="career-entry-role">${localized(entry.title)}</p></div><p class="career-period">${localized(entry.period)}</p></header>
@@ -525,57 +589,50 @@ function career(){
   <div class="career-research-group"><h3>${localized(careerCopy.patents)}</h3><article class="career-patent"><p class="career-label">${localized(careerCopy.granted)} · <span lang="en">CN115795266B</span></p><h4>${localized(careerCopy.patent)}</h4><p>${localized(careerCopy.patentText)}</p><div>${careerProject("fermi-surface")}</div></article></div>`;
  const skills=`<div class="career-skills">${careerSkills.map(group=>`<article class="career-skill"><h3>${localized(group.title)}</h3>${careerTags(group.items)}${group.project?`<div>${careerProject(group.project)}</div>`:""}</article>`).join("")}</div>`;
  const content={experience,education,research,skills};
- return `<article class="career-page"><header class="career-lead"><div class="wrap"><div class="career-hero-top"><div class="career-identity"><h1 lang="en">${escapeHTML(copy.name[1])}</h1><p class="career-role">${t("careerRole")}</p></div><div class="career-profile-meta"><p class="career-disciplines">${localized(careerCopy.disciplines)}</p><ul class="career-status" role="list"><li>${localized(careerCopy.open)}</li><li>${localized(careerCopy.visa)}</li></ul>${employers}</div></div><div class="career-summary"><p class="career-label">${localized(careerCopy.summary)}</p><p class="career-overview">${careerEmphasis(careerCopy.overview)}</p></div></div></header>
-  <div class="wrap career-body" data-index-open="${indexOpen}"><div class="career-sidebar">${index}</div><div class="career-stack">${labels.map(([key,label],i)=>`<section class="career-section" aria-labelledby="career-${key}"><div class="career-section-head"><span class="career-section-number" aria-hidden="true">${sectionNumber(i)}</span><h2 id="career-${key}" tabindex="-1">${localized(label)}</h2></div>${content[key]}</section>`).join("")}</div></div></article>`;
+ const email=escapeHTML(contactEmail);
+ const contact=`<div class="career-contact" role="group" aria-label="${t("contact")}"><a href="mailto:${email}">${googleMark}<span>${email}</span></a><a class="career-linkedin" href="${escapeHTML(linkedinProfile)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">${linkedInMark}</a></div>`;
+ return `<article class="career-page"><header class="career-lead"><div class="wrap"><div class="career-hero-top"><div class="career-identity"><h1>${localized(copy.name)}</h1><p class="career-role">${t("careerRole")}</p>${contact}</div><div class="career-profile-meta"><p class="career-disciplines">${localized(careerCopy.disciplines)}</p><ul class="career-status" role="list"><li>${localized(careerCopy.open)}</li><li>${localized(careerCopy.visa)}</li></ul>${employers}</div></div><div class="career-summary"><p class="career-label">${localized(careerCopy.summary)}</p><p class="career-overview">${careerEmphasis(careerCopy.overview)}</p></div></div></header>
+  <div class="wrap career-body">${labels.map(([key,label],i)=>`<section class="career-section" aria-labelledby="career-${key}"><div class="career-section-head"><span class="career-section-number" aria-hidden="true">${sectionNumber(i)}</span><h2 id="career-${key}" tabindex="-1">${localized(label)}</h2></div>${content[key]}</section>`).join("")}</div></article>`;
 }
 function goCareerSection(key){
  const target=key&&document.getElementById(`career-${key}`);
  target?.scrollIntoView({block:"start",behavior:"instant"});
 }
-function mountCareer(){
- const index=main.querySelector(".career-index");
- const body=index.closest(".career-body"), toggle=index.querySelector("button"), nav=index.querySelector("nav");
- const links=[...nav.querySelectorAll("[data-career-link]")];
- const sections=links.map(link=>document.getElementById(`career-${link.dataset.careerLink}`));
+function mountCareerScroll(page){
+ const cards=Array.from(page.querySelectorAll(".career-case"),card=>({card,cover:card.querySelector(".career-case-cover"),edge:null}));
  const events=new AbortController(), {signal}=events;
- let frame=0, active;
- function sync(){
+ let frame=0;
+ function update(){
    frame=0;
    const root=document.documentElement;
-   const threshold=parseFloat(getComputedStyle(root).scrollPaddingTop)+12;
-   const atBottom=root.scrollHeight>root.clientHeight&&root.scrollHeight-root.clientHeight-window.scrollY<2;
-   let current=atBottom?links.at(-1):links[0];
-   if(!atBottom)sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=threshold)current=links[i];});
-   if(current===active)return;
-   active?.removeAttribute("aria-current");
-   current.setAttribute("aria-current","location");
-   active=current;
+   const safeTop=parseFloat(getComputedStyle(root).scrollPaddingTop)||0;
+   const view=Math.max(1,root.clientHeight-safeTop);
+   // Open the artwork between the lower viewport and the reading area, never moving the copy.
+   const edges=reduced.matches||routeForcedColors.matches?[]:cards.map(({card})=>{
+     const y=card.getBoundingClientRect().top;
+     return Math.round(107*Math.min(1,Math.max(0,(y-safeTop-view*.36)/(view*.51))));
+   });
+   edges.forEach((edge,i)=>{
+     const item=cards[i];
+     if(edge===item.edge)return;
+     item.cover.style.setProperty("--career-art-edge",`${edge}%`);
+     item.edge=edge;
+   });
  }
- function queue(){if(!frame)frame=requestAnimationFrame(sync);}
- function setIndex(open){
-   if(!open&&nav.contains(document.activeElement))toggle.focus({preventScroll:true});
-   body.dataset.indexOpen=String(open);
-   toggle.setAttribute("aria-expanded",String(open));
-   nav.inert=!open;
-   queue();
- }
- // Explicit choices persist across route and language changes. Defaults follow the breakpoint.
- toggle.addEventListener("click",()=>setIndex(careerIndexPreference=nav.inert),{signal});
- careerWideIndex.addEventListener("change",()=>{if(careerIndexPreference===undefined)setIndex(careerWideIndex.matches);},{signal});
- index.addEventListener("keydown",event=>{
-   if(event.key!=="Escape"||nav.inert)return;
-   event.preventDefault();
-   setIndex(careerIndexPreference=false);
- },{signal});
- body.addEventListener("transitionend",queue,{signal});
- addEventListener("scroll",queue,{passive:true,signal});
- addEventListener("resize",queue,{signal});
- sync();
- const stopMotion=mountCareerMotion();
- return ()=>{events.abort();cancelAnimationFrame(frame);stopMotion?.();};
+ function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+ window.addEventListener("scroll",schedule,{passive:true,signal});
+ window.addEventListener("resize",schedule,{signal});
+ reduced.addEventListener("change",schedule,{signal});
+ routeForcedColors.addEventListener("change",schedule,{signal});
+ const size=typeof ResizeObserver==="function"?new ResizeObserver(schedule):null;
+ size?.observe(page);
+ update();
+ return ()=>{events.abort();cancelAnimationFrame(frame);size?.disconnect();};
 }
 function mountCareerMotion(){
- if(reduced.matches||typeof IntersectionObserver!=="function")return;
+ const page=main.querySelector(".career-page");
+ const stopScroll=mountCareerScroll(page);
+ if(reduced.matches||typeof IntersectionObserver!=="function")return stopScroll;
  const observer=new IntersectionObserver(entries=>{
    for(const {target,isIntersecting} of entries){
      if(!isIntersecting)continue;
@@ -585,8 +642,8 @@ function mountCareerMotion(){
      ],{duration:240,easing:"cubic-bezier(.2,.72,.25,1)"});
    }
  },{threshold:.12});
- main.querySelectorAll(".career-case,.career-papers li,.career-patent,.career-skill").forEach(item=>observer.observe(item));
- return ()=>observer.disconnect();
+ page.querySelectorAll(".career-papers li,.career-patent,.career-skill").forEach(item=>observer.observe(item));
+ return ()=>{stopScroll();observer.disconnect();};
 }
 function syncTop(){
  if(!topSlot)return;
@@ -708,7 +765,8 @@ function mountHomeMotion(hero, works, notebook){
  const noteType=[...notebook.querySelector(".home-notes-copy").children].map(typing);
  const bookEntry=notebook.querySelector(".home-notebook-entry");
  const forced=matchMedia("(forced-colors:active)");
- const groups=["ma ku ro hei dan", "黑 蛋 岔 痕 影", "ま クロ ロ だ 黒 ク"].map(set=>set.split(" "));
+ const glyphs=["痕 迹 岔 路 光 影", "tr ac es cr os s", "あ と み ち ひ か り"][state.locale].split(" ");
+ const glyphWidth=state.locale===1 ? .6 : 1;
  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
  let frame=0, viewport=0, split=0, worksEnd=0, workHeadTop=0, workHeadHeight=0, notesTop=0, notesStart=0, exitStart=0, bookStart=0, bookEnd=1, headerSize=0, streetTravel=0, slide=0, narrow=false;
  let start=0,end=1,entryStart=0,entryEnd=1,navEnd=1,scrollable=true;
@@ -739,16 +797,12 @@ function mountHomeMotion(hero, works, notebook){
    const random=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)%n;};
    let out="";
    for(let row=0;row<block.rows;row++){
-     let room=block.units-.06, script=random(3), color=random(5);
+     let room=block.units-.06, color=random(5);
      out+='<span class="type-line">';
-     while(room>=.58){
-       const latin=script===0||room<1, options=groups[latin?0:script];
-       let word=options[random(options.length)];
-       const cost=latin?.6:1;
-       word=word.slice(0,Math.max(1,Math.floor(room/cost+.05)));
+     while(room>=glyphWidth){
+       const word=glyphs[random(glyphs.length)].slice(0,Math.floor(room/glyphWidth));
        out+=`<span data-ink="${color}">${word}</span>`;
-       room-=word.length*cost;
-       script=(script+1+random(2))%3;
+       room-=word.length*glyphWidth;
        color=(color+1+random(4))%5;
        if(room>3&&random(5)===0){out+=" ";room-=.6;}
      }
@@ -909,14 +963,29 @@ function inViewport(art){
  const {top,right,bottom,left}=art.getBoundingClientRect(), viewport=document.documentElement;
  return bottom>0&&right>0&&top<viewport.clientHeight&&left<viewport.clientWidth;
 }
+function visibleCaseSource(origin,id){
+ const art=origin?.art;
+ if(!art||origin.scene||art.parentElement?.dataset.projectCard!==id||!inViewport(art))return false;
+ const rail=art.closest(".work-rail");
+ if(!rail)return true;
+ const box=rail.getBoundingClientRect(), rect=art.getBoundingClientRect(), viewport=document.documentElement;
+ const left=box.left+rail.clientLeft, top=box.top+rail.clientTop;
+ return Math.min(viewport.clientWidth,left+rail.clientWidth,rect.right)>Math.max(0,left,rect.left)&&
+   Math.min(viewport.clientHeight,top+rail.clientHeight,rect.bottom)>Math.max(0,top,rect.top);
+}
 function navigate(origin){
  const hash=location.hash;
  stopRouteTransition();
  stopNotesModeMotion();
  if(hash===lastHash)return;
  const next=route(), different=next.path!==state.path;
+ // Close top-layer sheets before a route snapshot. Leave listeners mounted until replacement.
+ riskMount?.releaseSheet();
+ caseMount?.releaseSheet();
  const enteringRisk=next.page==="project"&&next.id===riskProject;
  const scene=enteringRisk&&origin?.scene===true;
+ const enteringCase=next.page==="project"&&typeof studioCases[next.id]==="function";
+ const leavingCase=state.page==="project"&&typeof studioCases[state.id]==="function";
  if(!different||reduced.matches||routeForcedColors.matches||typeof document.startViewTransition!=="function"){
    render(true,scene);return;
  }
@@ -925,7 +994,8 @@ function navigate(origin){
  // A risk cover never searches for a substitute, on entry or on return. The
  // projects grid/rail may not even show the same illustration or be on-screen.
  const old=enteringRisk?(inViewport(origin?.art)?origin.art:null):
-   id!==riskProject?(origin?.art??standardArt()):null;
+   enteringCase?(visibleCaseSource(origin,id)?origin.art:null):
+   leavingCase||id===riskProject?null:(origin?.art??standardArt());
  const job={covers:[],transition:null};
  const name=art=>{if(art){art.style.viewTransitionName="project-cover";job.covers.push(art);}};
  activeTransition=job;
@@ -940,7 +1010,12 @@ function navigate(origin){
        const art=main.querySelector(`.risk-overview-art[data-project-hero="${riskProject}"][data-risk-art="${scene?"street":"card"}"]`);
        if(inViewport(art))name(art);
        else job.transition?.skipTransition();
-     }else if(id!==riskProject)name(standardArt());
+     }else if(enteringCase){
+       if(!old)return;
+       const art=main.querySelector(`.case-cover[data-project-hero="${id}"]`);
+       if(inViewport(art))name(art);
+       else job.transition?.skipTransition();
+     }else if(!leavingCase&&id!==riskProject)name(standardArt());
    });
  }catch{
    clearRouteTransition(job);
@@ -976,6 +1051,8 @@ function render(move=false,scene=false){
  homeMotion?.stop();homeMotion=null;
  stopNotebook?.();stopNotebook=null;
  stopCareer?.();stopCareer=null;
+ riskMount?.dispose();riskMount=null;
+ caseMount?.dispose();caseMount=null;
  state=next; lastHash=location.hash; if(state.page==="notes")lastNotes=noteParams(); if(state.page==="projects")lastFilter=state.filter;
  document.documentElement.lang=locales[state.locale];document.documentElement.dataset.surface="pine";
  document.documentElement.classList.toggle("studio-home",state.page==="home");
@@ -987,10 +1064,13 @@ function render(move=false,scene=false){
  document.querySelector('meta[name="theme-color"]').content=themeVar?getComputedStyle(document.documentElement).getPropertyValue(themeVar).trim():"#142d25";
  if(changed||localeChanged)navMarkup();
  else refreshLanguageLinks();
- const p=projects.find(p=>p.id===state.id), n=notes.find(n=>n.id===state.id);
- const pages={home,projects:projectsPage,notes:notesPage,project:p?()=>projectPage(p,state.riskScene):null,note:n?()=>notePage(n):null,career};
+ const p=projectById(state.id), n=noteById.get(state.id);
+ const caseRecord=state.page==="project"&&typeof studioCases[p?.id]==="function"?studioCaseRecord(p.id):null;
+ const pages={home,projects:projectsPage,notes:notesPage,project:p?()=>caseRecord?studioCasePage(p,caseRecord):projectPage(p,state.riskScene):null,note:n?()=>notePage(n):null,career};
  main.innerHTML=Object.hasOwn(pages,state.page)&&pages[state.page]?pages[state.page]():`<div class="page">${title(t("unknown"))}${quiet("home",t("home"))}</div>`;
- document.title=state.page==="career"?`${copy.name[1]} · ${t("career")}`:`${state.page==="home"?t("title"):main.querySelector("h1").innerText.replace(/\s+/g," ")} · ${t("name")}`;
+ const pageTitle=({home:copy.title,projects:copy.projects,notes:copy.notes,project:p?.title,note:n?.title,career:copy.career})[state.page];
+ const name=pick(copy.name);
+ document.title=state.page==="career"?`${name} · ${pick(copy.career)}`:`${pick(pageTitle||copy.unknown)} · ${name}`;
  const works=main.querySelector(".work-rail"), reader=main.querySelector(".notes-reader"), notebook=main.querySelector(".home-notes");
  if(notebook)stopNotebook=mountHomeNotebook(notebook);
  if(works){homeMotion=mountHomeMotion(main.querySelector(".hero"),main.querySelector(".things"),notebook);workRail=mountWorkRail(works);}
@@ -998,15 +1078,20 @@ function render(move=false,scene=false){
  if(workCards)stopWorkCovers=mountWorkCovers(workCards);
  if(reader)notesReader=mountNotesReader(reader);
  const risk=main.querySelector(".risk-case");
- if(risk)mountRiskCase(risk,riskCaseCopy[state.locale]);
+ if(risk)riskMount=mountRiskCase(risk,riskCaseCopy[state.locale]);
+ if(caseRecord)caseMount=mountStudioCase(main.querySelector("[data-studio-case]"),caseRecord);
  if(pendingFocus){(document.querySelector(pendingFocus)||main).focus({preventScroll:true});pendingFocus=null;}
  else if(move&&changed){window.scrollTo({top:0,behavior:"instant"});main.focus({preventScroll:true});}
  else if(localeChanged){document.querySelector("#language summary").focus({preventScroll:true});}
  if(state.page==="career"){
    if(state.careerSection)goCareerSection(state.careerSection);
-   stopCareer=mountCareer();
+   stopCareer=mountCareerMotion();
  }
- if(reader){
+ if(state.studyEntry){
+   const entry=document.getElementById(state.studyEntry);
+   entry?.scrollIntoView({block:"center",behavior:"instant"});
+   if(changed)entry?.focus({preventScroll:true});
+ }else if(reader){
    const chapter=state.mode==="notebook"?(state.day||state.requestedMonth?state.month:""):(state.topic!=="all"?state.topic:"");
    if(chapter)notesReader.go(chapter,{day:state.day,entry:state.entry});
  }
@@ -1019,16 +1104,6 @@ document.addEventListener("click",e=>{
  if(summary)return;
  const a=e.target.closest(".pop a");if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){const owner=a.closest(".pop");owner.open=false;owner.querySelector("summary").focus({preventScroll:true});}
  const useHere=!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey;
- const sectionLink=e.target.closest("a[data-career-link]");
- if(sectionLink&&useHere&&e.button===0&&state.page==="career"){
-   e.preventDefault();
-   const key=sectionLink.dataset.careerLink;
-   if(!careerWideIndex.matches)sectionLink.closest(".career-index").querySelector("button").click();
-   if(sectionLink.hash!==location.hash){history.pushState(null,"",sectionLink.hash);render();}
-   else goCareerSection(key);
-   document.getElementById(`career-${key}`)?.focus({preventScroll:true});
-   return;
- }
  const coverLink=e.target.closest("a[data-project-card], a.hero-project");
  if(coverLink&&useHere&&e.button===0&&main.contains(coverLink)&&
      (!coverLink.target||coverLink.target==="_self")&&!coverLink.hasAttribute("download")&&
@@ -1064,6 +1139,11 @@ document.addEventListener("click",e=>{
  if(d.top!==undefined)goTop();
  if(d.filter)selectState("projects",{filter:d.filter==="all"?"":d.filter});
  if(d.mode)switchNotesMode(d.mode);
+ if(d.notesArchive!==undefined){
+   stopNotesModeMotion();
+   const reader=main.querySelector(".notes-reader"), bar=reader?.querySelector(".reading-bar");
+   if(reader&&bar){bar.focus({preventScroll:true});reader.scrollIntoView({behavior:smooth()});}
+ }
 
  if(d.jump){const dest=document.getElementById(d.jump);dest.focus({preventScroll:true});dest.scrollIntoView({block:"start",behavior:smooth()});}
 });
@@ -1077,7 +1157,7 @@ addEventListener("hashchange",event=>{
 addEventListener("resize",()=>{workRail?.sync();syncTop();});
 addEventListener("scroll",syncTop,{passive:true});
 reduced.addEventListener("change",syncTop);
-reduced.addEventListener("change",finishNotesModeMotion);
-routeForcedColors.addEventListener("change",finishNotesModeMotion);
+reduced.addEventListener("change",stopNotesModeMotion);
+routeForcedColors.addEventListener("change",stopNotesModeMotion);
 if(typeof ResizeObserver==="function")new ResizeObserver(syncTop).observe(document.body);
 render();

@@ -4,6 +4,8 @@
  /* Four equal columns, each 20:8. */
  --studio-head-height:calc(var(--studio-nav-width) / 10);
  --work-bg:#294743;
+ --studio-index-width:72rem;
+ --studio-index-top:clamp(30px,5vw,64px);
 }
 :is(.studio-home,.studio-projects,.studio-notes,.studio-career){--max:100%;--gutter:clamp(16px,3vw,60px);scroll-padding-top:var(--home-head,var(--studio-head-height))}
 .studio-header{
@@ -148,7 +150,7 @@
 .studio-projects{--bg:var(--work-bg)}
 .studio-projects #main{position:relative;isolation:isolate;width:100%;min-block-size:calc(100dvh - var(--studio-head-height))}
 .studio-projects .work-surface{max-block-size:max(110dvh,52rem)}
-.projects-page{--max:72rem;padding-block:clamp(30px,5vw,64px) clamp(40px,6vw,88px)}
+.projects-page{--max:var(--studio-index-width);padding-block:var(--studio-index-top) clamp(40px,6vw,88px)}
 .projects-page .page-head,.projects-page .page-head p{max-width:none}
 .project-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem}
 .project-tools .segment{font-weight:650}

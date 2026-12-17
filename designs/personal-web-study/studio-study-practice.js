@@ -1,0 +1,183 @@
+"use strict";
+
+// Content triples are ordered [zh-Hans, en, ja].
+const studyPractice = [
+  {
+    id: "study-lab",
+    kind: "guide",
+    title: ["学习实验室：从指标走到决策", "Learning lab: from a metric to a decision", "学習ラボ：指標を意思決定につなげる"],
+    summary: ["先写下什么证据会改变行动，再用比例、区间、实验和预测练习检验判断。", "Write down what evidence would change your action, then put your reasoning to work with rates, intervals, experiments, and forecasts.", "どんな証拠があれば行動を変えるかを先に書き、割合・区間・実験・予測の練習で判断を確かめます。"],
+    blocks: [
+      ["h", ["第一步：先写决策，再定分母", "Step 1: write the decision before fixing the denominator", "ステップ1：決めたいことを書いてから分母を定める"]],
+      ["p", [
+        "在算数之前，先写谁来决定、何时决定、备选行动、最小有用效果和叫停条件。例如判断下周是否改版，可以用每位合格用户是否点击过作为主指标，以投诉率为护栏。点击次数除以页面浏览次数回答的是另一个问题；先检查重复记录和缺失值，不能把没记录默认为零。",
+        "Before doing any math, name the decision maker, deadline, available actions, smallest useful effect, and stop condition. For a redesign decision, the primary measure might be whether each eligible user clicked at least once, with complaint rate as a guardrail. Click events divided by page views answers a different question. Check duplicates and missing values; do not silently turn absent records into zeros.",
+        "計算の前に、決定者、期限、選択肢、実務上意味のある最小効果、中止条件を書きます。画面刷新なら、対象ユーザーが一度でもクリックしたかを主指標とし、苦情率を安全側の指標にできます。クリック回数をページ閲覧数で割ると、別の問いに答えることになります。重複と欠測を調べ、記録がないことを暗黙にゼロとしないようにします。",
+      ]],
+      ["h", ["第二步：同一个 10/80，三种不同的问题", "Step 2: the same 10 out of 80, three different questions", "ステップ2：同じ80人中10人でも、問いは三つある"]],
+      ["p", [
+        "教学算例，非真实用户：80 名合格用户中 10 人点击，点估计为 12.5%。你是想估计长期点击率、比较两组点击率之差，还是想知道接下来 10 人中几人会点击？选区间要看目标量和设计，不能只看原始值是不是 0/1。",
+        "Teaching example, not real users: 10 of 80 eligible users clicked, for a point estimate of 12.5%. Are you estimating an underlying click rate, comparing two variants, or predicting how many of the next 10 users will click? Choose an interval for the target and design, not just because the raw values are binary.",
+        "教材用の例であり、実在のユーザーではありません。対象の80人中10人がクリックしたとき、点推定は12.5%です。知りたいのは母集団のクリック率、二つの案の率の差、それとも次の10人のクリック件数でしょうか。区間は、元データが0と1であることだけでなく、推定対象と設計に合わせて選びます。",
+      ]],
+      ["list", [
+        ["置信区间：在固定样本量、独立同概率的二项模型下，想象固定真值并反复抽样，用同一规则构区间，数有多少覆盖真值。单组比例可先试 Wilson；极小样本可考虑较保守的等尾精确二项法。有限次模拟不会保证恰好 95%，也不能把已算区间当作真值的概率分布。", "Confidence interval: with a fixed sample size and independent trials sharing one probability, imagine holding the true rate fixed, repeatedly sampling, and counting how often intervals made by the same rule cover it. Try Wilson for a single proportion, or consider the more conservative equal-tailed exact binomial method for very small samples. Finite simulations need not give exactly 95%, and the resulting interval is not a distribution over the true rate.", "信頼区間では、標本サイズが固定され、各試行は独立で確率が共通と仮定します。真値を固定したまま抽出を繰り返し、同じ規則で作った区間に真値が含まれる頻度を数えます。単一の割合なら Wilson 区間が出発点で、極小標本ではより保守的な等裾の正確二項区間も候補です。有限回の模擬実験でちょうど95%になるわけではなく、得られた区間は真値の確率分布ではありません。"],
+        ["可信区间：在同一二项模型下，若从 Beta(4, 36) 先验出发，观测后得到 Beta(14, 106)。95% 可信区间包含这个后验的 95% 概率质量。换一个有依据的先验重复比较，不要把已用于先验的历史数据再加一遍。", "Credible interval: in the same binomial model, a Beta(4, 36) prior updates to Beta(14, 106). A 95% credible interval contains 95% of this posterior’s probability mass. Try an alternative defensible prior, and do not count history used in the prior a second time.", "信用区間では、同じ二項モデルで Beta(4, 36) を事前分布とすると、観測後は Beta(14, 106) になります。95%信用区間は事後分布の確率質量の95%を含みます。根拠を説明できる別の事前分布でも比較し、事前分布に使った履歴を二重に数えないようにします。"],
+        ["预测区间：在未来人群可比的假设下，先从后验抽一个点击率，再用它生成未来 10 人的点击数。未来计数同时含有点击率的不确定性和新用户行为的随机波动，不能直接套用点击率区间。", "Predictive interval: assuming the future population is comparable, draw a rate from the posterior, then use it to generate a count for the next 10 users. The count reflects both rate uncertainty and future behavior; the interval for the rate is not an interval for the count.", "予測区間では、将来の対象集団も同等と仮定し、事後分布から率を一つ引き、その率で次の10人のクリック件数を生成します。件数には率の不確かさと将来の行動のばらつきの両方が効くので、率の区間をそのまま使えません。"],
+      ]],
+      ["formula", "p̂ = x / n;  Beta(α, β) → Beta(α + x, β + n − x)"],
+      ["h", ["第三步：用不同证据回答效果和预测", "Step 3: use different evidence for effects and forecasts", "ステップ3：効果と予測に異なる証拠を使う"]],
+      ["list", [
+        ["效果：先定随机分配单位、观察窗口和停测规则。按分配组保留全部合格对象，查分流和埋点。每天看一次固定样本 p 值，首次显著便停，会放大误报；按门店分配时，也不能把店内每笔订单当独立随机化单位。", "Effects: fix the assignment unit, observation window, and stopping rule. Keep every eligible unit in its assigned arm and audit allocation and logging. Checking a fixed-sample p-value daily and stopping at the first significant result inflates false positives. With store assignment, orders within a store are not independent randomization units.", "効果を測るなら、割付単位、観測期間、終了ルールを先に決めます。対象は全て割付群に残し、割付とログを確認します。固定標本用の p 値を毎日見て最初に有意になった日に止めると、偽陽性が増えます。店舗単位の割付では、店内の各注文は独立した割付単位ではありません。"],
+        ["预测：需要提前四周安排资源，就在多个历史截点一次预测接下来 28 天，从同星期几基线开始。记录特征何时可知，留出最近窗口。除平均误差外，查峰值偏差和低估损失；用历史残差做的范围要在样本外检查覆盖率。", "Forecasts: if you commit resources four weeks ahead, predict the next 28 days in one pass at multiple historical cutoffs, starting with a same-weekday baseline. Record when inputs become available and hold out the latest window. Check peak bias and underprediction cost as well as average error, and check the coverage of any residual-based range out of sample.", "予測では、4週間前に資源を決めるなら、過去の複数の基準日で先28日分をまとめて出し、同じ曜日の実績を使うベースラインから始めます。入力がいつ利用可能か記録し、直近期間を取り置きます。平均誤差に加え、ピーク時の偏りや過小予測の損失、残差から作る範囲の標本外での被覆率を確認します。"],
+      ]],
+      ["h", ["交付：一张能复查的练习卡", "Deliverable: one reviewable practice card", "提出物：検証できる練習カード1枚"]],
+      ["p", ["写出决策、分子和分母、分析时点、估计值与不确定性，以及最可能使结论失效的假设。把教学示意、真实历史汇总和未来预测分别标明。最后用一句话回答：哪条新证据会让我改主意？", "Record the decision, numerator and denominator, analysis cutoff, estimate and uncertainty, and the assumption most likely to break the conclusion. Label teaching examples, historical aggregates, and forecasts separately. End with one sentence: what new evidence would change my mind?", "決めたいこと、分子と分母、分析の基準時点、推定値と不確かさ、結論を最も左右しそうな仮定を記録します。教材の例、過去の集計、将来の予測を区別します。最後に、どんな新しい証拠があれば判断を変えるかを一文で書きます。"]],
+      ["link", "study-data-basics", ["从分析单位和分母起步", "Start with units and denominators", "分析単位と分母から始める"]],
+      ["link", "study-intervals", ["按问题选择区间", "Choose an interval for the question", "問いに合う区間を選ぶ"]],
+      ["link", "study-bayes", ["练习先验与后验更新", "Practice prior-to-posterior updating", "事前分布から事後分布への更新を練習する"]],
+      ["link", "study-python", ["进入两项 Python 实操", "Continue to the two Python exercises", "二つの Python 実習に進む"]],
+    ],
+  },
+  {
+    id: "study-python",
+    kind: "guide",
+    title: ["Python 实操：随机邮件与单车需求", "Python practice: randomized email and bike demand", "Python 実習：メールの無作為化実験と自転車需要予測"],
+    summary: ["两份独立的公开教学数据，一份练归因，一份练预测。这里只给方法和少量历史汇总，不附原始数据。", "Practice attribution on one public teaching dataset and forecasting on another. This guide includes methods and selected historical aggregates, not raw data.", "独立した二つの公開教材データで、効果の推定と需要予測を別々に練習します。掲載するのは手法と一部の過去集計値のみで、元データは含みません。"],
+    blocks: [
+      ["h", ["A｜该不该再发这类邮件？", "A | Should we send these emails again?", "A｜このメール施策を続けるべきか"]],
+      ["p", [
+        "Kevin Hillstrom 的 MineThatData 邮件挑战将约 6.4 万名客户随机分为不发邮件、男装邮件、女装邮件，观察随后两周。一行是一位入组客户，组别表示分配而非送达。先检查三组齐全、二元字段为 0/1、消费金额有限且非负；没有客户 ID，不能按整行相同就去重。按预期各约三分之一检查分流失配（SRM），再看历史消费和新客比例等分配前字段。SRM 未报警也不能证明运行无误。",
+        "Kevin Hillstrom’s MineThatData email challenge randomly assigned about 64,000 customers to no email, a menswear email, or a womenswear email and observed the next two weeks. Each row is one assigned customer; the arm records assignment, not delivery. Check for all three arms, binary fields in {0, 1}, and finite, nonnegative spend. There is no customer ID, so identical rows are not grounds for deduplication. Check sample ratio mismatch (SRM) against the roughly one-third allocation, then inspect pre-assignment measures such as prior spend and new-customer share. A clean SRM check does not prove execution was sound.",
+        "Kevin Hillstrom の MineThatData メール課題では、約6万4,000人を、送信なし、メンズ衣料、ウィメンズ衣料の3群に無作為に割り付け、その後2週間を観測しました。1行は顧客1人で、群は配信成否ではなく割付を示します。3群がそろうか、二値項目が0か1か、購入額が有限で非負かを確認します。顧客IDがないため、同じ内容の行を重複と決めつけません。各群が約3分の1という想定に対して割付比の不一致（SRM）を調べ、過去の購入額や新規顧客の割合など割付前の項目も比較します。SRMに異常がなくても実施の正しさは保証されません。",
+      ]],
+      ["p", [
+        "按分配组汇报访问率、购买率和全员人均消费，不筛掉未访问或未购买者。分别将男装、女装与不发邮件对比，给出百分点差和区间；独立大样本可用双侧两比例 z 检验，也可从独立 Beta 后验抽样估计差值超过业务阈值的概率。比较同均值、不同强度的先验来检查敏感性，区分后验概率和 p 值。若两个比较都是正式结论，应事前约定多重比较处理和停测规则。",
+        "Report visit rate, purchase rate, and spend per assigned customer without filtering out nonvisitors or nonbuyers. Compare each email arm with no email and report percentage-point differences and intervals. For large independent samples, a two-sided two-proportion z test is an option; draws from independent Beta posteriors can estimate the probability of clearing a business threshold. Compare priors with the same mean and different strengths, and distinguish posterior probability from a p-value. Prespecify multiplicity and stopping rules if both contrasts support formal claims.",
+        "未訪問者や未購入者を除かず、割付群ごとに訪問率、購入率、顧客1人当たり購入額を求めます。各メール群を送信なしと比較し、パーセントポイント差と区間を示します。大きな独立標本なら二群の割合の両側 z 検定を使えます。独立した Beta 事後分布からの標本で、差が業務上の基準を超える確率も推定できます。平均が同じで強さの異なる事前分布で感度を確認し、事後確率と p 値を区別します。二つの比較を正式な結論とするなら、多重比較と終了ルールを事前に定めます。",
+      ]],
+      ["code", "def arm_metrics(rows):\n    n = len(rows)\n    if not n:\n        raise ValueError\n    return tuple(sum(r[k] for r in rows) / n\n                 for k in ('visit', 'conversion', 'spend'))"],
+      ["p", [
+        "实测历史汇总（回顾性教学）：不发邮件、男装、女装的两周购买率约为 0.573%、1.253%、0.884%。男装组比不发邮件高约 0.681 个百分点（按未舍入数据），全员人均消费多 0.770 美元，近似 95% 区间为每人 0.485 至 1.055 美元。消费右偏，查极端值并考虑以客户为单位重抽样；决定是否复用前还需毛利、退款、发信成本、投诉和退订。消费差不是净利润，也不能保证换一批客户效果相同。",
+        "Observed historical aggregates for retrospective teaching: two-week purchase rates for no email, menswear, and womenswear were about 0.573%, 1.253%, and 0.884%. Against no email, menswear gained about 0.681 percentage points using unrounded data and $0.770 in spend per assigned customer (approximate 95% interval: $0.485 to $1.055 per customer). Spend is right-skewed: check extremes and consider customer-level resampling. Before reuse, get margins, returns, send costs, complaints, and unsubscribes. Higher spend is not net profit and need not recur with a new audience.",
+        "振り返り用の実測集計です。2週間の購入率は送信なし・メンズ・ウィメンズの順に約0.573%、1.253%、0.884%でした。丸める前の値では、メンズ群は送信なしより約0.681ポイント高く、割付顧客1人当たり購入額は0.770ドル多くなりました（近似95%区間は1人当たり0.485～1.055ドル）。購入額は右に裾が長いので、極端な値を調べ、顧客単位での再標本化も検討します。再配信する前には粗利、返品、配信費、苦情、配信停止を確認します。購入額の差は純利益ではなく、別の顧客層でも同じとは限りません。",
+      ]],
+      ["h", ["B｜未来 28 天该预留多少运力？", "B | How much capacity should we reserve for the next 28 days?", "B｜今後28日間にどれだけの供給余力を確保するか"]],
+      ["p", [
+        "UCI 共享单车数据（Fanaee-T 与 Gama，CC BY 4.0）的日表来自华盛顿特区 Capital Bikeshare，覆盖 2011–2012 年。站在同一截点预测接下来 28 天每天的租赁次数，用于调度和维护。成交不等于所需车辆数：一辆车能周转多次，缺车造成的未满足需求也没记录在成交中。",
+        "The UCI Bike Sharing dataset (Fanaee-T and Gama, CC BY 4.0) covers daily Capital Bikeshare rentals in Washington, DC, in 2011–2012. Forecast daily rentals for the next 28 days from a single cutoff for repositioning and maintenance. Trips are not fleet size: a bike can make several trips, and transaction logs do not capture unserved demand.",
+        "UCI の Bike Sharing データセット（Fanaee-T と Gama、CC BY 4.0）は、ワシントンD.C.の Capital Bikeshare の2011～2012年の日次利用を収録しています。一つの基準時点から先28日分を予測し、車両の再配置と整備に役立てます。利用件数は必要台数と同じではありません。1台は何度も使え、車両不足で利用できなかった需要は取引記録に残りません。",
+      ]],
+      ["list", [
+        ["日期应唯一且连续，缺日先查原因，不补零。用 casual + registered = cnt 核对总量，但两分量是当天的实绩，不能拿来预测当天总量；未来实测天气也不可用，若用天气则只用截点前发布的预报。", "Check unique, consecutive dates and investigate missing dates rather than filling with zero. Check that casual plus registered equals cnt, but do not use those realized outcomes to predict the target day. Future observed weather also leaks; use only forecasts issued before the cutoff.", "日付が重複せず連続しているかを確認し、欠けた日はゼロで埋めずに調べます。casual と registered の和が cnt と一致するかを確認しますが、いずれも当日の実績であり、予測入力には使えません。未来の実測天候も情報漏洩になるので、使うなら基準時点前に発表された予報だけです。"],
+        ["在多个较早截点比较三个基线：上周同星期几、近四周同星期几均值、最近 28 天均值。每次只用截点前历史，一次生成 28 个值，不能到第 2 周偷看第 1 周实绩。按平均验证 MAE 选模后，再开封 2012 年末的 28 天，报 MAE、WAPE（绝对误差之和除以真实量之和）和平均偏差（真实减预测）。", "At several earlier cutoffs, compare three baselines: last week’s same weekday, the four-week mean for that weekday, and the last 28 days’ overall mean. Use only history preceding each cutoff and produce all 28 predictions together; do not use week-one actuals for week two. Select by mean validation MAE before opening the final 28 days of 2012. Report MAE, WAPE (total absolute error divided by total actual rentals), and mean bias (actual minus forecast).", "過去の複数の基準日で、前週の同じ曜日、直近4週の同じ曜日の平均、直近28日全体の平均を比較します。基準日より前の履歴だけから28日分を一度に出し、第1週の実績を第2週に使いません。検証時の平均 MAE で選んだ後、2012年末の28日間を最終テストとして開きます。MAE、WAPE（絶対誤差の合計を実績合計で割った値）、平均の偏り（実績から予測を引いた値）を報告します。"],
+      ]],
+      ["code", "from statistics import mean\n\ndef weekday_baseline(history):\n    if len(history) < 28:\n        raise ValueError\n    last_28 = history[-28:]\n    return [mean(last_28[i::7]) for i in range(7)] * 4"],
+      ["p", [
+        "实测历史回测汇总：近四周同星期几均值胜出，验证 MAE 约 1,011.6 次／天。年末留出集 MAE 约 1,670.6 次／天，WAPE 为 43.5%，平均偏差约 −1,205.8 次／天，说明明显高估。不要直接用于排班；先查节假日、季节和异常天气。若缺车更贵，可在历史验证中加重低估损失；根据年末结果改模后需要一个新的最终检验。",
+        "Observed historical backtest aggregates: the four-week weekday mean won validation at about 1,011.6 rentals per day MAE. In the year-end holdout, MAE rose to about 1,670.6 per day, WAPE was 43.5%, and mean bias was about −1,205.8 per day: substantial overprediction. Do not schedule directly from this baseline. Investigate holidays, seasonality, and unusual weather. If shortages cost more, penalize underprediction more in historical validation. If year-end results inform a change, arrange a new final test.",
+        "過去データでの検証では、直近4週の曜日別平均が選ばれ、検証時の MAE は約1日1,011.6件でした。年末の取り置き期間では MAE が約1日1,670.6件、WAPE は43.5%、平均の偏りは約1日−1,205.8件で、大幅な過大予測でした。このまま勤務配置に使わず、祝日、季節性、異常気象を調べます。車両不足の損失が大きいなら、過去検証で過小予測の罰則を重くします。年末の結果を見て手法を変えた場合は、新たな最終テストが必要です。",
+      ]],
+      ["h", ["交付：两页，分别写决策", "Deliverable: two one-pagers with separate decisions", "提出物：判断を分けた1ページ文書を2本"]],
+      ["p", ["邮件页列各组分母、两个对照差和区间、缺失的护栏及上线条件。单车页列各截点和窗口误差、年末偏差和缺车应对。两个数据集不是同一家企业：随机试验能回答干预效果，预测对比不能证明因果。", "For email, list arm denominators, both contrasts and intervals, missing guardrails, and rollout criteria. For bikes, list cutoffs, errors by window, year-end bias, and a shortage contingency. The datasets are not one company’s records. A randomized trial can identify intervention effects; a forecast comparison does not establish causation.", "メールの文書には各群の分母、対照群との差二つと区間、不足する安全側の指標、本導入の条件を書きます。自転車の文書には基準日、期間ごとの誤差、年末の偏り、車両不足への備えを書きます。二つは同一企業のデータではありません。無作為化実験で施策の効果は検討できますが、予測の比較から因果は分かりません。"]],
+      ["link", "study-ab-testing", ["复习随机分组与对照", "Review random assignment and controls", "無作為割付と対照群を復習する"]],
+      ["link", "study-forecasting", ["复习季节基线和滚动回测", "Review seasonal baselines and rolling backtests", "季節性ベースラインとローリング検証を復習する"]],
+    ],
+  },
+  {
+    id: "study-pickup",
+    kind: "scenario",
+    title: ["虚构案例｜门店自提：自动分单该推广吗？", "Fictional case | Store pickup: should automated assignment expand?", "架空事例｜店舗受け取り：ピッキングの自動割振りを広げるか"],
+    summary: ["同一批记录要支持三个不同的决定：能否宣传、是否推广软件、客服晚班能否减员。", "Use the same records for three distinct decisions: what to advertise, whether to expand the software, and whether to cut evening support staffing.", "同じ記録から、宣伝文を出せるか、ソフトを広げるか、夜間のサポート要員を減らせるかを別々に判断します。"],
+    blocks: [
+      ["h", ["先拆开三张签字单", "Start with three separate sign-offs", "まず三つの承認事項を分ける"]],
+      ["p", [
+        "虚构连锁超市有 8 家门店，部分门店从 5 月 1 日起自愿试用自动分单，同期有线上促销。营销希望说「5 月至少 85% 的自提订单在接单后 60 分钟内备妥」。运营相对人工分单要求至少提高 3 个百分点、接单后取消率最多增加 1 个百分点，且收益覆盖软件和新增运营成本。客服另外问能否少排一个晚班席位。达到宣传门槛并不能回答后两个问题。",
+        "A fictional chain has eight stores. Some volunteered for automated task assignment starting May 1, alongside an online promotion. Marketing wants to claim that at least 85% of May pickup orders were ready within 60 minutes of acceptance. Operations needs at least a 3-percentage-point gain over manual assignment, no more than a 1-point rise in post-acceptance cancellations, and sufficient benefit to cover software and additional operating costs. Support separately asks whether it can drop one evening seat. Clearing the marketing threshold does not answer the other questions.",
+        "架空のスーパーは8店舗あり、希望した一部の店舗が5月1日から作業の自動割振りを試しました。同時期にオンライン販促もありました。広報は「5月の店舗受け取り注文の85%以上が受注後60分以内に準備完了」と告知したいと考えています。運営部門は、手動より3ポイント以上改善し、受注後キャンセル率の増加は1ポイント以内、便益はソフト費用と追加運用費をカバーすることを求めます。サポート部門は夜間の担当枠を一つ減らせるか尋ねています。宣伝の基準を満たしても、後の二問には答えられません。",
+      ]],
+      ["h", ["先重建一单一行，再算备妥率", "Reconstruct one row per order before computing the rate", "準備完了率を出す前に注文1件を1行にまとめる"]],
+      ["list", [
+        ["分母是 5 月接单、eligible=1 的全部合格自提订单。备妥前取消是未达标，仍进分母。时间用当地 UTC+8，截点为 6 月 15 日 12:00。另做 6 月实时统计时，60 分钟未走满的订单标为观察未满，不把半个月当整月。", "The denominator is all eligible pickup orders accepted in May. A cancellation before readiness is a miss, not an exclusion. Use local time (UTC+8) and the June 15 noon cutoff. In a separate live June view, flag orders whose 60 minutes have not elapsed, and do not report a partial month as a full month.", "分母は5月に受注した対象の店舗受け取り注文すべてです。準備完了前のキャンセルも分母に入れ、未達とします。現地時刻（UTC+8）を使い、締切は6月15日正午とします。別途6月の速報を出すなら、受注から60分未満の注文は観測期間未了とし、月の途中を1か月分として扱いません。"],
+        ["按订单核对事件来源、ID 与时序。区分改派、同步重复、早于接单的旧系统异常记录；取接单后最早可信且未被先前取消否定的备妥时点，恰好 60 分钟算达标。取走或同步缺口不能当成备妥，改承诺不重置计时，未能消解的冲突单列未知。", "Audit event sources, IDs, and chronology by order. Separate reassignment, sync duplicates, and impossible legacy timestamps before acceptance. Use the earliest credible ready event after acceptance not preceded by a valid cancellation; exactly 60 minutes meets the target. Collection and sync gaps are not readiness, promise changes do not restart the clock, and unresolved conflicts remain unknown.", "注文ごとにイベントの記録元、ID、時系列を照合します。再割振り、同期による重複、受注前の旧システムの異常時刻を区別します。受注後で、有効なキャンセルに先行されていない最初の信頼できる準備完了を使い、ちょうど60分も達成に含めます。引き取りや同期の欠落は準備完了ではなく、約束時刻の変更で計時をやり直しません。矛盾が残れば不明とします。"],
+        ["按原承诺备妥是另一指标，只从历史初始记录重建，不能用最新承诺顶替；按店报告可核实覆盖率。耗时 P90 若只基于成功记录，要说明子集，不能替代全量达标率。", "Readiness by the original promise is a separate metric. Rebuild it from initial history entries, never the latest promise, and report verification coverage by store. If a P90 uses only known success records, label the subset; it is not a substitute for all-order attainment.", "当初の約束時刻までに準備できたかは別の指標です。履歴の初回記録から復元し、最新時刻で代用せず、検証可能な割合を店舗別に出します。90パーセンタイルを確認済みの完了記録だけで出すなら、その対象を明記し、全注文の達成率の代用にしません。"],
+      ]],
+      ["p", [
+        "教学示意（虚构数字）：200 单中 165 单确认达标、8 单未知。固定分母下最保守为 82.5%，未知全达标时为 86.5%；这不是抽样置信区间。不能签「至少 85%」，可以写「所列门店 5 月 200 笔合格自提订单中，165 笔已核实在接单后 60 分钟内备妥，8 笔结果无法核实」。",
+        "Invented teaching example: of 200 orders, 165 are verified successes and 8 are unresolved. With a fixed denominator the rate is bounded by 82.5% and 86.5%; this is not a sampling confidence interval. Do not sign ‘at least 85%.’ A defensible line is ‘Of 200 eligible May pickup orders at the listed stores, 165 were verified ready within 60 minutes of acceptance; 8 outcomes could not be verified.’",
+        "架空の数値による計算例です。200件中165件で達成を確認し、8件が不明なら、分母を固定した範囲は82.5～86.5%です。これは標本の信頼区間ではありません。「85%以上」ではなく、「記載店舗で5月に受注した対象の200件のうち、165件は受注後60分以内の準備完了を確認し、8件は結果を確認できませんでした」と書けます。",
+      ]],
+      ["h", ["核查改进与减班的说法", "Check the improvement and staffing claims", "改善と減員の主張を検証する"]],
+      ["list", [
+        ["比较试点店 4 月与 5 月，并看同期人工店；按单区／跨区、促销或班次拆分，列出分母和未知量。跨区延迟可能源自改派，也可能是促销负荷和人力不同；查派工时点与可比班次。自愿试点、同期活动和店内聚集都使简单前后差不能当因果效应。", "Compare April and May at pilot stores and check manual stores over the same period. Split by single- versus multi-zone picking, promotion, or shift; show denominators and unknowns. Multi-zone delays could come from reassignment or from promotion load and staffing. Check task timestamps and comparable shifts. Self-selection, concurrent promotion, and store clustering limit causal claims from a before–after comparison.", "試行店舗の4月と5月を比較し、同時期の手動店舗も確認します。単一／複数エリア、販促、シフトで分け、分母と不明件数を示します。複数エリア注文の遅れは再割振りだけでなく、販促の負荷や人員でも説明できます。割振り時刻と比較可能なシフトを調べます。希望制、同時期の販促、店舗内の相関があるので、単純な前後差は因果効果とはいえません。"],
+        ["满意度只归于回复者，并报邀请覆盖、回复率与是否返工的差别。客服 09:00 待处理量是存量，同一工单可跨天出现，不是晚班工作量。暂不减席，先补到达量、处理时长、积压年龄和晚间服务目标数据。", "Limit satisfaction claims to respondents; report invitation coverage, response rate, and differences by pickup rework. The 09:00 support backlog is a stock: a ticket can appear on several days and does not measure evening workload. Keep the seat for now; collect arrival volume, handling times, backlog age, and evening service targets.", "満足度は回答者についてのみ述べ、案内率、回答率、受け取り時のやり直し有無による差を示します。午前9時の未処理件数はその時点の残量で、同じ問い合わせが何日も載るため、夜間の仕事量ではありません。減員は保留し、新規受付件数、処理時間、未処理期間、夜間のサービス目標を把握します。"],
+      ]],
+      ["h", ["交付：一页建议，加最后一轮试点", "Deliverable: one memo and one last pilot", "提出物：提言1ページと最後の試行計画"]],
+      ["p", ["交可签文案、推广和排班建议，附订单级判定理由及按月、门店、订单类型的分子分母。追加试点仅一轮：按商圈、人力和促销配对，尽可能在配对内随机分配自动或人工，统一日志，按门店评估不确定性。补实付成本、返工和可兑现的人力收益。预先规定：三道门槛都有证据才推广，仅事前定义的门店类型通过则限范围，否则暂缓。", "Submit signable wording and rollout and staffing recommendations, with order-level reasons and counts by month, store, and basket type. For the one additional pilot, pair stores by catchment, staffing, and promotion, and randomize within pairs if feasible. Standardize logs and assess uncertainty at store level. Collect actual costs, rework, and realizable labor savings. Prespecify broad rollout only if all three hurdles hold; limit it to predefined store types if only they pass, or defer otherwise.", "承認できる文面、導入と勤務配置の提言に、注文別の判定理由と月・店舗・注文タイプ別の分子と分母を添えます。追加試行は1回です。商圏、人員、販促で店舗を組にし、可能なら組内で無作為に割り付けます。ログを統一して店舗単位で不確かさを評価し、実費、やり直し、実現可能な人件費削減を把握します。三条件すべてを裏付けられれば展開し、事前に定めた店舗類型だけ通過なら対象を限定し、それ以外は見送ると先に決めます。"]],
+      ["link", "study-data-basics", ["复查分母和记录粒度", "Check denominators and record grain", "分母と記録単位を見直す"]],
+      ["link", "study-ab-testing", ["把自愿试点改成可比较试验", "Turn a voluntary pilot into a fair comparison", "希望制の試行から比較できる実験へ"]],
+    ],
+  },
+  {
+    id: "study-solar",
+    kind: "scenario",
+    title: ["虚构案例｜光伏运维：本周先查哪几台？", "Fictional case | Solar operations: which inverters should we inspect first?", "架空事例｜太陽光発電の保守：今週はどの機器から点検するか"],
+    summary: ["用周一早上真正看得到的遥测排巡检单，分清持续降额、记录问题、资源限制和可验证结果。", "Build an inspection list from telemetry visible Monday morning. Separate persistent derating signals from logging problems, resource limits, and verifiable outcomes.", "月曜朝に利用できた遠隔計測から、持続的な出力低下の兆候、記録の問題、資源制約、検証可能な結果を分けて点検先を決めます。"],
+    blocks: [
+      ["h", ["派工时点与硬约束", "Decision time and hard constraints", "派遣の基準時点と必須の制約"]],
+      ["p", ["虚构团队管理 3 座电站的 24 台逆变器。站在 2026 年 12 月 7 日周一 08:00（UTC+8），决定现场、远程复核或暂缓。现场最多 4 台、合计 7 技术工时和 1,300 元以内；禁止进场的设备不排，每台最多一次，不必排满。巡检用来诊断，不授权维修。", "A fictional team covers 24 inverters at three plants. At 08:00 local time (UTC+8) on Monday, December 7, 2026, choose on-site inspection, remote review, or defer. The field list is capped at four devices, seven technician-hours, and CNY 1,300. Exclude devices with no access, schedule each at most once, and leave unused slots if warranted. Inspection diagnoses a problem; it does not authorize repair.", "架空のチームが3か所の発電所のインバーター24台を管理します。2026年12月7日（月）8時（UTC+8）時点で、現地点検、遠隔確認、保留を選びます。現地は最大4台、技術者の工数は計7時間、1,300元以内です。立入不可の機器は除き、1台1回までで、枠を埋める必要はありません。点検は診断であり、修理の承認ではありません。"]],
+      ["h", ["重建当时可见的遥测，再重放旧规则", "Rebuild the telemetry visible then and replay the old rule", "当時参照できた遠隔計測を復元し、従来ルールを再現する"]],
+      ["list", [
+        ["每台应有前一周四至周日每天 11:00 和 12:00 开始的八个小时采样区间。逐设备逐小时先筛周一 08:00 前（含）发布的版本，再取最新，同发布时间比版本号；同版本矛盾标为待核。缺记录不是零，晚到更正不能回填以往决定。", "Expect eight hourly intervals per device, starting at 11:00 and 12:00 each day from the prior Thursday through Sunday. Per device and hour, filter to versions published by Monday at 08:00, then take the latest. Break publication ties by revision number; flag same-version conflicts. Missing is not zero, and later corrections must not be backfilled into past decisions.", "各機器について前週木曜から日曜まで、11時と12時に始まる計8区間を想定します。機器と時間帯ごとに月曜8時までに公開された版を残し、その中の最新版を使います。同一公開時刻なら改訂番号を比べ、同じ版の矛盾は要確認とします。欠測はゼロではなく、後日の訂正は過去の判断に使いません。"],
+        ["旧规则：未限电且可用的小时内，累计参考减实测的正向发电缺口，从高到低排，同分按设备 ID 升序。无可用记录不排名；按顺序检查进场、预算、工时和台数，放不下就跳过。参考电量是模型估计，并非故障真值。", "Old rule: sum positive reference-minus-measured energy gaps over available non-curtailed hours. Sort descending with ascending device ID as the tiebreak; omit devices with no usable hours. Walk the list, skipping devices that fail access, budget, hours, or count constraints. Reference energy is an estimate, not fault ground truth.", "従来ルールは、出力抑制のない利用可能時間について、基準発電量から実測を引いた正の差を合計します。差の降順、同点なら機器IDの昇順で並べ、利用可能な記録がない機器は除きます。立ち入り・予算・工数・台数の制約を満たさない機器は飛ばします。基準発電量はモデルの推定で、故障の真値ではありません。"],
+      ]],
+      ["h", ["备选：重视跨天持续性，再选整张清单", "Alternative: score persistence across days, then optimize the whole list", "別案：日をまたぐ持続性を点数化し、組合せを選ぶ"]],
+      ["p", [
+        "教学规则（阈值供试算）：只用参考电量为正、无限电、版本无冲突的小时。至少 4 个有效小时且跨 2 天才考虑现场。按日将正向缺口之和除以这些小时参考电量之和，至少两天达到 15% 才入选候选，按达标天数计分。枚举约束内组合，选总分最高的，平分取费用较低、再按排序后的 ID 清单字典序决胜。信息太少、只一天异常或疑似同步缺口，先远程复核。",
+        "Teaching rule with illustrative thresholds: use only non-curtailed hours with positive reference energy and unambiguous versions. Require at least four valid hours across at least two days. For each day, divide total positive gaps by total reference energy for those hours. A device qualifies with at least two days at or above 15%; score by the qualifying day count. Enumerate feasible subsets and choose the highest total score, breaking ties by lower cost, then the lexicographically first sorted list of IDs. Remote-review sparse records, one-day anomalies, and suspected sync gaps.",
+        "閾値は試算用です。基準発電量が正で、出力抑制や版の矛盾がない時間帯だけを使います。現地点検の候補には2日以上にまたがる計4時間以上の観測を求めます。各日について正の差の合計を該当時間帯の基準発電量の合計で割り、15%以上の日が2日以上なら候補にし、その日数を点数とします。制約を満たす組合せの最高合計点を選び、同点なら費用が低い組、さらに同点なら機器IDの昇順リストが辞書順で先の組を選びます。観測不足、1日限りの異常、同期欠落の疑いは遠隔確認に回します。",
+      ]],
+      ["p", ["虚构示意，非历史结果：A 为 4 分、5 小时、850 元；B 为 3 分、3 小时、600 元；C 为 3 分、4 小时、650 元。三台皆可进场。先选 A 就加不了 B 或 C；B+C 共 6 分、7 小时、1,250 元。暂缓 A 不等于它正常。", "Invented example, not historical results: A scores 4 and costs five hours and CNY 850; B scores 3 and costs three hours and CNY 600; C scores 3 and costs four hours and CNY 650. All allow visits. Starting with A leaves room for neither B nor C. B+C scores 6, takes seven hours, and costs CNY 1,250. Deferring A does not imply it is healthy.", "過去の結果ではない架空例です。Aは4点・5時間・850元、Bは3点・3時間・600元、Cは3点・4時間・650元で、いずれも立ち入り可能です。Aを先に選ぶとBもCも追加できません。BとCなら6点・7時間・1,250元です。Aを見送っても正常という意味ではありません。"]],
+      ["h", ["历史回放只验证看得到的结果", "Historical replay only validates observable outcomes", "過去の再現で確認できる結果は限られる"]],
+      ["p", [
+        "用 10 月 5 日至 11 月 9 日派工周探索，固定规则后用相同约束回放 11 月 16、23、30 日。当周巡检报告只作事后验证，12 月 7 日没有现场结果。每周比较两张名单的交集、各自新增、可判定和确诊台数；没巡或无法判定不算无故障。优先巡检受旧规则影响，轮巡也非随机，不能用已知子集宣布整体胜出。下轮在两规则分歧且可进场的设备中预先分层随机抽查，记录抽样概率和统一诊断结果。",
+        "Explore on dispatch weeks October 5 through November 9, freeze the rule, then replay November 16, 23, and 30 under identical constraints. Same-week inspection reports are retrospective only; December 7 has no field outcomes. Compare overlap, unique picks, conclusive reports, and confirmed faults. Uninspected or inconclusive does not mean healthy. Priority inspections favored old signals and rotation was not random, so the known subset cannot establish an overall winner. Next cycle, prespecify a stratified random audit of accessible devices where the rules disagree, recording selection probabilities and standardized diagnoses.",
+        "10月5日から11月9日までの派遣週で検討し、ルールを固定してから、同じ制約で11月16日・23日・30日を再現します。同週の報告は事後検証専用で、12月7日の現地結果はありません。両方のリストに載った機器、片方だけの機器、判定可能な報告、故障確認の台数を比較します。未点検や判定不能は正常ではありません。優先点検は従来の手がかりに偏り、巡回も無作為ではないので、判明分だけで全体の勝者は決められません。次は両ルールで選択が異なる立入可能な機器を、事前に定めた層別無作為抽出で点検し、抽出確率と統一診断結果を記録します。",
+      ]],
+      ["h", ["交付：能执行的派工单", "Deliverable: an actionable dispatch order", "提出物：現場で使える派遣指示書"]],
+      ["p", ["列设备、处置、优先级和依据，合计现场工时和费用，对一台临界落选设备写改判条件。调查例：同馈线多台同步低发，可能是限电漏标，也可能是参考模型偏差；查电网日志、独立辐照和邻近馈线。诊断估计的日损失不等于可回收发电量；谈钱需要维修报价、可恢复比例、持续期和电价，并用修后实绩核验。", "List device, action, priority, and evidence. Total field hours and cost and state what would change one borderline deferral. Example investigation: simultaneous underproduction on one feeder could be unflagged curtailment or reference-model bias; check grid logs, independent irradiance, and neighboring feeders. Diagnosed daily loss is not recoverable generation. An economic case needs repair quotes, recoverable fraction, duration, and tariff, checked against post-repair production.", "機器、処置、優先順位、根拠、現地の総工数と費用を示し、僅差で見送った機器1台の判断変更条件を書きます。調査例として、同じフィーダーの複数台の低出力は抑制の記録漏れ、または基準モデルの偏りかもしれません。系統ログ、独立した日射量計測、近隣フィーダーを照合します。診断上の日次損失と回復可能な発電量は別です。採算には修理見積もり、回復可能な割合、効果の継続期間、売電単価が必要で、修理後の実績で確かめます。"]],
+      ["link", "study-forecasting", ["复习截点和时间回放", "Review cutoffs and time-ordered replay", "基準時点と時系列順の検証を復習する"]],
+      ["link", "study-intervals", ["核对哪些不确定性有数据支持", "Check which uncertainties the data support", "データで評価できる不確かさを確認する"]],
+    ],
+  },
+  {
+    id: "study-theatre",
+    kind: "scenario",
+    title: ["虚构案例｜剧场验票：要签自助系统合同吗？", "Fictional case | Theatre admission: should we sign the self-service contract?", "架空事例｜劇場の入場受付：セルフ認証システムを契約するか"],
+    summary: ["按进队票核实 10 分钟承诺，再区分入场表现、可兑现的节约与采购证据。", "Audit the 10-minute promise per queued ticket, then separate admission performance, realizable savings, and procurement evidence.", "列に入ったチケット単位で10分の約束を検証し、入場実績、実現可能な節約、調達の根拠を区別します。"],
+    blocks: [
+      ["h", ["宣传与采购是两个判断", "Advertising and procurement are separate decisions", "宣伝と調達は別々の判断"]],
+      ["p", [
+        "虚构的 6 家小剧场在 4 月都人工验票；5 月两家自愿试行自助加人工协助，同期部分场次销售合作团体票。6 月 4 日营销要签「5 月试点剧场至少 91% 的到场排队观众在 10 分钟内验票入场」。委员会另须选全签、限范围、续试或恢复人工。采购要求相对人工提高至少 3 个百分点、放弃率最多增加 0.5 个百分点，且核实的月度节约覆盖新增费用。",
+        "Six fictional small venues used staffed admission in April. In May, two volunteers switched to self-service with staff assistance, while partner group sales began for some shows. On June 4, marketing wants to say at least 91% of people who queued at May pilot shows entered within ten minutes. The committee separately chooses full purchase, limited purchase, an extension, or a return to staffed admission. Purchase requires a gain of at least 3 percentage points over staffed admission, no more than a 0.5-point rise in abandonment, and verified monthly savings covering added costs.",
+        "架空の小劇場6館では4月は全て有人受付で、5月は希望した2館がセルフ認証と係員補助を試しました。同時期に一部の公演で提携団体向け販売も始まりました。6月4日、広報は「5月の試行公演で列に並んだ観客の91%以上が10分以内に認証を終え入場」と告知したいと考えています。委員会は別に、全館契約、一部契約、試行延長、有人受付への復帰から選びます。調達には有人受付比で3ポイント以上の改善、離脱率の増加0.5ポイント以内、確認できる月間節約額での追加費用負担が必要です。",
+      ]],
+      ["h", ["从进队清单重建验票记录", "Rebuild admission evidence from the queue register", "列への登録記録から入場の証拠を再構成する"]],
+      ["list", [
+        ["一张已登记进队票是一行，不按订单或刷卡次数计。按公演日期取 5 月试点场，不按扫码日期归月。未到场不进分母，进队后放弃仍进分母。取数截点 6 月 4 日 09:00（UTC+8），从登记到可信入场事件 0–600 秒（含）算达标。", "Use one registered queued ticket, not one booking or scan. Select May pilot shows by performance date, not scan date. No-shows are out of scope; abandonments remain in the denominator. The cutoff is June 4, 09:00 (UTC+8). Count credible admission timestamps 0 through 600 seconds after queue entry as on time.", "列に登録されたチケット1枚を単位とし、注文や読み取り回数は使いません。読み取り日ではなく公演日で5月の試行公演を選びます。未来場者は対象外ですが、列から離脱した人は分母に残します。集計締切は6月4日9時（UTC+8）です。登録から信頼できる入場完了までが0～600秒なら達成とします。"],
+        ["合并重复入场记录，检查来源和时钟，排查早于登记的异常及入场与确认离队的冲突。协助不等于入场，链路中断也不证明离队或未入场。无法验证的单列未知，按场次、入口和模式报告记录覆盖，防止一组的漏报改变比较。", "Deduplicate admission events, check sources and clocks, and investigate pre-entry timestamps and conflicts between admission and confirmed abandonment. Assistance is not admission; a link interruption proves neither abandonment nor non-admission. Report unknowns separately and compare coverage by show, entrance, and mode so missing logs don’t skew the comparison silently.", "入場の重複記録をまとめ、記録元と時計を照合し、列への登録前の時刻や、入場と離脱確認の矛盾を調べます。係員の補助は入場ではなく、通信経路の中断は離脱や未入場の証明にはなりません。検証できないものは不明とし、公演・入口・方式別の記録の網羅性を示して、一方の記録漏れで比較がゆがまないようにします。"],
+      ]],
+      ["p", ["教学示意（虚构数字）：200 张进队票中有 179 张核实达标、6 张未知，保守值 89.5%，最宽松 92.5%。区间跨过 91%，不能签原句。可写「5 月试点场登记进队的 200 张票中，179 张已核实在 10 分钟内入场；6 张结果尚无法核实」。不能把分母换成已入场票。", "Invented teaching example: if 179 of 200 queued tickets are verified on time and 6 unresolved, the conservative rate is 89.5% and the upper bound 92.5%. The bounds straddle 91%, so do not sign the original wording. You can say ‘Of 200 queued tickets at May pilot shows, 179 were verified admitted within ten minutes; six outcomes could not be verified.’ Do not switch the denominator to admitted tickets.", "架空の計算例です。登録200枚のうち達成確認179枚、結果不明6枚なら下限89.5%、上限92.5%です。91%をまたぐため、元の文面は承認できません。「5月の試行公演で列に登録された200枚のうち、179枚は10分以内の入場を確認し、6枚は確認できませんでした」とは書けます。分母を入場済みチケットだけに変えてはいけません。"]],
+      ["h", ["用可比场次与可兑现成本审合同", "Review the contract using comparable shows and realizable costs", "比較できる公演と実現可能な費用削減で契約を審査する"]],
+      ["list", [
+        ["比较试点前后和同期人工场，按自由座／对号入座、团体／常规售票和门厅布局找可比范围。总量好转可能只是客群结构不同。给出场次及分组分母；同场同入口的票有聚集，不能按独立票数算可信精度，少量自愿剧场也难外推。", "Compare pilot changes with staffed shows in the same period. Seek comparable groups by seating mode, partner versus standard sales, and foyer layout. An aggregate improvement could reflect audience mix. Report denominators by show and subgroup. Tickets sharing shows and entrances are clustered, so do not claim ticket-level independent precision or generalize from a few volunteer venues.", "試行館の前後を同時期の有人公演と比較します。自由席／指定席、提携団体／通常販売、ロビー構造をそろえた比較を探します。全体の改善は観客構成が変わっただけかもしれません。公演・グループ別の分母を示します。同じ公演や入口のチケットには相関があるので独立として精度を計算せず、少数の希望館から他館に一般化しません。"],
+        ["每馆按 16 场折算月度：把验票和额外主管工时差乘含雇主成本费率，扣月许可费和 16 场设备费，另查培训成本及缺报的主管工时。不要按零处理未报工时，也不能把已签约班次上省下的工作量当成实际少付的工资。分开列现金节约与可重新分配的工时。", "Normalize each venue to 16 shows per month. Value differences in admission and extra supervisor hours at loaded wage rates, subtract the monthly licence and 16 reader charges, and check training costs and unreported supervisor time. Do not zero-fill missing hours or count reduced workload in contracted shifts as lower payroll. Separate actual cash savings from time that can be redeployed.", "1館1か月を16公演に換算します。受付係と追加の現場監督者の工数差に雇用主負担込みの時給を掛け、月額利用料と16公演分の機器料を引き、研修費と監督者工数の未報告も確認します。未報告工数をゼロにしたり、契約済みシフトの作業が減った分だけ給与が減ると考えたりしません。実際の支出削減と別業務に振り向けられる時間を分けます。"],
+        ["满意度只对回复者描述，4–5 分为满意；同时报收到邀请的覆盖和回复率。邀请仅向部分已入场者发出，不能代表所有排队者；下轮从进队清单抽样，尝试覆盖放弃者。", "Define satisfaction as a score of 4 or 5 among respondents and report invitation coverage and response rates. Invitations went only to some admitted ticket holders, so respondents do not represent all who queued. Next time sample from the queue register and try to reach people who left.", "満足度は回答者のうち4～5点を付けた割合とし、案内率と回答率も示します。案内は入場済みの一部に限られ、回答者は列に並んだ全員を代表しません。次回は列への登録台帳から抽出し、離脱した人にも連絡を試みます。"],
+      ]],
+      ["h", ["交付：签字文案、采购建议和改判条件", "Deliverable: signable wording, procurement advice, and reversal criteria", "提出物：承認文面、調達提言、判断を変える条件"]],
+      ["p", ["交一页建议，附逐票核查表、可比场次汇总和逐馆 16 场成本表。三道门槛证据不足，不签全量合同：能续试就预先安排可比场次在两种方式间轮换或随机分配，补独立计时、放弃记录及可调整工时；不能续试则恢复人工。仅在事前定义的剧场类型可靠通过三道门槛时考虑限范围合同。", "Submit a one-page recommendation with a ticket audit, comparable show summaries, and a 16-show cost sheet per venue. If the three hurdles lack credible evidence, do not sign the full contract. If an extension is possible, preschedule rotation or random assignment between modes at comparable shows and collect independent timings, abandonment outcomes, and adjustable staffing hours. If not, return to staffed admission. Consider a limited contract only where a predefined venue type credibly clears all three hurdles.", "提言を1ページにまとめ、チケット別の照合、公演の比較集計、劇場別の16公演換算費用表を添えます。三条件の根拠が足りなければ全館契約はしません。延長できるなら条件の近い公演で方式を事前に交替または無作為に割り付け、独立の計時、離脱の記録、調整可能な工数を集めます。延長できなければ有人受付に戻します。事前に定めた劇場類型が三条件を確かに満たす場合だけ、限定契約を検討します。"]],
+      ["link", "study-intervals", ["分清缺失上下界和抽样区间", "Distinguish missing-outcome bounds from sampling intervals", "欠測による上下限と標本の区間を区別する"]],
+      ["link", "study-partial-pooling", ["比较规模不一的剧场", "Compare venues of different sizes", "規模が異なる劇場を比較する"]],
+    ],
+  },
+];

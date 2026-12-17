@@ -49,7 +49,7 @@ const riskCoverage = (() => {
   const W = 320, H = 120;
   const stageNames = ["frozen", "confirmed", "training"];
   function model(localeIndex, frozen, cases) {
-    const c = copy[localeIndex] || copy[1];
+    const c = copy[localeIndex];
     const total = cases.size, max = frozen.length;
     const num = new Intl.NumberFormat(c.locale).format;
     const ratio = new Intl.NumberFormat(c.locale, {style: "percent", maximumFractionDigits: 1}).format;

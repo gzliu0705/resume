@@ -1,7 +1,7 @@
 "use strict";
-// Public copy: the one-page General DS resume supplies title/role pairs where listed;
-// the two-page master supplies the remaining content.
-// Language slots: [简体中文, English, 日本語]. Internal outcome figures are omitted.
+// Local review copy: the one-page General DS resume supplies title/role pairs where listed;
+// the two-page master supplies the metrics and remaining content. Review employer figures before publication.
+// Language slots: [简体中文, English, 日本語].
 const careerSections={
  experience:["职业经历","Experience","職歴"],
  education:["教育","Education","学歴"],
@@ -9,7 +9,6 @@ const careerSections={
  skills:["技能与语言","Skills & languages","スキルと言語"]
 };
 const careerCopy={
- indexLabel:["职业经历页目录","Career sections","キャリアのセクション"],
  summary:["简介","Summary","概要"],
  overview:[
   ["我是数据科学家，结合","I combine ","データサイエンティストとして、"],
@@ -42,24 +41,24 @@ const careerEducation=[
  {degree:["硕士 · 计算材料科学","MSc · Computational Materials Science","修士・計算材料科学"],period:["2021 年 9 月至 2024 年 6 月","Sep 2021 – Jun 2024","2021 年 9 月〜2024 年 6 月"],
   project:"fermi-surface"},
  {degree:["本科 · 材料科学与工程","BSc · Materials Science & Engineering","学士・材料科学と工学"],period:["2017 年 9 月至 2021 年 7 月","Sep 2017 – Jul 2021","2017 年 9 月〜2021 年 7 月"],
-  honours:[["GPA 4.6/5.0 · 年级前 1%","GPA 4.6/5.0 · Top 1% of cohort","GPA 4.6/5.0・学年上位 1%"],["国家奖学金","National Scholarship","国家奨学金"],["优秀毕业生","Outstanding Graduate","優秀卒業生"],["江苏省三好学生","Jiangsu Province Outstanding Student","江蘇省優秀学生"],["MCM/ICM 数学建模竞赛荣誉提名 · 队长","MCM/ICM Honorable Mention · Team captain","MCM/ICM 数理モデリング大会・佳作（チームリーダー）"]]}
+  honours:[["GPA 4.6/5.0 · 年级前 1%","GPA 4.6/5.0 · Top 1% of cohort","GPA 4.6/5.0・学年上位 1%"],["国家奖学金","National Scholarship","国家奨学金"],["优秀毕业生","Outstanding Graduate","優秀卒業生"],["江苏省三好学生","Jiangsu Province Outstanding Student","江蘇省優秀学生"],["2020 年 MCM/ICM 数学建模竞赛荣誉提名 · 队长","MCM/ICM 2020 Honorable Mention · Team captain","MCM/ICM 2020 数理モデリング大会・佳作（チームリーダー）"]]}
 ];
 const careerUniversity=["南京大学","Nanjing University","南京大学"];
 const careerPapers=[
- {role:"first",title:"First-principles studies on the crystal structure and electronic properties of two-dimensional RuO₂ and OsO₂",journal:"Physical Review B 109, 075411 (2024)",doi:"10.1103/PhysRevB.109.075411"},
- {role:"coFirst",title:"Crystal growth, transport, and magnetic properties of antiferromagnetic semimetal Ni₃In₂Se₂ crystals",journal:"Physical Review Materials 7, 084203 (2023)",doi:"10.1103/PhysRevMaterials.7.084203"},
- {role:"coAuthor",title:"Mode-selective anharmonicity induced by lone-pair electrons in layered oxyselenides",journal:"Physical Review B 109, 024302 (2024)",doi:"10.1103/PhysRevB.109.024302"},
- {role:"coAuthor",title:"Fermiology and Zeeman splitting of the topological metal β-ReO₂ probed by de Haas–van Alphen quantum oscillations under high magnetic fields",journal:"Physical Review B 110, 205109 (2024)",doi:"10.1103/PhysRevB.110.205109"}
+ {role:"first",title:["二维 RuO₂ 和 OsO₂ 晶体结构与电子性质的第一性原理研究","First-principles studies on the crystal structure and electronic properties of two-dimensional RuO₂ and OsO₂","二次元 RuO₂ および OsO₂ の結晶構造と電子物性の第一原理研究"],journal:"Physical Review B 109, 075411 (2024)",doi:"10.1103/PhysRevB.109.075411"},
+ {role:"coFirst",title:["反铁磁半金属 Ni₃In₂Se₂ 的晶体生长、输运和磁性质","Crystal growth, transport, and magnetic properties of antiferromagnetic semimetal Ni₃In₂Se₂ crystals","反強磁性半金属 Ni₃In₂Se₂ の結晶成長、輸送特性および磁気特性"],journal:"Physical Review Materials 7, 084203 (2023)",doi:"10.1103/PhysRevMaterials.7.084203"},
+ {role:"coAuthor",title:["层状氧硒化物中孤对电子诱导的模式选择性非谐性","Mode-selective anharmonicity induced by lone-pair electrons in layered oxyselenides","層状酸セレン化物における孤立電子対が誘起するモード選択的非調和性"],journal:"Physical Review B 109, 024302 (2024)",doi:"10.1103/PhysRevB.109.024302"},
+ {role:"coAuthor",title:["利用强磁场下的德哈斯–范阿尔芬量子振荡探测拓扑金属 β-ReO₂ 的费米面与塞曼分裂","Fermiology and Zeeman splitting of the topological metal β-ReO₂ probed by de Haas–van Alphen quantum oscillations under high magnetic fields","強磁場下のド・ハース–ファン・アルフェン量子振動で探るトポロジカル金属 β-ReO₂ のフェルミ面とゼーマン分裂"],journal:"Physical Review B 110, 205109 (2024)",doi:"10.1103/PhysRevB.110.205109"}
 ];
 const careerSkills=[
  {title:["基础工具","Core tools","主要ツール"],items:["Python","SQL / HiveSQL","PySpark","Git","Docker"]},
  {title:["建模方法","Modelling methods","モデリング手法"],items:[["统计建模","Statistical modelling","統計モデリング"],["因果推断","Causal inference","因果推論"],["风险排序","Risk ranking","リスク順位付け"],["特征工程","Feature engineering","特徴量エンジニアリング"],["自然语言处理","NLP","自然言語処理"]],project:"risk-ranking"},
- {title:["机器学习交付","ML delivery","機械学習の運用"],items:["MLOps",["特征库","Feature stores","特徴量ストア"],["批处理流程","Batch pipelines","バッチ処理"],["数据质量检查","Data-quality checks","データ品質管理"],["模型监控","Model monitoring","モデル監視"]],project:"feature-store"},
+ {title:["机器学习交付","ML delivery","機械学習の運用"],items:[["机器学习运维（MLOps）","MLOps","機械学習の運用（MLOps）"],["特征库","Feature stores","特徴量ストア"],["批处理流程","Batch pipelines","バッチ処理"],["数据质量检查","Data-quality checks","データ品質管理"],["模型监控","Model monitoring","モデル監視"]],project:"feature-store"},
  {title:["产品工程","Product engineering","プロダクト開発"],items:[["网页和 API","Web & APIs","ウェブと API"],["异步分析","Asynchronous analysis","非同期分析"],"StarRocks",["结果版本管理","Versioned outputs","結果のバージョン管理"],["跨团队交付","Cross-functional delivery","部門横断の連携"]],project:"risk-workbench"},
  {title:["语言","Languages","言語"],items:[["普通话与粤语 · 母语","Mandarin & Cantonese · Native","中国語（普通話・広東語）・母語"],["英语 · 托福 104","English · TOEFL 104","英語・TOEFL 104"],["日语 · JLPT N1","Japanese · JLPT N1","日本語・JLPT N1"]]}
 ];
 
-// IDs match the homepage covers and detail routes. Keep internal metrics off the site.
+// IDs match the homepage covers and detail routes. Resume metrics below are for local review.
 const careerProjects={
  "risk-ranking":{
   title:["安全风险排序与模型运维","Safety Risk Ranking & MLOps","安全リスクの順位付けと MLOps"],
@@ -67,40 +66,42 @@ const careerProjects={
   summary:[
    ["主导开发","Led development of an ","開発を主導した"],
    ["可解释的相对风险评分","explainable relative-risk score","説明可能な相対リスクスコア"],
-   ["，用于在标签稀缺时确定罕见热失控案例的排查优先级。用 Mann–Whitney 检验和相关性聚类筛选特征，按平台归一化后，以拟合的累积分布计分。交付"," to prioritise investigation of rare thermal-runaway cases with scarce labels. Screened features with Mann–Whitney tests and correlation clustering, then scored with fitted cumulative distributions and platform-aware normalisation. Delivered ","は、ラベルが少ない状況で、稀な熱暴走事例の調査に優先順位を付けるものです。Mann–Whitney 検定と相関クラスタリングで特徴量を選び、プラットフォーム別の正規化と当てはめた累積分布を使ってスコア化。"],
-   ["Docker 批量训练与评分流程","Docker-packaged batch training and scoring","Docker によるバッチ学習とスコアリング"],
-   ["，含质量检查、API 发布和监控。分数是相对排序，不是故障概率。",", with quality checks, API publication and monitoring. The score ranks cases rather than estimating failure probabilities.","に品質チェック、API 公開、監視を組み込みました。スコアは相対順位であり、故障確率ではありません。"]
+   ["，在标签稀缺时为罕见热失控案例的排查排序。"," to prioritise rare thermal-runaway investigations with scarce labels. ","は、ラベルが少ない状況で、稀な熱暴走事例の調査に優先順位を付けるものです。"],
+   ["排名前 2% 的车辆覆盖了 93% 的评估案例","The top-ranked 2% of vehicles captured 93% of evaluated cases","順位上位 2% の車両に評価対象事例の 93% が含まれ"],
+   ["，把排查范围从数万辆缩小到数千辆。评分用于排序，不代表故障概率。用 Mann–Whitney 检验和相关性聚类筛选来自特征库的",", narrowing the review pool from tens of thousands of vehicles to thousands. The score ranks cases rather than estimating failure probabilities. Used Mann–Whitney screening and correlation clustering on ","、調査対象を数万台から数千台に絞り込みました。スコアは相対順位であり、故障確率ではありません。特徴量ストアの"],
+   ["1,500 多项车辆行为特征","1,500+ vehicle-behaviour features","1,500 以上の車両行動特徴量"],
+   ["，按平台归一化后以拟合的累积分布计分。交付每月运行的 Docker 批量训练与评分流程，配套质量检查、API 发布和监控。"," from the Feature Store, then scored with fitted cumulative distributions and platform-aware normalisation. Delivered monthly Docker-packaged batch training and scoring with quality checks, API publication and monitoring.","を Mann–Whitney 検定と相関クラスタリングで選別し、プラットフォーム別の正規化と当てはめた累積分布でスコア化。Docker による月次のバッチ学習・スコアリングに品質チェック、API 公開、監視を組み込みました。"]
   ],
-  methods:[["Mann–Whitney 检验","Mann–Whitney tests","Mann–Whitney 検定"],["相关性聚类","Correlation clustering","相関クラスタリング"],["拟合分布评分","Fitted CDF scoring","当てはめた累積分布による採点"],"MLOps"]},
+  methods:[["Mann–Whitney 检验","Mann–Whitney tests","Mann–Whitney 検定"],["相关性聚类","Correlation clustering","相関クラスタリング"],["拟合分布评分","Fitted CDF scoring","当てはめた累積分布による採点"],["机器学习运维（MLOps）","MLOps","機械学習の運用（MLOps）"]]},
  "battery-longevity":{
   title:["电池寿命与 OTA 策略","Battery Longevity & OTA Strategy","バッテリー寿命と OTA 戦略"],
   role:["端到端分析主导","End-to-End Analytics Lead","分析全体を主導"],
   summary:[
    ["主导","Led ","主導したのは、"],
    ["电池寿命的因果分析与分群干预评估","causal analysis and cohort-targeted intervention evaluation","バッテリー寿命の因果分析と車両群別の介入評価"],
-   ["。用倾向得分匹配、处理组平均处理效应和剂量反应分析识别可干预的使用行为。预测电池健康度轨迹，与工程和售后团队评估"," for battery longevity. Used propensity score matching, treatment-effect estimation and dose–response analysis to identify behaviours that could be changed. Forecast battery state of health and worked with engineering and after-sales teams to evaluate ","です。傾向スコアマッチング、処置群の平均処置効果、用量反応分析で改善可能な利用行動を特定。バッテリー健全度を予測し、技術・アフターサービス部門と"],
-   ["分阶段 OTA 更新","a staged over-the-air software rollout","段階的な OTA 更新"],
-   ["。保修收益属于预测，未作为实际节省。",". Warranty benefits were projected, not realised savings.","を評価しました。保証費用の削減は予測であり、実績ではありません。"]
+   ["。用倾向得分匹配、处理组平均处理效应和剂量反应分析识别可干预的使用行为。预测电池健康度轨迹，与工程和售后团队评估分阶段 OTA 更新。基于六个月的匹配队列和同车反事实评估，"," for battery longevity. Used propensity score matching, average treatment effects on the treated and dose–response analysis to identify behaviours that could be changed. Forecast battery state of health and evaluated a staged over-the-air software rollout with engineering and after-sales teams. Six-month matched-cohort and within-vehicle counterfactual evaluations supported a ","です。傾向スコアマッチング、処置群の平均処置効果、用量反応分析で改善可能な利用行動を特定。バッテリー健全度を予測し、技術・アフターサービス部門と段階的な OTA 更新を評価しました。6 か月間のマッチング済みコホート評価と同一車両の反実仮想評価に基づき、"],
+   ["预计单一车型可避免数千万元人民币的保修成本","projection of tens of millions of RMB in avoided warranty costs for one vehicle model","1 車種で数千万元の保証費用を回避できると推計しました"],
+   ["，并非已实现的节省。",", not realised savings.","。実際の削減額ではありません。"]
   ],
   methods:[["倾向得分匹配","Propensity score matching","傾向スコアマッチング"],["处理组平均处理效应","Average treatment effect on the treated","処置群の平均処置効果"],["剂量反应分析","Dose–response analysis","用量反応分析"],["电池健康度预测","State-of-health forecasting","健全度の予測"]]},
  "feature-store":{
   title:["离线特征库","Offline Feature Store","オフライン特徴量ストア"],
   role:["从零到一技术主导","0-to-1 Technical Lead","ゼロからの技術開発を主導"],
   summary:[
-   ["从零主导搭建","Led the build of a ","ゼロから構築を主導した"],
-   ["部门级离线特征库","department-wide offline feature store","部門共通のオフライン特徴量ストア"],
-   ["。设计 Git 管理的 YAML 注册表和数据血缘模型，以"," from scratch. Designed a Git-controlled YAML registry and lineage model. Used ","では、Git 管理の YAML 登録簿とデータリネージを設計。"],
-   ["PySpark 批处理","PySpark batch pipelines","PySpark のバッチ処理"],
-   ["对齐时间并聚合跨信号数据，加入入库校验、历史回填及监控。分析、训练、评分和调查由此共用同一套特征定义。"," for temporal alignment and cross-signal aggregation, with ingestion checks, historical backfills and monitoring. Analysis, training, scoring and investigations could reuse the same feature definitions.","で時刻整合と信号間の集計を行い、取り込み検証、履歴の補完、監視を実装。分析、学習、スコアリング、調査で特徴量の定義を共通化しました。"]
+   ["从零主导搭建部门级离线特征库，覆盖","Led the build of a department-wide offline feature store from scratch. It covered ","部門共通のオフライン特徴量ストアの構築をゼロから主導。"],
+   ["1,500 多项车辆周期行为特征","1,500+ vehicle-cycle behaviour features","1,500 以上の車両サイクル行動特徴量"],
+   ["，将"," and cut ","をカバーし、"],
+   ["特征开发时间缩短约 85%","feature-development time by approximately 85%","特徴量の開発時間を約 85% 短縮しました"],
+   ["，并减少了重复计算和存储。设计 Git 管理的 YAML 注册表和数据血缘模型，用 PySpark 对齐时间并聚合跨信号数据，加入入库校验、历史回填及监控。分析、训练、评分和调查由此共用同一套特征定义。"," while reducing duplicated computation and storage. Designed a Git-controlled YAML registry and lineage model. Used PySpark for temporal alignment and cross-signal aggregation, with ingestion checks, historical backfills and monitoring. Analysis, training, scoring and investigations could reuse the same feature definitions.","。重複する計算やデータ保存も削減。Git 管理の YAML 登録簿とデータリネージを設計し、PySpark で時刻整合と信号間の集計を実装しました。取り込み検証、履歴の補完、監視を組み込み、分析・学習・スコアリング・調査で定義を共通化しました。"]
   ],
   methods:["PySpark",["特征工程","Feature engineering","特徴量エンジニアリング"],["时间对齐与聚合","Temporal alignment & aggregation","時刻整合と集計"],["数据质量检查","Data-quality checks","データ品質管理"]]},
  "risk-workbench":{
   title:["AI 辅助的风险研判与调查产品","AI-Assisted Risk Intelligence & Investigation Product","AI を活用したリスク分析・調査プロダクト"],
   role:["云端产品交付主导","Cloud Product Delivery Lead","クラウドでのプロダクト提供を主導"],
   summary:[
-   ["主导交付","Led cloud delivery of an ","クラウドで提供を主導した"],
-   ["风险调查工作台","evidence-based risk investigation workbench","リスク調査ワークベンチ"],
-   ["，开发中使用 AI 编程辅助。把同群基准、车辆历史回放、特征解释、相似性分析和历史故障证据接入同一流程。采用"," with AI coding assistance. Connected cohort benchmarks, vehicle-level replay, feature explanations, similarity analysis and historical failure evidence. Used ","は、AI のコーディング支援を活用して開発。車両群の比較、履歴の再生、特徴量の説明、類似度分析、過去の故障事例を一つにまとめました。"],
+   ["主导风险调查工作台的云端交付，开发中使用 AI 编程辅助。","Led cloud delivery of an evidence-based risk investigation workbench with AI coding assistance. ","リスク調査ワークベンチのクラウド提供を主導し、開発に AI のコーディング支援を活用しました。"],
+   ["20 多名内部用户用该平台每月分析 1,000 多辆车","20+ internal users used the workbench to analyse 1,000+ vehicles monthly","20 人以上の社内ユーザーがこのツールで月に 1,000 台以上の車両を分析"],
+   ["。把同群基准、车辆历史回放、特征解释、相似性分析和历史故障证据接入同一流程。采用",". Connected cohort benchmarks, vehicle-level replay, feature explanations, similarity analysis and historical failure evidence in a single workflow. Used ","しました。車両群の比較、履歴の再生、特徴量の説明、類似度分析、過去の故障事例を一つにまとめました。"],
    ["Web、API 与异步任务架构","a Web, API and asynchronous worker architecture","Web・API・非同期ワーカー構成"],
    ["，结合 StarRocks 分析、访问控制和结果版本管理，支持复查。"," with StarRocks-backed analytics, controlled access and versioned outputs for reproducible reviews.","に StarRocks、アクセス管理、結果のバージョン管理を組み合わせ、同じ条件で調査を再現できるようにしました。"]
   ],
@@ -109,22 +110,26 @@ const careerProjects={
   title:["售后工单 NLP 分类","After-Sales NLP Classification","アフターサービス記録の NLP 分類"],
   role:["模型与工作流程交付","Model & Workflow Delivery","モデル・業務フローの導入"],
   summary:[
-   ["搭建","Built a ","構築した"],
-   ["人机协作的售后工单分类系统","human-in-the-loop classifier for noisy after-sales work orders","人による確認を組み込んだサービス記録の分類器"],
-   ["，与售后专家共同制定标签体系。用关键词级 F1 评估术语，使用领域 TF-IDF 特征训练随机森林。把"," and co-designed its taxonomy with after-sales experts. Evaluated expert terms using keyword-level F1 and trained a random forest on domain-informed TF-IDF features. Routed ","では、専門家とラベル体系を設計。用語をキーワード単位の F1 で評価し、業務用語を反映した TF-IDF 特徴量でランダムフォレストを学習しました。"],
-   ["低置信度案例交由专家复核","low-confidence cases to expert review","信頼度の低い事例は専門家が確認"],
-   ["，确认后的标签用于定期再训练。"," and used verified labels for regular retraining.","し、検証済みのラベルを定期的な再学習に利用しました。"]
+   ["搭建人机协作的售后工单分类系统，覆盖","Built a human-in-the-loop classification system for ","人による確認を組み込んだ分類システムを構築し、"],
+   ["5 万多条含噪工单和 30 多个类别","50,000+ noisy after-sales work orders across 30+ categories","5 万件以上のノイズを含むアフターサービス記録と 30 以上のカテゴリ"],
+   ["。与售后专家共同制定标签体系，用关键词级 F1 评估术语，并使用领域 TF-IDF 特征训练随机森林。低置信度案例交由专家复核，经验证的标签用于每周再训练。系统实现了",". Co-designed the taxonomy with after-sales experts, evaluated expert terms using keyword-level F1 and trained a random forest on domain-informed TF-IDF features. Routed low-confidence cases to experts and used verified labels for weekly retraining. The system automated ","に対応しました。専門家とラベル体系を設計し、用語をキーワード単位の F1 で評価。業務用語を反映した TF-IDF 特徴量でランダムフォレストを学習しました。信頼度の低い事例は専門家が確認し、検証済みのラベルを毎週の再学習に利用しました。"],
+   ["超过 93% 的已标注样本自动分类","classification of over 93% of labelled samples","ラベル付きサンプルの 93% 超を自動分類"],
+   ["，并在"," and ","し、"],
+   ["三个月内将准确率从 83% 提升到 96%","raised accuracy from 83% to 96% within three months","3 か月で正解率が 83% から 96% に向上"],
+   ["，加权 F1 大于 0.90，每周替代约 12 小时的人工分类工作。"," (weighted F1 above 0.90), replacing roughly 12 hours of manual classification per week.","しました。重み付き F1 は 0.90 を上回り、手作業での分類が週に約 12 時間減りました。"]
   ],
-  methods:["TF-IDF",["随机森林","Random forest","ランダムフォレスト"],["关键词级 F1","Keyword-level F1","キーワード単位の F1"],["人工复核","Human-in-the-loop review","人による確認"]]},
+  methods:[["词频–逆文档频率（TF-IDF）","TF-IDF","単語頻度・逆文書頻度（TF-IDF）"],["随机森林","Random forest","ランダムフォレスト"],["关键词级 F1","Keyword-level F1","キーワード単位の F1"],["人工复核","Human-in-the-loop review","人による確認"]]},
  "fanqie-ip":{
   title:["番茄小说 IP 热度模型","Fanqie IP Popularity Model","番茄小説 IP の人気モデル"],
   role:["模型与看板负责人","Model & Dashboard Owner","モデル・ダッシュボード担当"],
   summary:[
-   ["构建并部署","Built and deployed a ","構築・導入した"],
-   ["每日 IP 热度模型","daily IP popularity model","IP 人気の日次モデル"],
-   ["，自动整合站内外的消费、传播和搜索信号，监控数据质量。结合"," with automated integration of internal and external consumption, distribution and search signals and data-quality monitoring. Combined ","は、利用・拡散・検索の社内外のデータを自動で統合し、品質を監視。"],
+   ["在云端部署每日 IP 热度模型，自动整合站内外的消费、传播和搜索信号，监控数据质量。结合","Built and cloud-deployed a daily IP popularity model. Automated integration and quality monitoring for internal and external consumption, distribution and search signals. Combined ","IP 人気の日次モデルをクラウドに導入し、社内外の利用・拡散・検索データを自動統合して品質を監視しました。"],
    ["PCA 统计权重与 AHP 业务权重","PCA-derived statistical weights with business-agreed AHP weights","PCA による統計的な重みと AHP で合意した業務上の重み"],
-   ["，为市场团队识别增长中的作品和比较推广优先级。"," to surface emerging titles and inform promotion priorities.","を組み合わせ、伸び始めた作品の発見と宣伝の優先順位付けを支援しました。"]
+   ["，帮助市场团队识别增长中的作品和调整推广优先级。目标内部用户的"," to surface emerging titles and inform promotion priorities. Reached ","を組み合わせ、伸び始めた作品の発見と宣伝の優先順位付けを支援しました。対象の社内ユーザーの"],
+   ["采用率约 60%","approximately 60% adoption among target internal users","利用率は約 60%"],
+   ["。业务复盘发现，调整推广优先级后的一个月，团队推广视频经锚点带来的应用下载量较前一个月",". A business retrospective found that, in the month after marketing adjusted priorities, anchor-tracked app downloads across team-promoted videos were ","でした。業務レビューでは、宣伝の優先順位を調整した後の 1 か月間に、チームが宣伝した動画のリンク経由で計測したアプリのダウンロード数が前の 1 か月間より"],
+   ["高约 40%","approximately 40% higher than in the preceding month","約 40% 多い"],
+   ["。这是相邻月份的观察性比较，不是模型的因果效果，也不代表应用整体下载量增长。",". This observational comparison does not establish a causal effect of the model or growth in total app downloads.","ことが確認されました。この観察的な比較は、モデルの因果効果やアプリ全体のダウンロード増加を示すものではありません。"]
   ],
   methods:[["主成分分析","Principal component analysis","主成分分析"],["层次分析法","Analytic hierarchy process","階層分析法"],["自动化数据管道","Automated ETL","データ処理の自動化"]]},
  "qishui-acquisition":{
@@ -157,5 +162,5 @@ const careerProjects={
    ["开源三维费米面分析工具","open-source 3D Fermi-surface analysis tool","オープンソースの三次元フェルミ面解析ツール"],
    ["。用 marching cubes 重建曲面，用 HDBSCAN 划分区域，把计算所得的量子振荡轨道映射到相应区域。工具使用 SKEAF 输出，不是重写 SKEAF。",". Used marching cubes to reconstruct the surface and HDBSCAN to cluster regions, then mapped calculated quantum-oscillation orbits to those regions. The tool uses SKEAF output and does not reimplement SKEAF.","では、marching cubes で曲面を再構成し、HDBSCAN で領域を分割。計算した量子振動軌道を対応する領域に重ねました。SKEAF の出力を利用し、SKEAF 自体は実装していません。"]
   ],
-  methods:["Marching cubes","HDBSCAN",["三维可视化","3D visualisation","三次元可視化"]]}
+  methods:[["移动立方体法（Marching cubes）","Marching cubes","マーチングキューブ法"],["层次密度聚类（HDBSCAN）","HDBSCAN","階層型密度ベースクラスタリング（HDBSCAN）"],["三维可视化","3D visualisation","三次元可視化"]]}
 };

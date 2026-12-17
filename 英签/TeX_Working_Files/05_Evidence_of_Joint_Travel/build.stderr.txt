@@ -1,0 +1,9 @@
+log4cxx: setFile(C:\Users\liuguanzhang\AppData\Local\MiKTeX\miktex\log/xelatex.log,true) call failed.
+log4cxx: IO Exception : status code = 720005(拒绝访问。  )
+
+Sorry, but C:\Users\liuguanzhang\AppData\Local\Programs\MiKTeX\miktex\bin\x64\xelatex.exe did not succeed.
+
+The log file hopefully contains the information to get MiKTeX going again:
+
+  C:\Users\liuguanzhang\AppData\Local\MiKTeX\miktex\log\xelatex.log
+xelatex: major issue: So far, you have not checked for MiKTeX updates.

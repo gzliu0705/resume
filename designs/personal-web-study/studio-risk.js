@@ -43,15 +43,16 @@ function riskCasePage(p,scene=false){
  const queue=`<section class="risk-queue" aria-label="${e(c.peerContext)}"><div class="risk-queue-caption"><p>${e(c.queueHelp)}</p><p>${e(riskFill(c.boundary,{slots:riskDefaultSlots}))}</p></div>
  <ol class="risk-rows">${riskEach(riskFrozen,({id})=>`<li data-risk-row="${id}"><button type="button" class="risk-row-button" data-risk-pack="${id}" aria-controls="risk-stage"><span class="risk-position"></span><span class="risk-pack">${riskName(id)}</span><span class="risk-score"><span class="sr">${e(c.total)} </span><span data-risk-row-score></span></span><span class="risk-membership"></span></button></li>`)}</ol></section>`;
  const featureButtons=key=>`<div class="risk-features" role="group" aria-label="${e(c.allSignals)}">${riskEach(c.features,(f,i)=>`<button type="button" data-risk-${key}="${i}">${e(f.name)}</button>`)}</div>`;
- const windowView=`<div class="risk-window"><div class="risk-window-outside"><span>${e(c.historyOutside)}</span><strong>${e(c.recordLabels[0])}</strong></div><div class="risk-window-inside"><span>${e(c.historyInside)}</span><ol>${riskEach(c.recordLabels.slice(1,6),label=>`<li>${e(label)}</li>`)}</ol></div><div class="risk-window-outside"><span>${e(c.historyOutside)}</span><strong>${e(c.recordLabels[6])}</strong></div></div><p class="risk-mini-note" data-risk-history-example hidden>${e(c.exampleContext)}</p>`;
- const aggregate=`<div class="risk-aggregate"><p>${e(c.recordLabels.slice(2,5).join(' · '))}</p><strong class="risk-aggregate-label">${e(c.aggregateLabel)}</strong><p class="risk-aggregate-sum">18 + 24 = <strong>42 ${e(c.aggregateUnit)}</strong></p></div><p class="risk-mini-note" data-risk-aggregate-example hidden>${e(c.exampleContext)}</p><dl class="risk-preview-points">${measures('example-measure')}</dl>`;
+ const windowView=`<div class="risk-window"><div class="risk-window-outside"><span>${e(c.historyOutside)}</span><strong>${e(c.recordLabels[0])}</strong></div><div class="risk-window-inside"><span>${e(c.historyInside)}</span><ol>${riskEach(c.recordLabels.slice(1,6),label=>`<li>${e(label)}</li>`)}</ol><div class="risk-window-axis" aria-hidden="true"></div></div><div class="risk-window-outside"><span>${e(c.historyOutside)}</span><strong>${e(c.recordLabels[6])}</strong></div></div><p class="risk-mini-note" data-risk-history-example>${e(c.exampleContext)}</p>`;
+ const aggregate=`<div class="risk-aggregate"><p>${e(c.recordLabels.slice(2,5).join(' · '))}</p><strong class="risk-aggregate-label">${e(c.aggregateLabel)}</strong><div class="risk-aggregate-flow"><p class="risk-aggregate-sum"><span>18 ${e(c.aggregateUnit)}</span> <b aria-hidden="true">+</b> <span>24 ${e(c.aggregateUnit)}</span> <b aria-hidden="true">=</b> <strong>42 ${e(c.aggregateUnit)}</strong><span class="sr"> (18 + 24 = 42)</span></p></div><p class="risk-mini-note" data-risk-aggregate-example>${e(c.aggregateContext)}</p></div><p class="risk-input-caption">${e(c.scoringInputs)}</p><dl class="risk-preview-points">${measures('example-measure')}</dl>`;
+ const miniPlot=`<div class="risk-score-flow" data-risk-score-flow><dl class="risk-score-node"><dt>${e(c.normalised)}</dt><dd data-risk-step-z></dd></dl><figure class="risk-score-mini risk-figure" data-risk-step-plot><svg viewBox="0 0 320 122" aria-hidden="true"><path class="risk-grid" d="M36 22v82h252 M36 63h252 M36 22h252"/><path class="risk-curve" data-risk-step-curve/><path class="risk-guide" data-risk-step-guide/><path class="risk-tail-scale" d="M300 22V104 M296 22H304 M296 104H304"/><path class="risk-tail-interval" data-risk-step-interval/><circle class="risk-marker" data-risk-step-marker r="5"/><g class="risk-axistext"><text x="32" y="27" text-anchor="end">100%</text><text x="32" y="109" text-anchor="end">0%</text></g></svg><figcaption><strong>${e(c.miniReference)}</strong><span>${e(c.miniShare)}: <strong data-risk-step-share></strong></span></figcaption></figure><dl class="risk-score-node"><dt>${e(c.contribution)}</dt><dd data-risk-step-points></dd></dl></div>`;
  const slider=`${featureButtons('feature')}<div class="risk-feature-control"><label for="risk-value" data-risk-input-label></label><output for="risk-value" data-risk-raw></output><input type="range" id="risk-value" data-risk-value step="1" aria-describedby="risk-direction risk-score-state"></div>
- <div class="risk-slider-notes"><p class="risk-mini-note" id="risk-direction" data-risk-step-direction></p><p class="risk-example-hint" data-risk-example-hint>${e(c.exampleHint)}</p></div><dl class="risk-preview-points">${measures('preview-point')}</dl><div class="risk-panel-actions"><p class="risk-mini-note" id="risk-score-state" data-risk-score-state aria-live="polite"></p><button type="button" class="risk-utility" data-risk-reset>${e(c.reset)}</button></div>`;
- const rank=`<dl class="risk-rank-totals"><div><dt>${e(c.total)}</dt><dd data-risk-rank-total></dd></div><div><dt>${e(c.peerContext)}</dt><dd data-risk-rank-place></dd></div></dl><ol class="risk-rank-strip" aria-hidden="true">${riskEach(riskFrozen,(_,i)=>`<li data-risk-rank-slot="${i+1}"${i+1===riskDefaultSlots?' data-boundary':''}>${i+1}</li>`)}</ol><p class="risk-worked-membership" data-risk-rank-membership></p>`;
+ ${miniPlot}<div class="risk-slider-notes"><p class="risk-mini-note" id="risk-direction" data-risk-step-direction></p><p class="risk-example-hint" data-risk-example-hint>${e(c.exampleHint)}</p></div><dl class="risk-preview-points">${measures('preview-point')}</dl><div class="risk-panel-actions"><p class="risk-mini-note" id="risk-score-state" data-risk-score-state aria-live="polite"></p><button type="button" class="risk-utility" data-risk-reset>${e(c.reset)}</button></div>`;
+ const rank=`<dl class="risk-preview-points">${measures('rank-point')}</dl><div class="risk-rank-composition risk-composition" aria-hidden="true"><span></span><span></span></div><dl class="risk-rank-totals"><div><dt>${e(c.total)}</dt><dd data-risk-rank-total></dd></div><div><dt>${e(c.peerContext)}</dt><dd data-risk-rank-place></dd></div></dl><ol class="risk-rank-strip" aria-hidden="true">${riskEach(riskFrozen,(_,i)=>`<li data-risk-rank-slot="${i+1}"${i+1===riskDefaultSlots?' data-boundary':''}>${i+1}</li>`)}</ol><p class="risk-worked-membership" data-risk-rank-membership></p><p class="risk-mini-note">${e(c.rounding)}</p>`;
  const side=`<section class="risk-stage-wrap" id="risk-stage" aria-labelledby="risk-panel-title" inert><header class="risk-panel-head"><div class="risk-panel-labels"><p class="risk-kicker" id="risk-progress" data-risk-progress></p><p class="risk-kicker">${e(c.vehicleContext.split('{vehicle}')[0])}<span data-risk-panel-pack></span>${e(c.vehicleContext.split('{vehicle}')[1]||'')}</p></div><button class="risk-utility" type="button" data-risk-close>${e(c.close)}</button></header>
  <div class="risk-panel"><h2 id="risk-panel-title" tabindex="-1" aria-describedby="risk-progress">${e(c.flow[0].title)}</h2>
  ${riskEach([windowView,aggregate,slider,rank],(content,i)=>`<div class="risk-step" data-risk-step="${i+1}"${i?' hidden':''}><p class="risk-step-copy">${e(c.flow[i].text)}</p>${content}</div>`)}</div>
- <div class="risk-step-actions">${riskAction('data-risk-prev hidden',c.previous,-1,true)}${riskAction('data-risk-next',c.next)}${riskAction('data-risk-details hidden aria-controls="risk-technical-notes"',c.detailsAction)}</div></section>`;
+ <div class="risk-step-actions">${riskAction('data-risk-prev hidden',c.previous,-1,true)}${riskAction('data-risk-next',c.next)}${riskAction('data-risk-details hidden aria-haspopup="dialog" aria-controls="risk-technical-notes"',c.detailsAction)}</div></section>`;
  const m=c.scoringMath;
  const calculator=`<section class="risk-calculation" aria-labelledby="risk-calculation-title">
  <div class="risk-calculation-head"><div><p class="risk-kicker">${e(m.kicker)} · <span data-risk-calc-context></span></p><h3 id="risk-calculation-title" tabindex="-1">${e(m.title)}</h3></div>${featureButtons('calc-feature')}</div>
@@ -80,10 +81,11 @@ function riskCaseBody(p,c,scorecard,queue,side,slots,calculator,scene){
  const body=riskEach(c.sections,({id,title,text})=>`<section class="risk-section" aria-labelledby="risk-${id}"><h2 id="risk-${id}">${e(title)}</h2><p class="prose">${e(text)}</p>${id==='evidence'?evalView:''}</section>`);
  const m=c.scoringMath;
  const roles=`<section class="risk-model-roles" aria-labelledby="risk-roles-title"><h3 id="risk-roles-title">${e(m.rolesTitle)}</h3><dl>${riskEach(m.roles,([name,text])=>`<div><dt>${e(name)}</dt><dd>${e(text)}</dd></div>`)}</dl><p class="risk-mini-note">${e(m.rolesNote)}</p><details class="risk-group-example"><summary>${e(m.weighting)}</summary><p class="risk-mini-note">${e(m.weightIntro)}</p><p class="risk-mini-note">${e(m.weightExample)}</p></details></section>`;
- const technical=`<section class="risk-section risk-technical"><details class="risk-technical-notes" id="risk-technical-notes"><summary>${e(c.notesTitle)}</summary><div class="risk-note-content">${calculator}${riskAssayView(state.locale)}${roles}${terms}</div></details></section>`;
+ const technical=`<section class="risk-section risk-technical">${riskAction('data-risk-sheet-open aria-haspopup="dialog" aria-controls="risk-technical-notes"',c.notesTitle)}</section>`;
+ const sheet=`<dialog class="risk-technical-notes risk-sheet" id="risk-technical-notes" aria-labelledby="risk-sheet-title"><div class="risk-sheet-frame"><header class="risk-sheet-head"><h2 id="risk-sheet-title">${e(c.notesTitle)}</h2>${riskAction('data-risk-sheet-close',c.sheetBack,-1,true)}</header><div class="risk-note-content risk-sheet-scroll" data-risk-sheet-scroll>${calculator}${riskAssayView(state.locale)}${roles}${terms}</div></div></dialog>`;
  const comparison=c.impactComparison;
  const header=`<div class="risk-overview-head"><div class="risk-overview-art" data-project-hero="${p.id}" data-risk-art="${scene?'street':'card'}" aria-hidden="true">${art(p,scene)}</div><div class="risk-intro">${title(localized(p.title),"",e(c.eyebrow))}<p class="risk-lede">${e(c.lede)}</p></div><aside class="risk-impact" aria-labelledby="risk-impact-title"><p class="risk-kicker">${e(c.impactLabel)}</p><h2 id="risk-impact-title">${e(c.impactTitle)}</h2><p class="risk-impact-evidence">${e(c.impactText)}</p>${comparison?`<div class="risk-impact-numbers"><h3>${e(comparison.title)}</h3><p>${e(comparison.text)}</p></div>`:''}</aside></div>`;
- return `<article class="page risk-case"><div class="risk-breadcrumb">${backProjects()}</div><div class="risk-overview">${header}</div><div class="risk-hero">${scorecard}<div class="risk-stage-shell"><div class="risk-stage-clip">${side}</div></div>${queue}</div><div class="risk-layout"><div class="risk-body">${body}${technical}${related.length?`<div class="risk-related"><p>${e(c.workNext)}</p>${related.map(projectLink).join("")}</div>`:''}</div></div></article>`;
+ return `<article class="page risk-case"><div class="risk-breadcrumb">${backProjects()}</div><div class="risk-overview">${header}</div><div class="risk-hero">${scorecard}<div class="risk-stage-shell"><div class="risk-stage-clip">${side}</div></div>${queue}</div><div class="risk-layout"><div class="risk-body">${body}${technical}${related.length?`<div class="risk-related"><p>${e(c.workNext)}</p>${related.map(projectLink).join("")}</div>`:''}</div></div>${sheet}</article>`;
 }
 function mountRiskCase(root,c){
  const a=riskExtra[state.locale], one=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
@@ -96,10 +98,12 @@ function mountRiskCase(root,c){
  const opener=one('[data-risk-open]'), panelTitle=one('#risk-panel-title'), demo=one('.risk-hero');
  const write=(selector,text)=>{const node=one(selector);if(node.textContent!==text)node.textContent=text;};
  const setPressed=(name,value)=>all(`[data-risk-${name}]`).forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute(`data-risk-${name}`)===String(value))));
- const steps=all('[data-risk-step]'), notes=one('#risk-technical-notes');
+ const steps=all('[data-risk-step]'), notes=one('#risk-technical-notes'), chapterBody=one('.risk-panel');
+ const mini=one('[data-risk-step-plot]'), miniCurve=one('[data-risk-step-curve]'), miniMarker=one('[data-risk-step-marker]');
+ const miniGuide=one('[data-risk-step-guide]'), miniInterval=one('[data-risk-step-interval]');
  const shell=one('.risk-stage-shell'), prev=one('[data-risk-prev]'), next=one('[data-risk-next]'), details=one('[data-risk-details]');
  let packs=riskPacks.map(v=>v.slice()), selected=riskExamplePack, feature=0, draft=packs[selected].slice();
- let step=0, panelOpen=false, returnFocus=opener, status='', panelRevision=0, chapterAnimation;
+ let step=0, panelOpen=false, returnFocus=opener, status='', panelRevision=0, chapterAnimations=[];
  const dirty=()=>draft.some((v,i)=>v!==packs[selected][i]);
  const cancelDraft=()=>{draft=packs[selected].slice();status='';};
  const formatRaw=(value,i)=>`${whole(value)} ${c.features[i].unit}`;
@@ -134,10 +138,14 @@ function mountRiskCase(root,c){
    one(`[data-risk-${view}-membership]`).dataset.inList=String(rank<=count);
   }
   all('[data-risk-rank-slot]').forEach(cell=>{cell.dataset.current=String(Number(cell.dataset.riskRankSlot)===rank);});
-  packs[selected].forEach((raw,i)=>write(`[data-risk-worked-point="${i}"]`,score(riskPoints(raw,i).points)));
-  riskPacks[riskExamplePack].forEach((raw,i)=>write(`[data-risk-example-measure="${i}"]`,formatRaw(raw,i)));
-  one('[data-risk-history-example]').hidden=selected===riskExamplePack;
-  one('[data-risk-aggregate-example]').hidden=selected===riskExamplePack&&packs[selected].every((raw,i)=>raw===riskPacks[riskExamplePack][i]);
+  const rankBars=all('.risk-rank-composition > span');
+  packs[selected].forEach((raw,i)=>{
+   const points=riskPoints(raw,i).points;
+   write(`[data-risk-worked-point="${i}"]`,score(points));
+   write(`[data-risk-rank-point="${i}"]`,score(points));
+   write(`[data-risk-example-measure="${i}"]`,formatRaw(raw,i));
+   rankBars[i].style.flexBasis=`${points}%`;
+  });
  }
  function renderPreview(){
   const rule=riskRules[feature], value=draft[feature], raw=formatRaw(value,feature);
@@ -148,6 +156,15 @@ function mountRiskCase(root,c){
   write('[data-risk-input-label]',`${c.features[feature].name} · ${c.raw}`);
   write('[data-risk-raw]',raw);
   write('[data-risk-step-direction]',rule.sign>0?c.directionHigh:c.directionLow);
+  const point=riskPoints(value,feature), x=chartX(point.z), y=chartY(point.pct);
+  if(mini.dataset.rule!==String(feature))miniCurve.setAttribute('d',riskCurve(rule));
+  mini.dataset.rule=String(feature);
+  miniMarker.setAttribute('cx',x);miniMarker.setAttribute('cy',y);
+  miniGuide.setAttribute('d',`M36 ${y}H300 M${x} ${y}V104`);
+  miniInterval.setAttribute('d',`M300 ${rule.sign>0?104:22}V${y}`);
+  write('[data-risk-step-z]',`z = ${adjusted(point.z)}`);
+  write('[data-risk-step-share]',`${adjusted(100*point.share)}%`);
+  write('[data-risk-step-points]',score(point.points));
   setPressed('feature',feature);
   draft.forEach((value,i)=>{
    const attr=`[data-risk-preview-point="${i}"]`;
@@ -183,7 +200,7 @@ function mountRiskCase(root,c){
    row.dataset.active=String(i===feature);
    row.lastElementChild.textContent=score(points[i]??total);
   });
-  all('.risk-composition > span').forEach((bar,i)=>{bar.style.flexBasis=`${points[i]}%`;});
+  all('.risk-contributions .risk-composition > span').forEach((bar,i)=>{bar.style.flexBasis=`${points[i]}%`;});
  }
  function renderEvaluation(){
   const slots=Number(evalCapacity.value), hits=riskFrozen.filter(({id},i)=>i<slots&&riskCases.has(id)).length;
@@ -205,7 +222,8 @@ function mountRiskCase(root,c){
  const behavior=()=>reduced.matches?'instant':'smooth';
  function revealIfNeeded(target,anchor=target){
   const {top,bottom}=target.getBoundingClientRect();
-  if(top<8||bottom>innerHeight-16)anchor.scrollIntoView({block:'nearest',behavior:behavior()});
+  const headerBottom=document.querySelector('.studio-header')?.getBoundingClientRect().bottom||0;
+  if(top<Math.max(8,headerBottom)||bottom>innerHeight-16)anchor.scrollIntoView({block:'nearest',behavior:behavior()});
  }
  function focusChapter(){
   const revision=++panelRevision;
@@ -213,13 +231,39 @@ function mountRiskCase(root,c){
   const land=()=>{
    if(!root.isConnected||!panelOpen||revision!==panelRevision||document.activeElement!==panelTitle)return;
    const {top,bottom}=panelTitle.getBoundingClientRect();
-   if(top<8||bottom>innerHeight-16)stage.scrollIntoView({block:'start',behavior:behavior()});
+   const headerBottom=document.querySelector('.studio-header')?.getBoundingClientRect().bottom||0;
+   if(top<Math.max(8,headerBottom)||bottom>innerHeight-16)panelTitle.scrollIntoView({block:'start',behavior:behavior()});
   };
   const transitions=[...shell.getAnimations(),...demo.getAnimations()].filter(item=>item.transitionProperty?.startsWith('grid-template'));
   if(transitions.length)Promise.allSettled(transitions.map(item=>item.finished)).then(land);
   else land();
  }
- function setStep(index,{focus=false,animate=false}={}){
+ function stopChapterMotion(){
+  chapterAnimations.forEach(animation=>animation.cancel());chapterAnimations=[];
+ }
+ function animateChapter(direction){
+  stopChapterMotion();
+  if(reduced.matches)return;
+  const motion=(node,frames,duration=310,delay=0)=>{
+   if(node)chapterAnimations.push(node.animate(frames,{duration,delay,easing:'cubic-bezier(.22,.72,.28,1)',fill:'backwards'}));
+  };
+  const active=steps[step], fade=(x=0,y=5)=>[{opacity:.3,transform:`translate(${x}px,${y}px)`},{opacity:1,transform:'none'}];
+  motion(active,fade(direction*5,0),190);
+  if(step===0){
+   motion(active.querySelector('.risk-window-axis'),[{transform:'scaleX(.08)'},{transform:'scaleX(1)'}],420,40);
+   active.querySelectorAll('.risk-window li').forEach((node,i)=>motion(node,fade(0,4),240,38*i));
+  }else if(step===1){
+   const sum=active.querySelector('.risk-aggregate-sum');
+   motion(sum.children[0],fade(-7,0));motion(sum.children[2],fade(-7,0),310,38);
+   motion(sum.querySelector('strong'),fade(-9,0),310,102);
+  }else if(step===2){
+   active.querySelectorAll('.risk-score-flow > *').forEach((node,i)=>motion(node,fade(-5,0),260,45*i));
+  }else{
+   motion(active.querySelector('.risk-rank-composition'),[{transform:'scaleX(.08)'},{transform:'scaleX(1)'}],345);
+   motion(active.querySelector('[data-current="true"]'),fade(0,6),300,90);
+  }
+ }
+ function setStep(index,{focus=false,animate=false,restart=false}={}){
   const changed=index!==step, direction=Math.sign(index-step);
   if(changed&&dirty()){cancelDraft();renderPreview();}
   step=index;
@@ -231,28 +275,25 @@ function mountRiskCase(root,c){
   prev.hidden=index===0;
   next.hidden=index===steps.length-1;
   details.hidden=!next.hidden;
-  if(changed){
-   chapterAnimation?.cancel();
-   if(animate&&!reduced.matches)chapterAnimation=steps[index].animate([
-    {opacity:.42,transform:`translateX(${direction*7}px)`},{opacity:1,transform:'none'}
-   ],{duration:200,easing:'ease-out'});
+  if(changed||restart){
+   chapterBody.scrollTop=0;
+   if(animate)animateChapter(direction);
+   else stopChapterMotion();
   }
   if(focus)focusChapter();
  }
- function showPanel(open,trigger=opener,index=0){
-  const wasOpen=panelOpen;
+ function showPanel(open,trigger=opener){
   if(open){
    returnFocus=trigger;
-   setStep(index,{animate:wasOpen});
+   panelOpen=true;stage.inert=false;
+   demo.classList.add('is-explaining');
+   setStep(0,{animate:true,restart:true});
   }else{
-   if(!wasOpen)return;
-   ++panelRevision;
-   cancelDraft();renderPreview();
-   chapterAnimation?.cancel();
+   if(!panelOpen)return;
+   ++panelRevision;panelOpen=false;stage.inert=true;
+   demo.classList.remove('is-explaining');
+   cancelDraft();renderPreview();stopChapterMotion();
   }
-  panelOpen=open;
-  stage.inert=!open;
-  demo.classList.toggle('is-explaining',open);
   opener.setAttribute('aria-expanded',String(open));
   opener.firstElementChild.textContent=open?c.close:c.why;
   if(open)focusChapter();
@@ -261,31 +302,74 @@ function mountRiskCase(root,c){
    revealIfNeeded(returnFocus);
   }
  }
+ const sheetScroll=one('[data-risk-sheet-scroll]'), sheetTitle=one('#risk-calculation-title');
+ const html=document.documentElement;
+ let sheetTrigger=null, sheetAnimation=null, pagePosition=null;
+ function finishSheet(restoreFocus){
+  const trigger=sheetTrigger;
+  sheetTrigger=null;
+  const animation=sheetAnimation;
+  sheetAnimation=null;animation?.cancel();
+  delete notes.dataset.sheetPhase;
+  if(notes.open)notes.close();
+  if(pagePosition){
+   const {x,y}=pagePosition;pagePosition=null;
+   html.classList.remove('risk-sheet-lock');html.style.removeProperty('--risk-scrollbar-gap');
+   window.scrollTo({left:x,top:y,behavior:'instant'});
+  }
+  clearPlotHover();
+  if(restoreFocus&&trigger?.isConnected)trigger.focus({preventScroll:true});
+ }
+ function glideSheet(from,to,duration,complete){
+  const old=sheetAnimation;
+  sheetAnimation=null;old?.cancel();
+  const animation=notes.animate([{transform:from},{transform:to}],{
+   duration,fill:'both',easing:'cubic-bezier(.22,.72,.28,1)'
+  });
+  sheetAnimation=animation;
+  animation.finished.then(()=>{
+   if(sheetAnimation!==animation)return;
+   sheetAnimation=null;animation.cancel();complete();
+  },()=>{});
+ }
+ function openSheet(trigger){
+  if(notes.open||!root.isConnected)return;
+  sheetTrigger=trigger;
+  pagePosition={x:scrollX,y:scrollY};
+  html.style.setProperty('--risk-scrollbar-gap',`${Math.max(0,innerWidth-html.clientWidth)}px`);
+  html.classList.add('risk-sheet-lock');
+  notes.showModal();
+  renderCalculation();
+  sheetTitle.focus({preventScroll:true});
+  sheetScroll.scrollTop=0;
+  if(!reduced.matches){
+   notes.dataset.sheetPhase='opening';
+   glideSheet('translateY(100%)','translateY(0)',310,()=>{delete notes.dataset.sheetPhase;});
+  }
+ }
+ function closeSheet(){
+  if(!notes.open||notes.dataset.sheetPhase==='closing')return;
+  if(reduced.matches){finishSheet(true);return;}
+  const from=getComputedStyle(notes).transform;
+  notes.dataset.sheetPhase='closing';
+  glideSheet(from,'translateY(100%)',240,()=>finishSheet(true));
+ }
  evalCapacity.addEventListener('input',renderEvaluation);
  opener.addEventListener('click',()=>showPanel(!panelOpen));
  one('[data-risk-close]').addEventListener('click',()=>showPanel(false));
  next.addEventListener('click',()=>{if(panelOpen&&step<steps.length-1)setStep(step+1,{focus:true,animate:true});});
  prev.addEventListener('click',()=>{if(panelOpen&&step>0)setStep(step-1,{focus:true,animate:true});});
- details.addEventListener('click',()=>{
-  notes.open=true;
-  const heading=one('#risk-calculation-title');
-  const land=()=>{
-   if(!root.isConnected||!notes.open)return;
-   heading.focus({preventScroll:true});
-   if(document.activeElement!==heading)return false;
-   heading.scrollIntoView({block:'start',behavior:behavior()});
-   return true;
-  };
-  // Native details content can remain skipped until the opening transition is sampled.
-  if(land()===false)requestAnimationFrame(()=>{if(land()===false)requestAnimationFrame(land);});
- });
+ for(const button of [details,one('[data-risk-sheet-open]')])button.addEventListener('click',()=>openSheet(button));
+ one('[data-risk-sheet-close]').addEventListener('click',closeSheet);
+ notes.addEventListener('cancel',event=>{event.preventDefault();closeSheet();});
+ notes.addEventListener('close',()=>{if(!notes.open&&pagePosition)finishSheet(true);});
  demo.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&panelOpen){event.preventDefault();showPanel(false);}
  });
  choose('pack',(id,button)=>{
   selected=id;cancelDraft();clearPlotHover();
   renderQueue();renderPreview();renderCalculation(true);
-  showPanel(true,button,2);
+  showPanel(true,button);
  });
  const selectFeature=id=>{
   if(feature===id)return;
@@ -306,7 +390,7 @@ function mountRiskCase(root,c){
   selected=riskExamplePack;feature=0;draft=packs[selected].slice();status=c.resetDone;
   clearPlotHover();renderQueue(true);renderPreview();renderCalculation(true);
  });
- const marker=one('[data-risk-marker]'), guide=one('[data-risk-guide]'), curve=one('.risk-curve'), interval=one('[data-risk-interval]');
+ const marker=one('[data-risk-marker]'), guide=one('[data-risk-guide]'), curve=plot.querySelector('.risk-curve'), interval=one('[data-risk-interval]');
  let plotFrame=0, displayedPlot=null;
  function movePlot(z,rule,animate){
   cancelAnimationFrame(plotFrame);
@@ -357,4 +441,19 @@ function mountRiskCase(root,c){
  renderQueue();renderPreview();renderCalculation();renderEvaluation();setStep(0);
  mountRiskAssay(root,state.locale,reduced);
  mountRiskCoverage(root,state.locale,riskFrozen,riskCases,reduced);
+ const events=new AbortController();
+ reduced.addEventListener('change',()=>{
+  if(!reduced.matches)return;
+  stopChapterMotion();
+  if(notes.dataset.sheetPhase==='closing')finishSheet(true);
+  else if(notes.dataset.sheetPhase==='opening'){
+   sheetAnimation?.cancel();sheetAnimation=null;delete notes.dataset.sheetPhase;
+  }
+  renderCalculation();
+ },{signal:events.signal});
+ function releaseSheet(){if(notes.open||pagePosition)finishSheet(false);}
+ return {releaseSheet,dispose(){
+  ++panelRevision;events.abort();
+  stopChapterMotion();cancelAnimationFrame(plotFrame);releaseSheet();
+ }};
 }

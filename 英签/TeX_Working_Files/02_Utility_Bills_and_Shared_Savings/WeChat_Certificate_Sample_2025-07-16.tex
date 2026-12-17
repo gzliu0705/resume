@@ -1,0 +1,53 @@
+% Review sample only: strict side-by-side translation of one WeChat Pay certificate.
+\documentclass[9pt,a4paper]{article}
+\usepackage[a4paper,landscape,top=10mm,bottom=10mm,left=11mm,right=11mm]{geometry}
+\usepackage{fontspec,graphicx,array,ragged2e,xcolor}
+\setmainfont{Arial}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}\setlength{\tabcolsep}{3pt}
+\newcommand{\field}[2]{\textbf{#1} & #2\\\hline}
+\begin{document}
+\begin{center}
+{\Large\textbf{WeChat Pay Electronic Transaction Certificate}}\\[1mm]
+{\large\textbf{Electricity Payment — State Grid — July 16, 2025}}\\[2mm]
+\small Original document and complete English translation
+\end{center}
+\vspace{2mm}
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+\vspace{0pt}\centering\textbf{Original Chinese Certificate}\\[2mm]
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{sources/rendered/w03c.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\vspace{0pt}\centering\textbf{Complete English Translation}\\[2mm]
+\begin{minipage}[t][0.82\textheight][t]{0.965\textwidth}
+\fontsize{6.35}{7.45}\selectfont
+\rule{\linewidth}{0.45pt}\\[9mm]
+\textbf{Certificate No.:} 20260722133649224498689525709972\\[15mm]
+\begin{center}\fontsize{13}{15}\selectfont\textbf{WeChat Pay Electronic Transaction Certificate}\end{center}
+\hfill \textbf{Currency:} Chinese yuan / Unit: yuan\\[5mm]
+\begin{tabular}{|L{0.16\linewidth}|L{0.76\linewidth}|}\hline
+\field{Application time}{2026-07-22 13:36:49}
+\field{Transaction No.}{4200002810202507164705729410}
+\field{Merchant order No.}{202507160107912301}
+\field{Payer}{WeChat ID: kuanzangliu\newline Name: Guanzhang Liu}
+\field{Payee}{Merchant display name: State Grid}
+\field{Transaction amount}{Amount in words: Two hundred yuan exactly\newline Amount in figures: CNY 200.00}
+\field{Transaction time}{2025-07-16 07:41:40}
+\field{Transaction type}{Merchant payment}
+\field{Transaction status}{Payment successful}
+\end{tabular}\\[6mm]
+\textbf{Notes:}\\[1mm]
+1. This certificate is issued by Tenpay Payment Technology Co., Ltd. It evidences the payment activity initiated through WeChat Pay and the related transaction information recorded before the certificate was generated.\\[1mm]
+2. This certificate is generated electronically and bears a special electronic business-certificate seal. It must not be altered, edited or forged. Any alteration invalidates it.\\[1mm]
+3. It reflects the transaction records in the WeChat Pay system. If there is any inconsistency, the WeChat Pay system record prevails.\\[1mm]
+4. To protect privacy, the WeChat IDs of payer and payee shown on this certificate are the masked IDs displayed when the user requested the certificate. A later change to a WeChat ID is not automatically reflected.\\[1mm]
+5. All times shown on this certificate are Beijing Time (UTC+8:00).\\[1mm]
+6. The certificate reflects the information at the time it was generated. If a later refund or other status change occurs, the user may request a new certificate to obtain the latest information.\\[1mm]
+7. The transaction description and payer remarks are supplied by the transaction parties and displayed by WeChat Pay as provided.\\[1mm]
+8. This certificate contains personal information and should be kept securely to avoid disclosure to unrelated third parties.\\[9mm]
+\begin{flushright}\textbf{Tenpay Payment Technology Co., Ltd.}\\Electronic business-certificate seal\end{flushright}
+\vfill\rule{\linewidth}{0.45pt}
+\end{minipage}
+\end{minipage}
+\end{document}

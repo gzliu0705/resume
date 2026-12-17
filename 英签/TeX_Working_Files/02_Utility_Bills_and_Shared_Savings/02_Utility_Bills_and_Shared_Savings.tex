@@ -1,0 +1,179 @@
+% Rebuilt Part 2. Compile with XeLaTeX.
+\documentclass[9pt,a4paper]{article}
+\usepackage[a4paper,top=14mm,bottom=14mm,left=14mm,right=14mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Arial}
+\usepackage{graphicx,booktabs,longtable,array,ragged2e,xcolor,pdflscape}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}\renewcommand{\arraystretch}{1.13}
+\newcommand{\utilitypanel}[4]{\begin{center}\Large\textbf{Utility Payment and Address Record}\\[2mm]\normalsize\textbf{#2}\end{center}\vspace{3mm}\noindent\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}\centering\textbf{Original utility-platform record}\\[3mm]\includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{#1}\end{minipage}\hfill\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\textbf{English Translation}\\[3mm]\fbox{\parbox[t]{0.94\textwidth}{\small\textbf{#2}\\[5mm]#3\\[5mm]\textbf{Address link}\\#4}}\end{minipage}\newpage}
+\newcommand{\receiptpanel}[8]{\begin{minipage}[t]{0.47\textwidth}\centering\includegraphics[width=\textwidth,height=0.94\textheight,keepaspectratio]{#2}\end{minipage}\hfill\begin{minipage}[t]{0.49\textwidth}\fbox{\parbox[t]{0.94\textwidth}{\fontsize{5.5}{6.1}\selectfont\begin{center}\textbf{WeChat Pay Electronic Transaction Certificate}\\[2mm]\textbf{English Translation — #1}\end{center}\begin{tabular}{P{0.30\linewidth}P{0.62\linewidth}}\textbf{Certificate No.} & #3\\\textbf{Currency / unit} & Chinese yuan (CNY) / yuan\\\textbf{Application time} & #4\\\textbf{Transaction No.} & #5\\\textbf{Merchant order No.} & #6\\\textbf{Payer} & WeChat ID: kuanzangliu\\Name: Guanzhang Liu\\\textbf{Payee} & #7\\\textbf{Transaction amount} & #8\\\textbf{Transaction type} & Merchant payment\\\textbf{Transaction status} & Payment successful\\\end{tabular}\vspace{1mm}\textit{The standard terms and data-protection notice shown on every original certificate are fully translated on the preceding ``Standard Terms' page.}\par\begin{center}\textbf{Tenpay Payment Technology Co., Ltd.}\par Electronic business-certificate seal shown on the original at left.\end{center}}}\end{minipage}\newpage}
+\newcommand{\electricityorderpanel}[5]{
+\begin{center}\Large\textbf{Utility Payment and Address Record}\\[2mm]\normalsize\textbf{Electricity Payment Order — #1}\end{center}
+\vspace{3mm}\noindent
+\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}\centering\textbf{Original utility-platform record}\\[3mm]
+\includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{#2}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\textbf{English Translation}\\[3mm]
+\fbox{\begin{minipage}[t]{0.91\textwidth}\small
+\begin{center}\textbf{Payment Order}\end{center}\vspace{2mm}
+\begin{tabular}{P{0.47\linewidth}P{0.40\linewidth}}
+\textbf{Order Number} & \scriptsize #3\\[3mm]
+\textbf{Order Time} & #4\\[3mm]
+\textbf{Order Status} & Paid\\[3mm]
+\textbf{Order Amount} & #5\\[3mm]
+\textbf{Red-Packet Deduction Amount} & CNY 0.00\\[3mm]
+\textbf{Points Deduction Amount} & CNY 0.00\\[3mm]
+\textbf{Coupon Deduction Amount} & CNY 0.00\\[3mm]
+\textbf{Amount Paid} & #5\\[3mm]
+\textbf{Payment Method} & WeChat\\[3mm]
+\textbf{Payment Channel} & WeChat Mini Program
+\end{tabular}\\[6mm]
+\textbf{Total Payments: 1 Account}\\[4mm]
+\fbox{\begin{minipage}[t]{0.88\linewidth}\small
+\begin{tabular}{P{0.60\linewidth}P{0.30\linewidth}}
+1101001273383 \textbar\ Residential **** Unit 802 & #5\\[3mm]
+\textbf{Additional Amount} & CNY 0.00\\[3mm]
+\textbf{Deduction Amount} & CNY 0.00\\[3mm]
+Beijing Shunyi District ******802 & \scriptsize\textbf{Meter registration successful}
+\end{tabular}
+\end{minipage}}
+\end{minipage}}
+\end{minipage}\newpage}
+
+\newcommand{\gasbillingpanel}{
+\begin{center}\Large\textbf{Utility Payment and Address Record}\\[2mm]\normalsize\textbf{Gas Bill List}\end{center}
+\vspace{3mm}\noindent
+\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}\centering\textbf{Original utility-platform record}\\[3mm]
+\includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{sources/i14.jpg}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\textbf{English Translation}\\[3mm]
+\fbox{\begin{minipage}[t]{0.91\textwidth}\small
+\begin{center}\textbf{Bill List}\end{center}\vspace{2mm}
+\textbf{All \quad Water \quad Gas \quad Heating \quad Mechanical Meter}\\[2mm]
+\fbox{\parbox{0.94\linewidth}{\centering\textbf{Today \quad This Week \quad This Month \quad Custom Date}}}\\[4mm]
+\fbox{\begin{minipage}{0.93\linewidth}\small
+0403300030020802 \hfill \textbf{Payment successful}\\
+\textbf{Payment type:} Gas bill\\
+\textbf{Serial number:} V2026072900004332\\
+\textbf{Customer name:} *Yonggang \hfill \textbf{CNY 100}\\
+\textbf{Payment date:} 2026-07-29 23:55:33\\
+\textbf{Customer address:} Anfu Street No. 8 Compound, Building 3, Unit 2, Room 08**
+\end{minipage}}\\[3mm]
+\fbox{\begin{minipage}{0.93\linewidth}\small
+0403300030020802 \hfill \textbf{Payment successful}\\
+\textbf{Payment type:} Gas bill\\
+\textbf{Serial number:} V2026030300004563\\
+\textbf{Customer name:} *Yonggang \hfill \textbf{CNY 200}\\
+\textbf{Payment date:} 2026-03-03 20:37:57\\
+\textbf{Customer address:} Anfu Street No. 8 Compound, Building 3, Unit 2, Room 08**
+\end{minipage}}\\[3mm]
+\fbox{\begin{minipage}{0.93\linewidth}\small
+0403300030020802 \hfill \textbf{Payment successful}\\
+\textbf{Payment type:} Gas bill\\
+\textbf{Serial number:} V2026021300004383\\
+\textbf{Customer name:} *Yonggang \hfill \textbf{CNY 100}\\
+\textbf{Payment date:} 2026-02-13 18:31:17\\
+\textbf{Customer address:} Anfu Street No. 8 Compound, Building 3, Unit 2, Room 08**
+\end{minipage}}\\[3mm]
+\fbox{\begin{minipage}{0.93\linewidth}\small
+0403300030020802 \hfill \textbf{Payment successful}\\
+\textbf{Payment type:} Gas bill\\
+\textbf{Serial number:} V2026011800005956\\
+\textbf{Customer name:} *Yonggang \hfill \textbf{CNY 200}\\
+\textbf{Payment date:} 2026-01-18 23:18:50\\
+\textbf{Customer address:} Anfu Street No. 8 Compound, Building 3, Unit 2, Room 08**
+\end{minipage}}\\[3mm]
+\fbox{\begin{minipage}{0.93\linewidth}\small
+0403300030020802 \hfill \textbf{Payment successful}\\
+\textbf{Payment type:} Gas bill\\
+\textbf{Serial number:} V2025122800004093\\
+\textbf{Customer name:} *Yonggang \hfill \textbf{CNY 300}\\
+\textbf{Payment date:} 2025-12-28 14:17:32\\
+\textbf{Customer address:} Anfu Street No. 8 Compound, Building 3, Unit 2, Room 08**
+\end{minipage}}\\[3mm]
+\begin{center}End of list\end{center}
+\end{minipage}}
+\end{minipage}\newpage}
+\begin{document}
+\begin{center}{\Large\textbf{Evidence of Shared Residence, Household Payments and Shared Savings}}\\[2mm]{\large Mr Guanzhang Liu and Mr Yufeng Wang}\end{center}
+\textbf{Purpose.} This bundle links the household utility records to the applicants' shared home, matches applicable utility payments to their joint CCB account, and identifies recurring contributions and savings entries involving both account holders.
+
+\textbf{Address link.} The separately submitted file \textbf{Proof\_of\_Co-habitation.pdf} confirms that both applicants reside at Room 802, Unit 2, Building 3, Jiangshanfu Community, Houshayu Area, Shunyi District, Beijing. The utility-platform records display masked versions of the same home: Building 3, Unit 2, Room 802 / Beijing Shunyi District, and Anfu Street No. 8 Compound, Building 3, Unit 2, Room 08**. The complete address can also be cross-checked in the separately submitted tenancy-agreement files. Platform masking accounts for the incomplete digits.
+
+\textbf{Joint-account link.} The separately submitted file \textbf{01\_Evidence\_of\_Joint\_Bank\_Account.pdf} confirms the CCB family / affinity joint account. The two enclosed statements cover July 30, 2025 to July 30, 2026, one issued to Guanzhang Liu and one issued to Yufeng Wang, and record the same transaction history.
+
+\section*{Utility-payment correspondence}
+\begin{longtable}{P{0.13\textwidth}P{0.20\textwidth}P{0.12\textwidth}P{0.26\textwidth}P{0.19\textwidth}}\toprule\textbf{Date}&\textbf{Utility}&\textbf{Amount}&\textbf{Supporting evidence}&\textbf{Joint-account correspondence}\\\midrule\endfirsthead\toprule\textbf{Date}&\textbf{Utility}&\textbf{Amount}&\textbf{Supporting evidence}&\textbf{Joint-account correspondence}\\\midrule\endhead
+16 Jul 2025&Electricity — State Grid&CNY 200&WeChat certificate.&Paid before the statement period began; not presented as a joint-account payment.\\
+12 Oct 2025&Electricity — State Grid&CNY 195&WeChat certificate.&Liu statement, p.1, entry 11.\\
+28 Dec 2025&Gas — Beijing Zhibo Huizhong&CNY 300&Gas history; WeChat certificate.&Liu statement, p.1, entry 25.\\
+18 Jan 2026&Gas — Beijing Zhibo Huizhong&CNY 200&Gas history; WeChat certificate.&Paid from another bank card; not presented as a joint-account payment.\\
+13 Feb 2026&Electricity — State Grid&CNY 100&Electricity order; WeChat certificate.&Liu statement, p.2, entry 35.\\
+13 Feb 2026&Gas — Beijing Zhibo Huizhong&CNY 100&Gas history; WeChat certificate.&Liu statement, p.2, entry 36.\\
+08 May 2026&Electricity&CNY 200&Electricity order.&Address evidence only; no WeChat certificate supplied.\\
+17 Jul 2026&Electricity — State Grid&CNY 200&Electricity order; WeChat certificate.&Liu statement, p.3, entry 61.\\
+29 Jul 2026&Gas — Beijing Zhibo Huizhong&CNY 100&Gas history; WeChat certificate.&Liu statement, p.3, entry 69.\\\bottomrule\end{longtable}\clearpage
+
+\section*{Shared-savings and contribution schedule}
+The entries below identify Guanzhang Liu or Yufeng Wang as reciprocal account holders, expressly state “shared savings” / “shared living expenses,” or record credits from Yu'e Bao / payment-institution withdrawals. The Yu'e Bao and UnionPay credit entries are Yufeng Wang's recurring personal-savings contributions to the joint account, as confirmed by the account holders. The CCB transaction descriptions record the funding route (Yu'e Bao withdrawal, transfer to card, payment-institution withdrawal, or UnionPay credit) but do not display his full name in each entry. Together, the entries demonstrate repeated funding and joint maintenance of the account.
+\begin{longtable}{P{0.14\textwidth}P{0.12\textwidth}P{0.19\textwidth}P{0.45\textwidth}}\toprule\textbf{Date}&\textbf{Amount}&\textbf{Reference}&\textbf{Relevant entry}\\\midrule\endfirsthead\toprule\textbf{Date}&\textbf{Amount}&\textbf{Reference}&\textbf{Relevant entry}\\\midrule\endhead
+23 Aug 2025&CNY 500&Liu p.1, entry 1&UnionPay credit; description: Yu'e Bao withdrawal. Yufeng Wang's personal-savings contribution to the joint account.\\03 Sep 2025&CNY 500&Liu p.1, entry 6&UnionPay credit; description: Yu'e Bao transfer out to card. Yufeng Wang's personal-savings contribution.\\23 Aug 2025&CNY 715&Liu p.1, entry 3&Transfer received; reciprocal account holder: Guanzhang Liu.\\20 Sep 2025&CNY 500&Liu p.1, entry 7&Transfer; reciprocal account holder: Guanzhang Liu.\\02 Oct 2025&CNY 500&Liu p.1, entry 9&Payment-institution withdrawal; description: Yu'e Bao withdrawal. Yufeng Wang's personal-savings contribution.\\09 Nov 2025&CNY 500&Liu p.1, entry 19&UnionPay credit; description: Yu'e Bao withdrawal. Yufeng Wang's personal-savings contribution.\\14 Dec 2025&CNY 500&Liu p.1, entry 23&UnionPay credit; description: Yu'e Bao withdrawal. Yufeng Wang's personal-savings contribution.\\02 Oct 2025&CNY 500&Liu p.1, entry 10&Transfer; reciprocal account holder: Guanzhang Liu.\\15 Nov 2025&CNY 500&Liu p.1, entry 20&Transfer; reciprocal account holder: Guanzhang Liu.\\02 Dec 2025&CNY 500&Liu p.1, entry 22&Transfer; reciprocal account holder: Guanzhang Liu.\\28 Dec 2025&CNY 2,000&Liu p.1, entry 26&Transfer; reciprocal account holder: Guanzhang Liu.\\09 Jan 2026&CNY 500&Liu p.1, entry 29&UnionPay credit; description: Yu'e Bao withdrawal. Yufeng Wang's personal-savings contribution.\\14 Jan 2026&CNY 1,000&Liu p.2, entry 31&Transfer; reciprocal account holder: Guanzhang Liu.\\16 Feb 2026&CNY 500&Liu p.2, entry 37&Payment-institution withdrawal; description: Yu'e Bao withdrawal. Yufeng Wang's personal-savings contribution.\\16 Feb 2026&CNY 500&Liu p.2, entry 38&Transfer; reciprocal account holder: Guanzhang Liu.\\05 Mar 2026&CNY 500&Liu p.2, entry 39&UnionPay credit; description: Yu'e Bao withdrawal. Yufeng Wang's personal-savings contribution.\\01 Apr 2026&CNY 500&Liu p.2, entry 42&UnionPay credit; description: Yu'e Bao withdrawal. Yufeng Wang's personal-savings contribution.\\06 Mar 2026&CNY 500&Liu p.2, entry 40&Transfer; reciprocal account holder: Guanzhang Liu.\\05 Apr 2026&CNY 500&Liu p.2, entry 43&Transfer; reciprocal account holder: Guanzhang Liu.\\20 Apr 2026&CNY 500&Liu p.2, entry 45&Transfer; reciprocal account holder: Guanzhang Liu.\\04 May 2026&CNY 500&Liu p.2, entry 46&Payment-institution withdrawal; description: Yu'e Bao withdrawal. Yufeng Wang's personal-savings contribution.\\08 May 2026&CNY 500&Liu p.2, entry 47&Transfer; reciprocal account holder: Guanzhang Liu.\\02 Jun 2026&CNY 500&Liu p.2, entry 48&Annotation: Shared savings; reciprocal account holder: Yufeng Wang.\\02 Jun 2026&CNY 500&Liu p.2, entry 49&Annotation: Shared savings; reciprocal account holder: Guanzhang Liu.\\10 Jul 2026&CNY 500&Liu p.2, entry 58&Annotation: Shared living expenses; reciprocal account holder: Yufeng Wang.\\10 Jul 2026&CNY 500&Liu p.2, entry 59&Transfer; reciprocal account holder: Guanzhang Liu.\\\bottomrule\end{longtable}\clearpage
+
+\electricityorderpanel{February 13, 2026}{sources/i11.png}{999786816993305004aca7f1}{2026-02-13 18:30:07}{CNY 100.00}
+\electricityorderpanel{May 8, 2026}{sources/i12.png}{999491895145218345aca7f1}{2026-05-08 10:48:55}{CNY 200.00}
+\electricityorderpanel{July 17, 2026}{sources/i13.png}{999282916271124949aca7f1}{2026-07-17 08:37:29}{CNY 200.00}
+\gasbillingpanel
+
+\section*{English guide to the relevant CCB entries — Guanzhang Liu statement}
+The original CCB statement has bilingual headings. The following translates the Chinese entries relied upon in this bundle: Entry 1 (23 Aug 2025): UnionPay credit, description “Yu'e Bao withdrawal,” CNY 500. Entry 6 (3 Sep 2025): UnionPay credit, description “Yu'e Bao transfer out to card,” CNY 500. Entry 9 (2 Oct 2025): Payment-institution withdrawal, description “Yu'e Bao withdrawal,” CNY 500. Entry 19 (9 Nov 2025): UnionPay credit, description “Yu'e Bao withdrawal,” CNY 500. Entry 23 (14 Dec 2025): UnionPay credit, description “Yu'e Bao withdrawal,” CNY 500. Entry 29 (9 Jan 2026): UnionPay credit, description “Yu'e Bao withdrawal,” CNY 500. Entry 37 (16 Feb 2026): Payment-institution withdrawal, description “Yu'e Bao withdrawal,” CNY 500. Entry 39 (5 Mar 2026): UnionPay credit, description “Yu'e Bao withdrawal,” CNY 500. Entry 42 (1 Apr 2026): UnionPay credit, description “Yu'e Bao withdrawal,” CNY 500. Entry 46 (4 May 2026): Payment-institution withdrawal, description “Yu'e Bao withdrawal,” CNY 500. These ten credits (CNY 5,000 in total) are Yufeng Wang's personal-savings contributions to the joint account, as confirmed by the account holders. Entry 11 (12 Oct 2025): Bill payment — Tenpay / WeChat Pay / State Grid, CNY 195. Entry 25 (28 Dec 2025): Merchant payment — Tenpay / WeChat Pay / Beijing Zhibo Huizhong Technology Co., Ltd., CNY 300. Entry 35 (13 Feb 2026): Bill payment — Tenpay / WeChat Pay / State Grid, CNY 100. Entry 36 (13 Feb 2026): Merchant payment — Tenpay / WeChat Pay / Beijing Zhibo Huizhong Technology Co., Ltd., CNY 100. Entry 48 (2 Jun 2026): Transfer, annotation “Shared savings,” reciprocal account holder Yufeng Wang, CNY 500. Entry 49 (2 Jun 2026): Transfer, annotation “Shared savings,” reciprocal account holder Guanzhang Liu, CNY 500. Entry 58 (10 Jul 2026): Transfer, annotation “Shared living expenses,” reciprocal account holder Yufeng Wang, CNY 500. Entry 61 (17 Jul 2026): Bill payment — Tenpay / WeChat Pay / State Grid, CNY 200. Entry 69 (29 Jul 2026): Merchant payment — Tenpay / WeChat Pay / Beijing Zhibo Huizhong Technology Co., Ltd., CNY 100.\clearpage
+
+\section*{English guide to the CCB statement — Yufeng Wang}
+Heading: “Transaction Statement for Individual Current Account of China Construction Bank.” Customer name: Yufeng Wang. Period: July 30, 2025 to July 30, 2026. The transaction history and balance correspond to the companion statement issued to Guanzhang Liu. The relevant utility-payment and shared-savings entries have the same transaction record and are translated in the preceding guide.
+
+\section*{Standard terms on each WeChat Pay electronic transaction certificate — English Translation}
+The following terms appear in Chinese on each of the eight WeChat Pay certificates that follow.
+\begin{enumerate}
+\item This certificate is issued by Tenpay Payment Technology Co., Ltd. It evidences the payment activity initiated through WeChat Pay and the related transaction information recorded before the certificate was generated.
+\item This certificate is generated electronically and bears a special electronic business-certificate seal. It must not be altered, edited or forged. Any alteration invalidates it.
+\item It reflects the transaction records in the WeChat Pay system. If there is any inconsistency, the WeChat Pay system record prevails.
+\item To protect privacy, WeChat IDs are masked when the certificate is requested. A later change to a WeChat ID is not automatically reflected.
+\item All times shown are Beijing Time (UTC+8).
+\item The certificate reflects the information at the time it was generated. If a later refund or other status change occurs, a new certificate may be requested.
+\item The transaction description and payer remarks are supplied by the transaction parties and displayed by WeChat Pay as provided.
+\item This certificate contains personal information and should be kept securely.
+\end{enumerate}
+\clearpage
+\begin{landscape}
+\receiptpanel{Electricity — State Grid}{sources/rendered/w03c.png}{20260722133649224498689525709972}{July 22, 2026, 13:36:49}{4200002810202507164705729410}{202507160107912301}{State Grid}{July 16, 2025, 07:41:40; CNY 200.00}
+\receiptpanel{Electricity — State Grid}{sources/rendered/w04c.png}{20260722133731224498689525709972}{July 22, 2026, 13:37:31}{4200002823202510124975003791}{202510120169775567}{State Grid}{October 12, 2025, 21:39:00; CNY 195.00}
+\receiptpanel{Gas — Beijing Zhibo Huizhong Technology Co., Ltd.}{sources/rendered/w05c.png}{20260722134048224498689525709972}{July 22, 2026, 13:40:48}{4200002951202512280918804884}{3F0L202512281417211}{Beijing Zhibo Huizhong Technology Co., Ltd.}{December 28, 2025, 14:17:32; CNY 300.00}
+\receiptpanel{Gas — Beijing Zhibo Huizhong Technology Co., Ltd.}{sources/rendered/w06c.png}{20260722134109224498689525709972}{July 22, 2026, 13:41:09}{4200002943202601187138177634}{3F0L202601182318441}{Beijing Zhibo Huizhong Technology Co., Ltd.}{January 18, 2026, 23:18:50; CNY 200.00}
+\receiptpanel{Electricity — State Grid}{sources/rendered/w07c.png}{20260722133755224498689525709972}{July 22, 2026, 13:37:55}{4200003085202602133044416092}{202602130132012452}{State Grid}{February 13, 2026, 18:30:19; CNY 100.00}
+\receiptpanel{Gas — Beijing Zhibo Huizhong Technology Co., Ltd.}{sources/rendered/w08c.png}{20260722134149224498689525709972}{July 22, 2026, 13:41:49}{4200003070202602136415904298}{3F0L202602131831111}{Beijing Zhibo Huizhong Technology Co., Ltd.}{February 13, 2026, 18:31:17; CNY 100.00}
+\receiptpanel{Electricity — State Grid}{sources/rendered/w09c.png}{20260722133832224498689525709972}{July 22, 2026, 13:38:32}{4500000297202607173250161867}{202607170154103507}{State Grid}{July 17, 2026, 08:37:44; CNY 200.00}
+\receiptpanel{Gas — Beijing Zhibo Huizhong Technology Co., Ltd.}{sources/rendered/w10c.png}{20260730103232224498689525709972}{July 30, 2026, 10:32:32}{4500000267202607299059410649}{3F0L202607292355241}{Beijing Zhibo Huizhong Technology Co., Ltd.}{July 29, 2026, 23:55:33; CNY 100.00}
+\end{landscape}
+
+\vfill\textit{I confirm that these are accurate translations of the original documents.}\\The date of the translation: July 30, 2026\\The translator's full name and signature: Guanzhang Liu\\The translator's contact details: +86 18852003290
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

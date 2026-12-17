@@ -19,16 +19,16 @@ const riskAssay = (() => {
       valueHint: '两组共用 0–100 的归一化刻度。', rankHint: '把两组观测值合并后从低到高排序；相同值取并列名次的平均值。',
       observed: '有数值：{n}/{total}', missingLabel: '缺失（不入图）', missing: 'A 组 {a} · B 组 {b}',
       readHint: '悬停、聚焦或轻点查看数值；方向键可在点之间移动。', point: '{id} · {group}：数值 {value}，秩次 {rank}',
-      stats: ['A 组胜出', '平局', 'Mann–Whitney Uₐ', '归一化 Uₐ', '有符号秩效应', '秩效应大小', '缺失调整后强度'],
+      stats: ['A 组胜出', '平局', '曼–惠特尼 Uₐ', '归一化 Uₐ', '有符号秩效应', '秩效应大小', '缺失调整后强度'],
       median: '中位数方向', directions: ['A 高于 B', 'A 低于 B', '两组相同'], medians: 'A 组 {a} · B 组 {b}',
       math: '跨组配对：A 的值较大记 1 分，平局记半分，较小记 0 分。归一化 Uₐ = Uₐ ÷ 有效配对数；秩效应 = 2 × 归一化 Uₐ − 1，正值表示 A 倾向较高。',
       adjustment: '调整后强度 = |秩效应| × 故障组有值比例（{n}/{total}）。缺失值不参与排序或配对。筛选时用双侧 p 值判断是否有差异证据，用中位数判断方向，用调整后强度比较区分能力。本图不计算 p 值，也不估算故障概率。',
       announce: '{feature}，{mode}。归一化 Uₐ：{p}；秩效应：{effect}。',
       pairTitle: '检查指标是否重复', grouping: '以 1 − |r| 为距离，对指标做平均连接聚类：每次先合并跨组平均距离最小的两组。同向或反向的强相关都会拉近距离。', pairGroup: '比较指标对', pair: ['反向相关示例', '弱相关对照'],
-      corr: 'Pearson r', paired: '同时有值：{n}/{total} 个电池包', scatterPoint: '{id} · {group}：{x} {xv}，{y} {yv}',
+      corr: '皮尔逊相关系数 r', paired: '同时有值：{n}/{total} 个电池包', scatterPoint: '{id} · {group}：{x} {xv}，{y} {yv}',
       inverse: '两个指标方向相反，但变化近乎同步。把这对指标视为同组时，保留缺失调整后强度更高的“{representative}”（{high} 对 {low}），避免给相同行为重复计分。',
       contrast: '这对指标在样本中的线性相关很弱，距离较远，没有同样的合并依据。弱线性相关并不等于独立。',
-      pairAnnounce: '{pair}。Pearson r：{r}。', tableTitle: '查看样本表',
+      pairAnnounce: '{pair}。皮尔逊相关系数 r：{r}。', tableTitle: '查看样本表',
       tableCaption: 'F1–F4 为归一化数值；“—”为缺失。秩次列对应 {feature}，由两组合并计算。',
       pack: '包号', rank: '秩次', absent: '缺失',
     },
@@ -63,7 +63,7 @@ const riskAssay = (() => {
       valueHint: '両群とも同じ 0–100 の正規化尺度で表示します。', rankHint: '両群の観測値をまとめて小さい順に並べます。同じ値には、該当する順位の平均を割り当てます。',
       observed: '{n}/{total} 件の観測値', missingLabel: '欠測（図には表示しない）', missing: 'A 群 {a} · B 群 {b}',
       readHint: '点にカーソルを合わせるか、フォーカス・タップで詳細を確認。矢印キーで点を移動できます。', point: '{id} · {group}：値 {value}、順位 {rank}',
-      stats: ['A 群の勝ち', '同値のペア', 'Mann–Whitney Uₐ', '正規化 Uₐ', '符号付き順位効果', '順位効果の大きさ', '欠測調整後の強さ'],
+      stats: ['A 群の勝ち', '同値のペア', 'マン–ホイットニーの Uₐ', '正規化 Uₐ', '符号付き順位効果', '順位効果の大きさ', '欠測調整後の強さ'],
       median: '中央値の比較', directions: ['A 群が高い', 'B 群が高い', '同じ中央値'], medians: 'A 群 {a} · B 群 {b}',
       math: '観測値のある A–B ペアをすべて比較し、A の値が大きいと 1 点、同値は 0.5 点、小さいと 0 点です。正規化 Uₐ = Uₐ ÷ 観測ペア数。順位効果 = 2 × 正規化 Uₐ − 1 で、正なら A 群の値が高い傾向を示します。',
       adjustment: '調整後の強さ = |順位効果| × 故障群の観測割合（{n}/{total}）。欠測は順位とペア比較から除外します。指標の選別では、両側 p 値で差の根拠を、中央値で方向を確認し、調整後の強さで分かれ方を比べます。この図では p 値や故障確率を算出しません。',
@@ -78,7 +78,6 @@ const riskAssay = (() => {
     },
   ];
 
-  const config = i => copy[i] || copy[0];
   const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const fcode = i => `F${i + 1}`;
   const valueTicks = [0, 25, 50, 75, 100];
@@ -122,7 +121,7 @@ const riskAssay = (() => {
 
   // Markup uses only bundled data and translations.
   function view(localeIndex) {
-    const c = config(localeIndex);
+    const c = copy[localeIndex];
     const controls = (label, name, values) => `<div class="risk-assay-controls" role="group" aria-label="${label}">
       ${values.map(([value, text], i) => `<button type="button" class="risk-assay-control" data-risk-assay-${name}="${value}" aria-pressed="${i === 0}">${text}</button>`).join('')}</div>`;
     const key = i => `<i class="risk-assay-key" data-risk-assay-group="${i}" aria-hidden="true"></i>`;
@@ -239,7 +238,7 @@ const riskAssay = (() => {
     const section = root.matches('[data-risk-assay]') ? root : root.querySelector('[data-risk-assay]');
     if (!section || section.dataset.riskAssayMounted) return;
     section.dataset.riskAssayMounted = 'true';
-    const c = config(localeIndex);
+    const c = copy[localeIndex];
     const one = selector => section.querySelector(selector);
     const all = selector => [...section.querySelectorAll(selector)];
     const write = (selector, text) => { one(selector).textContent = text; };
