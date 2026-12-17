@@ -10,6 +10,8 @@ const careerSections={
 };
 const careerCopy={
  summary:["简介","Summary","概要"],
+ sectionIndex:["职业页面章节","Career sections","職歴ページ内のセクション"],
+ caseLink:["查看完整案例","View full case study","ケーススタディを見る"],
  overview:[
   ["我是数据科学家，结合","I combine ","データサイエンティストとして、"],
   ["统计推断、应用机器学习和工程","statistical inference, applied machine learning and engineering","統計的推論・応用機械学習・エンジニアリング"],
@@ -63,6 +65,7 @@ const careerProjects={
  "risk-ranking":{
   title:["安全风险排序与模型运维","Safety Risk Ranking & MLOps","安全リスクの順位付けと MLOps"],
   role:["从零到一技术主导","0-to-1 Technical Lead","ゼロからの技術開発を主導"],
+  impact:["排名前 2% 的车辆覆盖了 93% 的评估案例","The top-ranked 2% of vehicles captured 93% of evaluated cases.","順位上位 2% の車両が評価対象事例の 93% をカバーしました。"],
   summary:[
    ["主导开发","Led development of an ","開発を主導した"],
    ["可解释的相对风险评分","explainable relative-risk score","説明可能な相対リスクスコア"],
@@ -76,6 +79,7 @@ const careerProjects={
  "battery-longevity":{
   title:["电池寿命与 OTA 策略","Battery Longevity & OTA Strategy","バッテリー寿命と OTA 戦略"],
   role:["端到端分析主导","End-to-End Analytics Lead","分析全体を主導"],
+  impact:["单一车型预计可避免数千万元人民币的保修成本，并非已实现的节省","Projected tens of millions of RMB in avoided warranty costs for one vehicle model, not realised savings.","1 車種で数千万元の保証費用を回避できると推計。実際の削減額ではありません。"],
   summary:[
    ["主导","Led ","主導したのは、"],
    ["电池寿命的因果分析与分群干预评估","causal analysis and cohort-targeted intervention evaluation","バッテリー寿命の因果分析と車両群別の介入評価"],
@@ -87,6 +91,7 @@ const careerProjects={
  "feature-store":{
   title:["离线特征库","Offline Feature Store","オフライン特徴量ストア"],
   role:["从零到一技术主导","0-to-1 Technical Lead","ゼロからの技術開発を主導"],
+  impact:["特征开发时间缩短约 85%","Cut feature-development time by approximately 85%.","特徴量の開発時間を約 85% 短縮しました。"],
   summary:[
    ["从零主导搭建部门级离线特征库，覆盖","Led the build of a department-wide offline feature store from scratch. It covered ","部門共通のオフライン特徴量ストアの構築をゼロから主導。"],
    ["1,500 多项车辆周期行为特征","1,500+ vehicle-cycle behaviour features","1,500 以上の車両サイクル行動特徴量"],
@@ -98,6 +103,7 @@ const careerProjects={
  "risk-workbench":{
   title:["AI 辅助的风险研判与调查产品","AI-Assisted Risk Intelligence & Investigation Product","AI を活用したリスク分析・調査プロダクト"],
   role:["云端产品交付主导","Cloud Product Delivery Lead","クラウドでのプロダクト提供を主導"],
+  impact:["20 多名内部用户使用工作台，每月共分析 1,000 多辆车","20+ internal users used the workbench to analyse 1,000+ vehicles monthly.","20 人以上の社内ユーザーがこのツールを利用し、月に 1,000 台以上を分析しました。"],
   summary:[
    ["主导风险调查工作台的云端交付，开发中使用 AI 编程辅助。","Led cloud delivery of an evidence-based risk investigation workbench with AI coding assistance. ","リスク調査ワークベンチのクラウド提供を主導し、開発に AI のコーディング支援を活用しました。"],
    ["20 多名内部用户用该平台每月分析 1,000 多辆车","20+ internal users used the workbench to analyse 1,000+ vehicles monthly","20 人以上の社内ユーザーがこのツールで月に 1,000 台以上の車両を分析"],
@@ -109,6 +115,7 @@ const careerProjects={
  "work-order-nlp":{
   title:["售后工单 NLP 分类","After-Sales NLP Classification","アフターサービス記録の NLP 分類"],
   role:["模型与工作流程交付","Model & Workflow Delivery","モデル・業務フローの導入"],
+  impact:["三个月内将工单分类准确率从 83% 提升到 96%","Raised work-order classification accuracy from 83% to 96% within three months.","アフターサービス記録の分類正解率が 3 か月で 83% から 96% に向上しました。"],
   summary:[
    ["搭建人机协作的售后工单分类系统，覆盖","Built a human-in-the-loop classification system for ","人による確認を組み込んだ分類システムを構築し、"],
    ["5 万多条含噪工单和 30 多个类别","50,000+ noisy after-sales work orders across 30+ categories","5 万件以上のノイズを含むアフターサービス記録と 30 以上のカテゴリ"],
@@ -122,6 +129,7 @@ const careerProjects={
  "fanqie-ip":{
   title:["番茄小说 IP 热度模型","Fanqie IP Popularity Model","番茄小説 IP の人気モデル"],
   role:["模型与看板负责人","Model & Dashboard Owner","モデル・ダッシュボード担当"],
+  impact:["目标内部用户的采用率约 60%","Approximately 60% adoption among target internal users.","対象の社内ユーザーの利用率は約 60% でした。"],
   summary:[
    ["在云端部署每日 IP 热度模型，自动整合站内外的消费、传播和搜索信号，监控数据质量。结合","Built and cloud-deployed a daily IP popularity model. Automated integration and quality monitoring for internal and external consumption, distribution and search signals. Combined ","IP 人気の日次モデルをクラウドに導入し、社内外の利用・拡散・検索データを自動統合して品質を監視しました。"],
    ["PCA 统计权重与 AHP 业务权重","PCA-derived statistical weights with business-agreed AHP weights","PCA による統計的な重みと AHP で合意した業務上の重み"],
@@ -135,6 +143,7 @@ const careerProjects={
  "qishui-acquisition":{
   title:["汽水音乐获客定向","Qishui Music Acquisition Targeting","汽水音楽の新規ユーザー獲得ターゲティング"],
   role:["获客问题诊断","Acquisition Diagnostics","新規ユーザー獲得の課題分析"],
+  impact:["识别出受众饱和，帮助市场团队调整推广方向","Identified audience saturation and helped marketing redirect promotion.","対象ユーザー層の飽和を特定し、宣伝先の見直しを支援しました。"],
   summary:[
    ["诊断视频推广的新用户激活下滑，识别出","Diagnosed ","動画経由の新規アクティベーション減少を分析し、"],
    ["受众饱和","audience saturation","対象ユーザー層の飽和"],
@@ -146,6 +155,7 @@ const careerProjects={
  "equity-research":{
   title:["Harmonic Drive Systems","Harmonic Drive Systems","ハーモニック・ドライブ・システムズ"],
   role:["股票研究分析师","Equity Research Analyst","株式リサーチアナリスト"],
+  impact:["构建定量股价情景，支持投资研究","Built quantitative price scenarios to inform investment research.","株価の定量シナリオを作成し、投資調査を支援しました。"],
   summary:[
    ["研究","Researched ","調査対象は"],
    ["Harmonic Drive Systems","Harmonic Drive Systems","ハーモニック・ドライブ・システムズ"],
@@ -157,6 +167,7 @@ const careerProjects={
  "fermi-surface":{
   title:["开源三维费米面分析工具","Open-source 3D Fermi-surface Analysis Tool","オープンソースの三次元フェルミ面解析ツール"],
   role:["工具开发","Tool Development","ツール開発"],
+  impact:["用 SKEAF 的输出将计算所得的量子振荡轨道映射到三维费米面的对应区域","Mapped calculated quantum-oscillation orbits to regions of a 3D Fermi surface using SKEAF output.","SKEAF の出力を利用し、計算した量子振動軌道を三次元フェルミ面の対応する領域に重ねました。"],
   summary:[
    ["开发","Developed an ","開発した"],
    ["开源三维费米面分析工具","open-source 3D Fermi-surface analysis tool","オープンソースの三次元フェルミ面解析ツール"],

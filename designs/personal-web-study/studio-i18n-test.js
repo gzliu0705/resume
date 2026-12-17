@@ -37,7 +37,7 @@ const EXTERNAL = new Set([
 const ASSET = new Set(`studio.html studio-mark.svg
 studio.css studio-polish.css studio-review.css studio-notebook.css studio-notes.css
 studio-street.css studio-work-motion.css studio-career.css studio-risk.css
-studio-risk-assay.css studio-risk-coverage.css studio-case.css studio-study.css
+studio-risk-assay.css studio-risk-coverage.css studio-case.css studio-study.css studio-phone.css studio-wide.css
 studio.js studio-content.js studio-projects.js studio-project-art.js studio-signature.js
 studio-career-content.js studio-risk-copy.js studio-risk.js studio-risk-assay.js studio-risk-coverage.js
 studio-case.js studio-case-soh.js studio-case-warehouse.js studio-case-workbench.js studio-case-ticket.js
@@ -157,7 +157,7 @@ function schema(data) {
   triplet(data.careerUniversity, "careerUniversity");
   for (const [id, entry] of Object.entries(data.careerProjects)) {
     ref(id, projectIds, "careerProjects");
-    fields(entry, ["title", "role"], id);
+    fields(entry, ["title", "role", "impact"], id);
     list(entry.summary, `${id}.summary`).forEach((part, i) => triplet(part, `${id}.summary[${i}]`));
     tags(entry.methods, `${id}.methods`);
   }
@@ -197,6 +197,10 @@ function studySchema(data) {
   for (const study of data.studies) {
     assert.ok(Object.hasOwn(KIND, study.kind), `${study.id}: unexpected kind ${study.kind}`);
     fields(study, ["title", "summary"], study.id);
+    ref(study.topic, Object.keys(data.topics), `${study.id}.topic`);
+    assert.match(study.date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(new Date(`${study.date}T00:00:00Z`).toISOString().slice(0, 10), study.date);
+    assert.equal(study.date, "2026-12-11", `${study.id}: use the original source batch date`);
     assert.equal(new Set(study.title.map(tidy)).size, LANG.length, `${study.id}: title is translated`);
     const blocks = list(study.blocks, `${study.id}.blocks`);
     assert.ok(blocks.some(block => block[0] === "p"), `${study.id}: missing body prose`);
@@ -250,7 +254,8 @@ const ROUTES = new Set([
 const PARAMETERS = {
   lang: v => LANG.includes(v), view: v => v === "topics", filter: v => ["active", "finished"].includes(v),
   month: v => /^\d{4}-\d\d$/.test(v), day: v => /^\d{4}-\d\d-\d\d$/.test(v),
-  topic: v => ["method", "thinking", "everyday"].includes(v), entry: v => OLD.includes(v),
+  topic: v => ["method", "thinking", "everyday", "data-foundations", "statistical-inference", "applied-data-science"].includes(v),
+  entry: v => [...OLD, ...STUDY].includes(v),
   study: v => STUDY.includes(v), section: v => ["experience", "education", "research", "skills"].includes(v),
 };
 async function auditPage(page, lang) {
@@ -258,7 +263,7 @@ async function auditPage(page, lang) {
     ids: [...document.querySelectorAll("[id]")].map(el => el.id),
     links: [...document.querySelectorAll("a[href], area[href]")].map(el => el.getAttribute("href")),
     unavailable: [...document.querySelectorAll(".plain-notice, .motto-language")].map(el => el.innerText),
-    overflow: [document.documentElement, document.body, ...document.querySelectorAll(".study-shelf, .study-article, dialog[open]")]
+    overflow: [document.documentElement, document.body, ...document.querySelectorAll(".notes-reader, .study-article, dialog[open]")]
       .filter(el => el.scrollWidth > el.clientWidth + 1)
       .map(el => `${el.id || el.className || el.tagName}: ${el.scrollWidth}/${el.clientWidth}px`),
   }));
@@ -335,7 +340,37 @@ async function checkCareer(page, site, lang, data) {
   const root = await ready(page, lang, ".career-page", name);
   await label(root.locator(".career-role"), local(data.copy.careerRole, lang));
   assert.equal(await page.title(), `${name} · ${local(data.copy.career, lang)}`);
-  for (const [key, values] of Object.entries(data.careerSections)) await label(root.locator(`#career-${key}`), local(values, lang));
+  const index = root.locator(".career-index");
+  await label(index.locator("[data-career-section=research]"), local(data.careerSections.research, lang));
+  assert.equal(await index.getAttribute("aria-label"), local(data.careerCopy.sectionIndex, lang));
+  for (const [key, values] of Object.entries(data.careerSections)) {
+    await label(root.locator(`#career-${key}`), local(values, lang));
+    const chapter = index.locator(`[data-career-section=${key}]`);
+    await label(chapter, local(values, lang));
+    await linkIs(chapter, "career", lang, { section: key });
+  }
+  await index.locator("[data-career-section=research][aria-current=location]").waitFor();
+  const navTab = page.locator('.studio-nav [aria-current="page"]');
+  await label(navTab, local(data.copy.career, lang));
+  const companies = root.locator("[data-career-employer]");
+  assert.equal(await companies.count(), data.careerExperience.length);
+  for (const [i, employer] of data.careerExperience.entries()) {
+    const item = companies.nth(i), summary = item.locator(":scope > summary");
+    await label(summary.locator(".career-employer-name"), local(employer.org, lang));
+    await label(summary.locator(".career-entry-role"), local(employer.title, lang));
+    await label(summary.locator(".career-period"), local(employer.period, lang));
+    assert.equal(await item.locator(":scope > .career-projects").isVisible(), false, "every company starts closed");
+  }
+  const allCards = root.locator("[data-career-case]");
+  assert.equal(await allCards.count(), Object.keys(data.careerProjects).length);
+  for (const [id, info] of Object.entries(data.careerProjects)) {
+    const card = root.locator(`[data-career-case=${id}]`);
+    await label(card.locator(".career-case-title"), local(info.title, lang));
+    await label(card.locator(".career-case-role"), local(info.role, lang));
+    await label(card.locator(".career-case-impact"), local(info.impact, lang));
+    assert.equal(await card.locator(".career-case-copy").isVisible(), false, `${id}: project details are collapsed`);
+    await linkIs(card.locator(".career-case-copy a"), `project/${id}`, lang);
+  }
   await label(root.locator(".career-research-group").first().locator("h3"), local(data.careerCopy.publications, lang));
   const papers = root.locator(".career-paper");
   exactSet(await papers.evaluateAll(nodes => nodes.map(n => n.href)), DOI.map(doi => `https://doi.org/${doi}`), "stable DOI links");
@@ -348,6 +383,123 @@ async function checkCareer(page, site, lang, data) {
   }
   await languageMenu(page, lang, "career", { section: "research" });
   await auditPage(page, lang);
+
+  const experience = index.locator("[data-career-section=experience]");
+  await experience.press("Enter");
+  routeIs(current(page), "career", lang, { section: "experience" });
+  await index.locator("[data-career-section=experience][aria-current=location]").waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.id), "career-experience");
+  const latest = companies.first(), latestToggle = latest.locator(":scope > summary");
+  await latestToggle.press("Enter");
+  await latest.locator(":scope > .career-projects").waitFor();
+  const first = allCards.nth(0), second = allCards.nth(1);
+  await first.locator("summary").press("Space");
+  await first.locator(".career-case-copy").waitFor();
+  await label(first.locator(".career-case-summary"), data.careerProjects["risk-ranking"].summary.map(part => local(part, lang)).join(""));
+  await label(first.locator(".career-case-copy a"), `${local(data.careerCopy.caseLink, lang)} · ${local(data.careerProjects["risk-ranking"].title, lang)}`);
+  await second.locator("summary").click();
+  assert.equal(await second.locator(".career-case-copy").isVisible(), true);
+  assert.equal(await first.locator(".career-case-copy").isVisible(), true, "readers can compare expanded projects");
+  await first.locator("summary").press("Enter");
+  assert.equal(await first.locator(".career-case-copy").isVisible(), false);
+  const earlier = companies.nth(1), earlierToggle = earlier.locator(":scope > summary");
+  await latestToggle.press("Enter");
+  await latest.locator(":scope > .career-projects").waitFor({ state: "hidden" });
+  await earlierToggle.press("Space");
+  await earlier.locator(":scope > .career-projects").waitFor();
+  await earlier.locator("[data-career-case=fanqie-ip] summary").click();
+  await earlier.locator(".career-case-copy").first().waitFor();
+  await earlierToggle.press("Enter");
+  await earlier.locator(":scope > .career-projects").waitFor({ state: "hidden" });
+  await latestToggle.press("Enter");
+  await second.locator(".career-case-copy").waitFor();
+  await page.goBack();
+  await index.locator("[data-career-section=research][aria-current=location]").waitFor();
+  await label(navTab, local(data.copy.career, lang));
+  await auditPage(page, lang);
+  await index.locator("[data-career-section=skills]").click();
+  routeIs(current(page), "career", lang, { section: "skills" });
+  await index.locator("[data-career-section=skills][aria-current=location]").waitFor();
+  await label(navTab, local(data.copy.career, lang));
+  const translated = nextLang(lang);
+  await languageMenu(page, lang, "career", { section: "skills" }, translated);
+  const translatedSkills = page.locator(`html[lang="${translated}"] .career-index [data-career-section=skills][aria-current=location]`);
+  await label(translatedSkills, local(data.careerSections.skills, translated));
+}
+
+async function checkCareerReveal(page, site) {
+  await go(page, site, "career", "en");
+  await ready(page, "en", ".career-page");
+  const employers = page.locator(".career-employer");
+  const degrees = page.locator(".career-education .career-entry");
+  const fermi = page.locator('[data-career-case="fermi-surface"]');
+  assert.equal(await employers.count(), 3);
+  assert.equal(await degrees.count(), 2);
+  assert.equal(await page.locator(".career-employer[open]").count(), 0);
+
+  async function reveal(cards) {
+    const results = await cards.evaluateAll(async nodes => {
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      // Layout offsets are independent of the animated position of the card and its ancestors.
+      const tops = nodes.map(node => {
+        let top = 0;
+        for (let el = node; el; el = el.offsetParent) top += el.offsetTop;
+        return top;
+      });
+      const safe = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      const view = innerHeight - safe;
+      const stops = tops.flatMap(top => [.99, .9, .78, .65, .49].map(fraction => Math.max(0, top - safe - view * fraction)));
+      const samples = nodes.map(() => []);
+      const sample = () => nodes.map((node, i) => {
+        const opacity = Number(getComputedStyle(node).opacity);
+        const parent = node.parentElement.closest(".career-entry");
+        return {
+          alpha: opacity * (parent ? Number(getComputedStyle(parent).opacity) : 1),
+          lift: node.getBoundingClientRect().top + scrollY - tops[i],
+        };
+      });
+      let pause;
+      for (const top of [...new Set(stops)].sort((a, b) => a - b)) {
+        scrollTo({ top, behavior: "instant" });
+        await frame();
+        const current = sample();
+        current.forEach((value, i) => samples[i].push(value));
+        if (!pause && current.some(value => value.alpha > .2 && value.alpha < .85)) {
+          await new Promise(resolve => setTimeout(resolve, 160));
+          pause = [current, sample()];
+        }
+      }
+      scrollTo({ top: 0, behavior: "instant" });
+      await frame();
+      return { samples, pause, reversed: sample() };
+    });
+    assert.ok(results.pause, "a card pauses while partially revealed");
+    assert.deepEqual(...results.pause, "the effect stops when scrolling stops");
+    for (const [i, samples] of results.samples.entries()) {
+      const description = `${cards} card ${i + 1}`;
+      const [start, end] = [samples[0], samples.at(-1)];
+      const intermediate = new Set(samples.map(value => value.alpha.toFixed(2)).filter(alpha => Number(alpha) > start.alpha + .01 && Number(alpha) < .99));
+      assert.ok(intermediate.size >= 2, `${description}: scroll reveals intermediate states`);
+      assert.ok(start.alpha < .8 && start.lift - end.lift > 16, `${description}: starts visibly faint and lowered`);
+      assert.equal(end.alpha, 1, `${description}: finishes fully opaque`);
+      assert.ok(Math.abs(end.lift) < 2, `${description}: returns to its layout position`);
+      assert.equal(results.reversed[i].alpha, 1, `${description}: stays legible on reverse scroll`);
+    }
+  }
+
+  await reveal(employers.or(degrees).or(fermi));
+  assert.equal(await page.locator(".career-employer[open]").count(), 0, "reveal does not open companies");
+  const first = employers.first();
+  await first.locator(":scope > summary").click();
+  const projects = await first.locator(":scope > .career-projects").elementHandle();
+  await page.waitForFunction(list => list.getBoundingClientRect().bottom <= list.parentElement.getBoundingClientRect().bottom, projects, { timeout: 3500 });
+  const project = first.locator("[data-career-case]").last();
+  await reveal(project);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.ok(await employers.or(degrees).or(project).or(fermi).evaluateAll(nodes => nodes.every(node => {
+    const { opacity, translate } = getComputedStyle(node);
+    return opacity === "1" && translate === "none";
+  })), "reduced motion shows static cards");
 }
 
 async function checkProjects(page, site, lang, data) {
@@ -380,6 +532,13 @@ async function checkProjects(page, site, lang, data) {
 }
 
 function notesView(mode) { return { view: mode === "topics" ? "topics" : null }; }
+function noteGroup(n, mode) { return mode === "topics" ? { view: "topics", topic: n.topic } : { month: n.date.slice(0, 7), view: null }; }
+async function openNotePreview(entry) {
+  const fold = entry.locator("xpath=ancestor::*[contains(@class, 'notes-chapter-rest')]");
+  if (await fold.count() && await fold.getAttribute("inert") !== null) {
+    await entry.locator("xpath=ancestor::*[@data-reading-key]").locator(".notes-chapter-toggle").click();
+  }
+}
 async function noteIndex(page, lang, mode, data) {
   const root = await ready(page, lang, ".notes-page", local(data.copy.notes, lang));
   const reader = root.locator(`.notes-reader[data-reading-mode="${mode}"]`);
@@ -390,7 +549,8 @@ async function noteIndex(page, lang, mode, data) {
     assert.equal(await button.getAttribute("aria-pressed"), String(key === mode));
   }
   const entries = reader.locator("[data-note-entry][data-reading-day]");
-  exactSet(await entries.evaluateAll(nodes => nodes.map(el => el.dataset.noteEntry)), OLD, `${mode}: dated archive remains separate from studies`);
+  exactSet(await entries.evaluateAll(nodes => nodes.map(el => el.dataset.noteEntry)), [...OLD, ...STUDY], `${mode}: all articles share the archive`);
+  assert.equal(await root.locator(".study-shelf, [data-notes-archive]").count(), 0);
   for (const note of data.notes) {
     const entry = reader.locator(`[data-note-entry="${note.id}"]`);
     const heading = entry.locator("h3 a");
@@ -416,17 +576,10 @@ async function checkOldNotes(page, site, lang, data) {
     routeIs(current(page), "notes", lang, notesView(mode));
     const reader = await noteIndex(page, lang, mode, data);
     await auditPage(page, lang);
-    const archiveJump = page.locator("[data-notes-archive]");
-    await label(archiveJump, local(data.copy.goNotesArchive, lang));
-    await archiveJump.click();
-    assert.equal(await reader.locator(".reading-bar").evaluate(el => el === document.activeElement), true);
-    routeIs(current(page), "notes", lang, notesView(mode));
     // Open every old note from each actual archive view, and return to the same view.
     for (const note of data.notes) {
       const entry = reader.locator(`[data-note-entry="${note.id}"]`);
-      if (!(await entry.isVisible())) {
-        await reader.locator(`details:has([data-note-entry="${note.id}"]) > summary`).click();
-      }
+      await openNotePreview(entry);
       await entry.locator("h3 a").click();
       routeIs(current(page), `note/${note.id}`, lang);
       const article = await ready(page, lang, ".note-detail:not(.study-article)", local(note.title, lang));
@@ -447,25 +600,48 @@ async function checkOldNotes(page, site, lang, data) {
   }
 }
 
-async function studyIndex(page, lang, data, mode) {
-  const shelf = page.locator(".study-shelf");
-  await shelf.waitFor();
-  await label(shelf.locator("h2"), local(data.copy.learningShelf, lang));
-  await label(shelf.locator("header p"), local(data.copy.learningLead, lang));
-  exactSet(await shelf.locator("a").evaluateAll(nodes => nodes.map(el => el.id)), STUDY, `${mode}: one shelf link per study ID`);
-  for (const n of data.studies) {
-    const card = shelf.locator(`#${n.id}`);
-    assert.equal(await card.getAttribute("data-study-kind"), n.kind);
-    await label(card.locator("strong"), local(n.title, lang));
-    await label(card.locator(".study-kind"), local(data.copy[KIND[n.kind]], lang));
-    await label(card.locator(".study-read"), local(data.copy.readStudy, lang));
-    assert.ok((await text(card)).includes(tidy(local(n.summary, lang))), `${n.id}: localized shelf summary`);
-    await linkIs(card, `note/${n.id}`, lang, notesView(mode));
+async function checkArchiveGroups(reader, lang, mode, data) {
+  const chapters = reader.locator("[data-reading-key]");
+  const groups = Map.groupBy([...data.notes, ...data.studies].sort((a, b) => b.date.localeCompare(a.date)), n => mode === "topics" ? n.topic : n.date.slice(0, 7));
+  exactSet(await chapters.evaluateAll(nodes => nodes.map(el => el.dataset.readingKey)), [...groups.keys()], mode + ": archive groups");
+  for (const [key, group] of groups) {
+    const chapter = chapters.and(reader.locator('[data-reading-key="' + key + '"]'));
+    const previews = chapter.locator("[data-note-entry]");
+    assert.deepEqual(await previews.evaluateAll(nodes => nodes.map(el => el.dataset.noteEntry)), idsOf(group), key + ": group order");
+    assert.equal(await previews.filter({ visible: true }).count(), Math.min(3, group.length), key + ": initially visible previews");
+    const fold = chapter.locator(".notes-chapter-rest");
+    const toggle = chapter.locator("header > .notes-chapter-toggle");
+    const canFold = Number(group.length > 3);
+    assert.equal(await fold.count(), canFold, key + ": only long groups fold");
+    assert.equal(await toggle.count(), canFold, key + ": the control is in the card header");
+    if (canFold) {
+      assert.equal(await toggle.getAttribute("aria-controls"), await fold.getAttribute("id"));
+      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+      assert.notEqual(await fold.getAttribute("inert"), null);
+      assert.equal(await toggle.textContent(), "", key + ": the toggle is icon-only");
+      assert.equal(await toggle.getAttribute("aria-label"), local(data.copy.notesChapterToggle, lang));
+      await toggle.press("Enter");
+      assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+      assert.equal(await fold.getAttribute("inert"), null);
+      assert.equal(await previews.filter({ visible: true }).count(), group.length, key + ": keyboard expands the group");
+      await toggle.press("Space");
+      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+      assert.equal(await previews.filter({ visible: true }).count(), 3, key + ": keyboard collapses the group");
+    }
   }
-  return shelf;
+  for (const n of data.studies) {
+    const entry = reader.locator('[data-note-entry="' + n.id + '"]');
+    assert.equal(await entry.getAttribute("data-study-kind"), n.kind);
+    assert.equal(await entry.getAttribute("data-reading-day"), n.date);
+    if (mode === "notebook") assert.equal(await entry.locator("time").getAttribute("datetime"), n.date);
+    await label(entry.locator("h3 a"), local(n.title, lang));
+    await label(entry.locator(".notes-entry-kind"), local(data.copy[KIND[n.kind]], lang));
+    await label(entry.locator(".notes-entry-copy > p"), local(n.summary, lang));
+    await linkIs(entry.locator("h3 a"), "note/" + n.id, lang, noteGroup(n, mode));
+  }
 }
 
-async function checkStudyBlocks(article, n, lang, mode) {
+async function checkStudyBlocks(article, n, lang, mode, data) {
   const blocks = article.locator(".study-body > *");
   const rendered = await blocks.evaluateAll(nodes => nodes.map(node => {
     const lines = els => [...els].map(el => el.textContent);
@@ -489,7 +665,7 @@ async function checkStudyBlocks(article, n, lang, mode) {
     assert.equal(actualType, ["code", "formula"].includes(type) ? "pre" : type, context);
     switch (type) {
       case "link":
-        routeIs(actual, `note/${value}`, lang, notesView(mode));
+        routeIs(actual, `note/${value}`, lang, noteGroup(data.studies.find(note => note.id === value), mode));
         assert.equal(tidy(extra), localized(tail), context);
         break;
       case "list": assert.deepEqual(actual.map(tidy), value.map(localized), context); break;
@@ -507,37 +683,39 @@ async function checkStudies(page, site, lang, data) {
   await go(page, site, "notes", lang);
   for (const mode of ["notebook", "topics"]) {
     if (mode === "topics") await page.locator('[data-mode="topics"]').click();
-    const reader = page.locator(`.notes-reader[data-reading-mode="${mode}"]`);
-    await reader.waitFor();
-    const shelf = await studyIndex(page, lang, data, mode);
+    const reader = await noteIndex(page, lang, mode, data);
+    await checkArchiveGroups(reader, lang, mode, data);
     await auditPage(page, lang);
     for (const n of data.studies) {
-      const card = shelf.locator(`#${n.id}`);
+      const preview = reader.locator('[data-note-entry="' + n.id + '"]');
+      const card = preview.locator("h3 a"), path = "note/" + n.id;
+      const group = noteGroup(n, mode), returnParams = { ...group, entry: n.id };
+      await openNotePreview(preview);
       await card.click();
-      routeIs(current(page), `note/${n.id}`, lang, notesView(mode));
+      routeIs(current(page), path, lang, group);
       const article = await ready(page, lang, ".study-article", local(n.title, lang));
       assert.equal(await article.getAttribute("data-study-kind"), n.kind);
       await label(article.locator(".page-head > p:not(.micro)"), local(n.summary, lang));
       await label(article.locator(".page-head .micro"), local(data.copy[KIND[n.kind]], lang));
-      await checkStudyBlocks(article, n, lang, mode);
+      await checkStudyBlocks(article, n, lang, mode, data);
       const back = article.locator('a[href^="#notes"]');
-      await label(back, local(data.copy.backStudy, lang));
-      await linkIs(back, "notes", lang, { study: n.id, ...notesView(mode) });
+      await label(back, local(data.copy.backNotes, lang));
+      await linkIs(back, "notes", lang, returnParams);
       await auditPage(page, lang);
       await back.click();
-      await reader.waitFor();
-      routeIs(current(page), "notes", lang, { study: n.id, ...notesView(mode) });
-      assert.equal(await card.evaluate(el => document.activeElement === el), true, `${n.id}: return focus lands on its card`);
+      await card.waitFor();
+      routeIs(current(page), "notes", lang, returnParams);
+      assert.equal(await card.evaluate(el => document.activeElement === el), true, n.id + ": return unfolds and focuses its link");
     }
   }
-  // Reload a deep link without any in-memory navigation state. Change locale
-  // on the article and follow a related lesson without losing the topic return path.
+  // Legacy shelf bookmarks still reach the right topic even with older archive parameters.
+  await go(page, site, "notes", lang, { view: "topics", topic: "method", entry: OLD[1], study: "study-partial-pooling" });
+  const restored = page.locator('[data-reading-key="statistical-inference"] [data-note-entry="study-partial-pooling"] h3 a');
+  await restored.waitFor();
+  assert.equal(await restored.evaluate(el => el === document.activeElement), true);
   const first = data.studies.find(n => n.id === "study-data-basics");
-  const archive = { view: "topics", topic: "method", entry: "look-at-the-queue" };
-  await go(page, site, "notes", lang, archive);
-  const card = page.locator(".study-shelf #study-data-basics");
-  await linkIs(card, "note/study-data-basics", lang, archive);
-  await card.click();
+  const archive = noteGroup(first, "topics");
+  await go(page, site, "note/study-data-basics", lang, archive);
   await ready(page, lang, ".study-article", local(first.title, lang));
   await page.reload();
   await ready(page, lang, ".study-article", local(first.title, lang));
@@ -546,10 +724,11 @@ async function checkStudies(page, site, lang, data) {
   const article = await ready(page, next, ".study-article", local(first.title, next));
   await article.locator('.study-body a[href^="#note/study-bayes"]').click();
   const bayes = data.studies.find(n => n.id === "study-bayes");
+  const bayesGroup = noteGroup(bayes, "topics");
   const related = await ready(page, next, ".study-article", local(bayes.title, next));
-  routeIs(current(page), "note/study-bayes", next, archive);
+  routeIs(current(page), "note/study-bayes", next, bayesGroup);
   const back = related.locator('a[href^="#notes"]');
-  const returnParams = { ...archive, study: bayes.id };
+  const returnParams = { ...bayesGroup, entry: bayes.id };
   await linkIs(back, "notes", next, returnParams);
   await back.click();
   await noteIndex(page, next, "topics", data);
@@ -704,7 +883,7 @@ async function checkTransport(browser, site, widths) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
       const copies = Object.fromEntries(Object.keys(PROJECT).map(id => [id, new Map()]));
       for (const lang of LANG) {
-        for (const [section, exercise] of [["Home", checkHome], ["Career", checkCareer], ["Projects", checkProjects], ["old notes", checkOldNotes], ["study shelf and articles", checkStudies]]) {
+        for (const [section, exercise] of [["Home", checkHome], ["Career", checkCareer], ["Projects", checkProjects], ["old notes", checkOldNotes], ["combined archive and study articles", checkStudies]]) {
           await check(`${width}px ${lang} ${section}`, () => exercise(page, site, lang, data));
         }
         for (const project of data.projects) await check(`${width}px ${lang} ${project.id}`, () => checkDemo(page, site, lang, data, project, copies[project.id]));
@@ -740,6 +919,12 @@ async function main() {
   assert.ok(args.every(arg => arg === "--http"), "Usage: node studio-i18n-test.js [--http]");
   const browser = await chromium.launch({ channel: "chrome" });
   try {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const page = await browser.newPage({ viewport, offline: true, reducedMotion: "no-preference" });
+      try { await checkCareerReveal(page, SITE); }
+      finally { await page.close(); }
+    }
+    console.log("Career scroll reveal passed at 1440 / 390px.");
     const failures = await checkTransport(browser, SITE, [1440, 390, 320]);
     if (args.includes("--http")) failures.push(...await withHttp(site => checkTransport(browser, site, [1440, 390, 320])));
     if (failures.length) {

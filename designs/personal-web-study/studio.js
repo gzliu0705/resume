@@ -12,8 +12,9 @@ const upMark=svgIcon('<path d="M12 20V4m-6 6 6-6 6 6"/>');
 const learningById=new Map((typeof studyNotes==="undefined"?[]:studyNotes).map(n=>[n.id,n]));
 const studyKinds={lesson:"studyLesson",guide:"studyGuide",scenario:"studyScenario"};
 const noteById=new Map([...notes.map(n=>[n.id,n]),...learningById]);
-const orderedNotes=[...notes].sort((a,b)=>b.date.localeCompare(a.date));
-const noteMonths=[...new Set(orderedNotes.map(n=>n.date.slice(0,7)))];
+const sortNotes=entries=>[...entries].sort((a,b)=>b.date.localeCompare(a.date));
+const orderedNotes=sortNotes(notes), archiveNotes=sortNotes(noteById.values());
+const noteMonths=[...new Set(archiveNotes.map(n=>n.date.slice(0,7)))];
 const indexDate=noteMonths[0], monthStyle={year:"numeric",month:"long",calendar:"gregory"};
 const projectById=id=>projects.find(p=>p.id===id);
 const featured=projectById(featuredProject), riskProject="risk-ranking";
@@ -44,24 +45,26 @@ function route(){
   const path=simple||detail?rawPath:"not-found";
   const [page,id]=path.split("/"); const q=new URLSearchParams(query);
   const l=locales.indexOf(q.get("lang")); const mode=q.get("view")==="topics"?"topics":"notebook";
-  const requestedDay=notes.some(n=>n.date===q.get("day"))?q.get("day"):"";
-  const requestedMonth=[q.get("month"),requestedDay.slice(0,7),q.get("cal")].find(key=>noteMonths.includes(key))||"";
+  // Old study-shelf bookmarks still resolve to the corresponding archive entry.
+  const selected=page==="notes"?(learningById.get(q.get("study"))||noteById.get(q.get("entry"))):null;
+  const requestedDay=archiveNotes.some(n=>n.date===q.get("day"))?q.get("day"):"";
+  const requestedMonth=[selected?.date.slice(0,7),q.get("month"),requestedDay.slice(0,7),q.get("cal")].find(key=>noteMonths.includes(key))||"";
   const month=requestedMonth||indexDate||"";
   const day=requestedDay.startsWith(month)?requestedDay:"";
-  const entry=notes.some(n=>n.id===q.get("entry"))?q.get("entry"):"";
-  const topic=Object.hasOwn(topics,q.get("topic"))?q.get("topic"):"all";
+  const entry=selected?.id||"";
+  const topic=selected?.topic||(Object.hasOwn(topics,q.get("topic"))?q.get("topic"):"all");
   const filter=projects.some(p=>p.stage===q.get("filter"))?q.get("filter"):"all";
   const careerSection=Object.hasOwn(careerSections,q.get("section"))?q.get("section"):"";
-  const studyEntry=page==="notes"&&learningById.has(q.get("study"))?q.get("study"):"";
-  return {path,page,id,studyEntry,legacyAbout,careerSection,locale:Math.max(0,l),mode,month,requestedMonth,day,topic,filter,entry};
+  return {path,page,id,legacyAbout,careerSection,locale:Math.max(0,l),mode,month,requestedMonth,day,topic,filter,entry};
 }
 function url(path, opts={}, l=state.locale){
   const q=new URLSearchParams(); if(l)q.set("lang",locales[l]);
   Object.entries(opts).forEach(([k,v])=>{if(v)q.set(k,v);});
   return `#${path}${q.size?"?"+q:""}`;
 }
-function noteParams({mode,month,requestedMonth,day,topic,entry,studyEntry}=state){return mode==="topics"?{view:"topics",topic:topic==="all"?"":topic,entry,study:studyEntry}:{month:month!==indexDate||requestedMonth===month?month:"",day,entry,study:studyEntry};}
-function params(){return state.page==="notes"?noteParams():state.page==="projects"&&state.filter!=="all"?{filter:state.filter}:state.page==="career"?{section:state.careerSection}:state.page==="note"&&learningById.has(state.id)?noteParams():{};}
+function noteParams({mode,month,requestedMonth,day,topic,entry}=state){return mode==="topics"?{view:"topics",topic:topic==="all"?"":topic,entry}:{month:month!==indexDate||requestedMonth===month?month:"",day,entry};}
+function noteGroup(n){return state.mode==="topics"?{view:"topics",topic:n.topic}:{month:n.date.slice(0,7)};}
+function params(){return state.page==="notes"?noteParams():state.page==="projects"&&state.filter!=="all"?{filter:state.filter}:state.page==="career"?{section:state.careerSection}:state.page==="note"&&learningById.has(state.id)?noteGroup(learningById.get(state.id)):{};}
 function signature(animate){
   const drawing=inkSignature(t("name"));
   return drawing?`<span class="signature${animate?" ink-draw":""}"><span class="sr">${localized(copy.name)}</span>${drawing}</span>`:localized(copy.name);
@@ -294,37 +297,38 @@ function mountWorkCovers(list){
  return ()=>{observer.disconnect();reduced.removeEventListener("change",sync);};
 }
 const noteCount=n=>`${new Intl.NumberFormat(locales[state.locale]).format(n)}${state.locale===1?" ":""}${t(n===1?"countOne":"count")}`;
-const noteSymbols={method:"ring",thinking:"diamond",everyday:"sun"};
+const noteSymbols={method:"ring",thinking:"diamond",everyday:"sun","data-foundations":"ring","statistical-inference":"diamond","applied-data-science":"sun"};
 const noteSymbol=key=>`<span class="note-symbol" data-symbol="${noteSymbols[key]}" aria-hidden="true"></span>`;
 function notePreview(n,{showTopic=false,timeline=false}={}){
  const topic=showTopic?`<span class="notes-entry-topic">${noteSymbol(n.topic)}${localized(topics[n.topic])}</span>`:"";
  const status=n.date?(timeline?"":date(n.date)):`<span class="note-draft-label">${t("draftLabel")}</span>`;
- const meta=status+topic;
+ const study=learningById.has(n.id);
+ const kind=study?`<span class="notes-entry-kind">${t(studyKinds[n.kind])}</span>`:"";
+ const meta=status+topic+kind;
  const shortDate=timeline?`<time class="notes-entry-day" datetime="${n.date}">${niceDate(n.date,{month:"short",day:"numeric",calendar:"gregory"})}</time>`:"";
  const heading=localized(n.title);
- return `<article class="note-preview${timeline?' note-timeline-entry':''}" data-note-entry="${escapeHTML(n.id)}"${n.date?` data-reading-day="${n.date}"`:""} tabindex="-1">
- ${shortDate}<div class="notes-entry-copy"><h3>${n.date?`<a href="${url("note/"+n.id)}">${heading}${arrow()}</a>`:heading}</h3><p>${localized(n.text)}</p>${meta?`<div class="note-meta">${meta}</div>`:""}</div></article>`;
+ return `<article class="note-preview${timeline?' note-timeline-entry':''}" data-note-entry="${escapeHTML(n.id)}"${n.date?` data-reading-day="${n.date}"`:""}${study?` data-study-kind="${n.kind}"`:""} tabindex="-1">
+ ${shortDate}<div class="notes-entry-copy"><h3>${n.date?`<a href="${url("note/"+n.id,study?noteGroup(n):{})}">${heading}${arrow()}</a>`:heading}</h3><p>${localized(study?n.summary:n.text)}</p>${meta?`<div class="note-meta">${meta}</div>`:""}</div></article>`;
 }
 function monthChapters(){
  const months=new Map(noteMonths.map(key=>[key,[]]));
- orderedNotes.forEach(n=>months.get(n.date.slice(0,7)).push(n));
+ archiveNotes.forEach(n=>months.get(n.date.slice(0,7)).push(n));
  return [...months].map(([key,entries])=>({key,label:niceDate(key,monthStyle),entries}));
 }
 function topicChapters(){
- const entries=[...orderedNotes,...noteDrafts];
+ const entries=[...archiveNotes,...noteDrafts];
  return Object.keys(topics).map(key=>({key,label:localized(topics[key]),intro:localized(topicIntros[key]),entries:entries.filter(n=>n.topic===key)})).filter(chapter=>chapter.entries.length);
 }
 function notesChapter({key,label,intro,entries},byMonth){
- let body;
- if(byMonth)body=entries.map(n=>notePreview(n,{showTopic:true,timeline:true})).join("");
- else{
-   const [first,...rest]=entries;
-   const more=rest.length?`<details class="notes-shelf-rest"${rest.some(n=>n.id===state.entry)?" open":""}><summary><span class="notes-shelf-more">${t("shelfMore").replace("{count}",noteCount(rest.length))}</span><span class="notes-shelf-less">${t("shelfLess")}</span>${arrow("⌄")}</summary><div>${rest.map(n=>notePreview(n)).join("")}</div></details>`:"";
-   body=notePreview(first)+more;
- }
+ const preview=n=>notePreview(n,{showTopic:byMonth,timeline:byMonth});
+ const visible=entries.slice(0,3), rest=entries.slice(visible.length);
+ const restOpen=rest.some(n=>n.id===state.entry||(!state.entry&&n.date===state.day&&!visible.some(n=>n.date===state.day)));
+ const restId=`chapter-${key}-rest`;
+ const toggle=rest.length?`<button type="button" class="notes-chapter-toggle" aria-label="${escapeHTML(t("notesChapterToggle"))}" aria-expanded="${restOpen}" aria-controls="${restId}"><span class="notes-chapter-chevron" aria-hidden="true"></span></button>`:"";
+ const more=rest.length?`<div class="notes-chapter-rest" id="${restId}"${restOpen?"":" inert"}><div>${rest.map(preview).join("")}</div></div>`:"";
  return `<section class="reading-chapter notes-paper ${byMonth?"notes-month":"notes-shelf"}" data-reading-key="${key}" aria-labelledby="chapter-${key}">
- <header class="notes-chapter-label"${byMonth?"":` data-shelf="${key}"`}>${byMonth?"":noteSymbol(key)}<h2 id="chapter-${key}" tabindex="-1">${label}</h2><span class="notes-count">${noteCount(entries.length)}</span>${intro?`<p>${intro}</p>`:""}</header>
- <div class="notes-chapter-body">${body}</div></section>`;
+ <header class="notes-chapter-label"><div class="notes-chapter-heading">${byMonth?"":noteSymbol(key)}<h2 id="chapter-${key}" tabindex="-1">${label}</h2><span class="notes-count">${noteCount(entries.length)}</span></div>${toggle}${intro?`<p>${intro}</p>`:""}</header>
+ <div class="notes-chapter-body">${visible.map(preview).join("")}${more}</div></section>`;
 }
 function draftNotes(){
  if(!noteDrafts.length)return "";
@@ -344,11 +348,6 @@ function readingBookmarks(chapters,current,byMonth){
    return `<details class="reading-year" data-reading-year="${year}"${active?" open data-current-year":""}><summary><span>${year}</span><span class="reading-year-chevron" aria-hidden="true"></span></summary><div class="reading-months">${months.map(c=>bookmark(c,niceDate(c.key,{month:"long",calendar:"gregory"}))).join("")}</div></details>`;
  }).join("");
 }
-function studyHref(id){return url("note/"+id,noteParams({...state,studyEntry:""}));}
-function studyShelf(){
- const links=[...learningById.values()].map(n=>`<li><a class="study-entry" data-study-kind="${n.kind}" id="${n.id}" href="${studyHref(n.id)}"><span class="study-kind">${t(studyKinds[n.kind])}</span><strong>${localized(n.title)}</strong><span>${localized(n.summary)}</span><span class="study-read">${t("readStudy")}${arrow("↗")}</span></a></li>`).join("");
- return `<section class="notes-paper study-shelf" aria-labelledby="study-shelf-title"><header><h2 id="study-shelf-title">${localized(copy.learningShelf)}</h2><p>${t("learningLead")}</p></header>${links?`<ul class="study-grid" role="list">${links}</ul>`:translationNotice()}</section>`;
-}
 function notesPage(){
  const {mode,month,topic}=state, byMonth=mode==="notebook";
  const chapters=byMonth?monthChapters():topicChapters();
@@ -358,8 +357,8 @@ function notesPage(){
  <div class="reading-bar" tabindex="-1">${byMonth?"":`<div class="reading-current"><span class="micro">${t("currentTopic")}</span><strong data-reading-current>${current.label}</strong></div>`}
  <nav class="reading-index" aria-label="${t(byMonth?"yearsWithNotes":"topics")}">${readingBookmarks(chapters,current,byMonth)}</nav></div>
  <div class="reading-chapters">${chapters.map(c=>notesChapter(c,byMonth)).join("")}${drafts}</div></div>`:"";
- return `<div class="page notes-page"><header class="page-head notes-mast"><h1>${t("notes")}</h1><p>${t("noteLead")}</p><div class="notes-mode" role="group" aria-label="${t("notes")}"><button type="button" class="segment" data-mode="notebook" aria-pressed="${byMonth}">${t("notebook")}</button><button type="button" class="segment" data-mode="topics" aria-pressed="${!byMonth}">${t("topics")}</button>${reader?`<button type="button" class="notes-archive-jump" data-notes-archive>${t("goNotesArchive")}${arrow("↓")}</button>`:""}</div></header>
- ${studyShelf()}${reader||drafts||`<p class="notes-empty">${t("noNotes")}</p>`}</div>`;
+ return `<div class="page notes-page"><header class="page-head notes-mast"><h1>${t("notes")}</h1><p>${t("noteLead")}</p><div class="notes-mode" role="group" aria-label="${t("notes")}"><button type="button" class="segment" data-mode="notebook" aria-pressed="${byMonth}">${t("notebook")}</button><button type="button" class="segment" data-mode="topics" aria-pressed="${!byMonth}">${t("topics")}</button></div></header>
+ ${reader||drafts||`<p class="notes-empty">${t("noNotes")}</p>`}</div>`;
 }
 function mountNotesReader(reader){
  const bar=reader.querySelector(".reading-bar"), label=reader.querySelector("[data-reading-current]"), rail=reader.querySelector(".reading-index");
@@ -400,9 +399,7 @@ function mountNotesReader(reader){
    // jump selected at the scroll limit, without padding out the last page.
    if(pinnedEnd!==null){if(Math.abs(scrollY-pinnedEnd)<=2)return;pinnedEnd=null;}
    const line=offset()+6;
-   // Scrolling within the study shelf must not rewrite the selected archive bookmark.
    if(reader.getBoundingClientRect().top>line)return;
-   if(state.studyEntry){state.studyEntry="";rememberReading();}
    let active=chapters[0];
    for(const chapter of chapters){if(chapter.getBoundingClientRect().top>line)break;active=chapter;}
    if(limit>2&&scrollY>=limit-2&&chapters.at(-1).getBoundingClientRect().top<innerHeight-18)active=chapters.at(-1);
@@ -414,11 +411,9 @@ function mountNotesReader(reader){
    if(!chapter)return;
    const articles=[...chapter.querySelectorAll("[data-note-entry]")];
    const article=articles.find(n=>n.dataset.noteEntry===entry)||(day?articles.find(n=>n.dataset.readingDay===day):undefined);
-   const shelf=article?.closest("details");
-   if(shelf)shelf.open=true;
    const link=bookmarks.find(a=>a.dataset.readingLink===key);
    if(link)reveal(link);
-   if(focus)(article||chapter.querySelector("h2")).focus({preventScroll:true});
+   if(focus)(article?.querySelector("h3 a")||article||chapter.querySelector("h2")).focus({preventScroll:true});
    const top=(article||chapter).getBoundingClientRect().top+scrollY-offset(), limit=bottom();
    pinnedEnd=top>=limit-2?limit:null;
    if(pinnedEnd!==null){update(chapter);behavior="instant";}
@@ -516,7 +511,6 @@ function rememberReading(){
  const target=url("notes",lastNotes);
  if(target!==location.hash){history.replaceState(history.state,"",target);lastHash=target;}
  refreshLanguageLinks();
- for(const card of main.querySelectorAll(".study-entry"))card.href=studyHref(card.id);
 }
 function projectLink(p){return quiet("project/"+p.id,localized(p.title));}
 function projectPage(p,scene=false){
@@ -546,12 +540,12 @@ function studyArticle(n){
    if(type==="list")return `<ul>${value.map(item=>`<li>${localized(item)}</li>`).join("")}</ul>`;
    if(type==="formula"||type==="code")return `<pre class="study-example" tabindex="0"><code>${escapeHTML(value)}</code></pre>`;
    if(type==="table")return `<div class="study-table" tabindex="0"><table><thead><tr>${value.map(item=>`<th scope="col">${localized(item)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((cell,i)=>i===0?`<th scope="row">${localized(cell)}</th>`:`<td>${localized(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-   if(type==="link"&&learningById.has(value))return `<p><a href="${url("note/"+value,noteParams())}">${localized(rows)}${arrow("→")}</a></p>`;
+   if(type==="link"&&learningById.has(value))return `<p><a href="${url("note/"+value,noteGroup(learningById.get(value)))}">${localized(rows)}${arrow("→")}</a></p>`;
    return "";
  };
  const complete=[n.title,n.summary,...n.blocks.flatMap(texts)].every(hasTranslation);
- const back=url("notes",{...noteParams(),study:n.id});
- return `<article class="page note-detail study-article" data-study-kind="${n.kind}"><a class="quiet" href="${back}">${arrow("←")}${t("backStudy")}</a>${title(localized(n.title),localized(n.summary),t(studyKinds[n.kind]))}<div class="notes-paper study-body">${complete?n.blocks.map(renderBlock).join(""):translationNotice()}</div></article>`;
+ const back=url("notes",{...noteGroup(n),entry:n.id});
+ return `<article class="page note-detail study-article" data-study-kind="${n.kind}"><a class="quiet" href="${back}">${arrow("←")}${t("backNotes")}</a>${title(localized(n.title),localized(n.summary),t(studyKinds[n.kind]))}<div class="notes-paper study-body">${complete?n.blocks.map(renderBlock).join(""):translationNotice()}</div></article>`;
 }
 function notePage(n){
  if(learningById.has(n.id))return studyArticle(n);
@@ -569,9 +563,15 @@ function careerProject(id){
 function careerEmphasis(parts){
  return parts.map((part,i)=>i%2?`<strong>${localized(part)}</strong>`:localized(part)).join("");
 }
+const careerDisclosureMark=svgIcon('<path d="M5 12h14"/><path class="career-plus-stroke" d="M12 5v14"/>');
+const careerDisclosureIcon=`<span class="career-disclosure-icon" aria-hidden="true">${careerDisclosureMark}</span>`;
 function careerCase(id){
  const project=projectById(id), item=careerProjects[id];
- return project&&item?`<div class="career-case"><div class="career-case-cover" aria-hidden="true">${art(project)}</div><div class="career-case-copy"><div class="career-case-heading"><h4>${careerProject(id)}</h4><p class="career-case-role">${localized(item.role)}</p></div><p class="career-case-summary">${careerEmphasis(item.summary)}</p>${careerTags(item.methods)}</div></div>`:"";
+ if(!project||!item)return "";
+ const name=localized(item.title);
+ return `<div class="career-case-slot"><div class="career-case" data-career-case="${id}"><div class="career-case-cover" aria-hidden="true">${art(project)}</div><details class="career-disclosure">
+  <summary class="career-disclosure-toggle career-case-toggle"><span class="career-case-scan"><span class="career-case-heading"><span class="career-case-title">${name}</span><span class="career-case-role">${localized(item.role)}</span></span><strong class="career-case-impact">${localized(item.impact)}</strong></span>${careerDisclosureIcon}</summary>
+  <div class="career-case-copy"><p class="career-case-summary">${careerEmphasis(item.summary)}</p>${careerTags(item.methods)}<a class="career-link" href="${url("project/"+id)}">${localized(careerCopy.caseLink)}<span class="sr"> · ${name}</span>${arrow("→")}</a></div></details></div></div>`;
 }
 function careerPaper({role,title,journal,doi}){
  return `<li><a class="career-paper" href="https://doi.org/${escapeHTML(doi)}" target="_blank" rel="noopener noreferrer"><span class="career-label">${localized(careerCopy[role])}</span><strong>${localized(title)}</strong><span class="career-citation" lang="en">${escapeHTML(journal)}</span>${arrow()}</a></li>`;
@@ -579,10 +579,12 @@ function careerPaper({role,title,journal,doi}){
 function career(){
  const labels=Object.entries(careerSections);
  const sectionNumber=i=>String(i+1).padStart(2,"0");
+ const number=i=>`<span class="career-section-number" aria-hidden="true">${sectionNumber(i)}</span>`;
+ const sectionNav=`<nav class="career-index" aria-label="${localized(careerCopy.sectionIndex)}"><ol role="list">${labels.map(([key,label],i)=>`<li><a href="${url("career",{section:key})}" data-career-section="${key}">${number(i)}<span>${localized(label)}</span></a></li>`).join("")}</ol></nav>`;
  const employers=`<ul class="career-employers" role="list" aria-label="${escapeHTML(pick(careerCopy.employers))}">${careerExperience.map(({org,site,logo})=>`<li><a href="${escapeHTML(site)}" target="_blank" rel="noopener noreferrer"><img src="career-marks/${escapeHTML(logo)}" alt="" width="20" height="20">${localized(org)}${arrow()}</a></li>`).join("")}</ul>`;
- const experience=`<ol class="career-timeline" role="list">${careerExperience.map(entry=>`<li><article class="career-entry">
-  <header class="career-entry-head"><div><h3>${localized(entry.org)}</h3><p class="career-entry-role">${localized(entry.title)}</p></div><p class="career-period">${localized(entry.period)}</p></header>
-  <ul class="career-projects" role="list">${entry.projects.map(id=>`<li>${careerCase(id)}</li>`).join("")}</ul></article></li>`).join("")}</ol>`;
+ const experience=`<ol class="career-timeline" role="list">${careerExperience.map(entry=>`<li><details class="career-entry career-disclosure career-employer" data-career-employer="${entry.key}">
+  <summary class="career-disclosure-toggle career-employer-toggle"><span class="career-entry-head"><span class="career-employer-identity"><strong class="career-employer-name">${localized(entry.org)}</strong><span class="career-entry-role">${localized(entry.title)}</span></span><span class="career-period">${localized(entry.period)}</span></span>${careerDisclosureIcon}</summary>
+  <ul class="career-projects" role="list">${entry.projects.map(id=>`<li>${careerCase(id)}</li>`).join("")}</ul></details></li>`).join("")}</ol>`;
  const education=`<ol class="career-timeline career-education" role="list">${careerEducation.map(entry=>`<li><article class="career-entry"><header class="career-entry-head"><div><h3>${localized(entry.degree)}</h3><p class="career-entry-role">${localized(careerUniversity)}</p></div><p class="career-period">${localized(entry.period)}</p></header>
   ${entry.project?careerCase(entry.project):`<div><p class="career-label">${localized(careerCopy.honours)}</p>${careerTags(entry.honours)}</div>`}</article></li>`).join("")}</ol>`;
  const research=`<div class="career-research-group"><h3>${localized(careerCopy.publications)}</h3><ul class="career-papers" role="list">${careerPapers.map(careerPaper).join("")}</ul></div>
@@ -592,58 +594,131 @@ function career(){
  const email=escapeHTML(contactEmail);
  const contact=`<div class="career-contact" role="group" aria-label="${t("contact")}"><a href="mailto:${email}">${googleMark}<span>${email}</span></a><a class="career-linkedin" href="${escapeHTML(linkedinProfile)}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">${linkedInMark}</a></div>`;
  return `<article class="career-page"><header class="career-lead"><div class="wrap"><div class="career-hero-top"><div class="career-identity"><h1>${localized(copy.name)}</h1><p class="career-role">${t("careerRole")}</p>${contact}</div><div class="career-profile-meta"><p class="career-disciplines">${localized(careerCopy.disciplines)}</p><ul class="career-status" role="list"><li>${localized(careerCopy.open)}</li><li>${localized(careerCopy.visa)}</li></ul>${employers}</div></div><div class="career-summary"><p class="career-label">${localized(careerCopy.summary)}</p><p class="career-overview">${careerEmphasis(careerCopy.overview)}</p></div></div></header>
-  <div class="wrap career-body">${labels.map(([key,label],i)=>`<section class="career-section" aria-labelledby="career-${key}"><div class="career-section-head"><span class="career-section-number" aria-hidden="true">${sectionNumber(i)}</span><h2 id="career-${key}" tabindex="-1">${localized(label)}</h2></div>${content[key]}</section>`).join("")}</div></article>`;
+  <div class="wrap career-body">${sectionNav}<div class="career-sections">${labels.map(([key,label],i)=>`<section class="career-section" aria-labelledby="career-${key}"><div class="career-section-head">${number(i)}<h2 id="career-${key}" tabindex="-1">${localized(label)}</h2></div>${content[key]}</section>`).join("")}</div></div></article>`;
 }
-function goCareerSection(key){
+let stopCareerJump;
+function goCareerSection(key,animate=false){
+ stopCareerJump?.();
  const target=key&&document.getElementById(`career-${key}`);
- target?.scrollIntoView({block:"start",behavior:"instant"});
+ if(!target)return;
+ if(!animate||reduced.matches||routeForcedColors.matches){
+   target.scrollIntoView({block:"start",behavior:"instant"});
+   return;
+ }
+ const root=document.documentElement;
+ const gap=parseFloat(getComputedStyle(root).scrollPaddingTop)||0;
+ const destination=()=>Math.max(0,Math.min(scrollY+target.getBoundingClientRect().top-gap,root.scrollHeight-root.clientHeight));
+ const from=scrollY, distance=Math.abs(destination()-from);
+ if(distance<2)return;
+ // Short hops still ease in and out; long jumps pick up speed without lingering.
+ const duration=Math.min(640,Math.max(340,270+Math.sqrt(distance)*6));
+ const input=new AbortController(), {signal}=input;
+ let frame, start;
+ function stop(){cancelAnimationFrame(frame);input.abort();stopCareerJump=null;}
+ function tick(now){
+   start??=now;
+   const progress=Math.min(1,(now-start)/duration);
+   const eased=progress*progress*(3-2*progress);
+   window.scrollTo({top:from+(destination()-from)*eased,behavior:"instant"});
+   if(progress<1)frame=requestAnimationFrame(tick);
+   else stop();
+ }
+ stopCareerJump=stop;
+ for(const name of ["wheel","touchstart","pointerdown","keydown","resize"])window.addEventListener(name,stop,{passive:true,signal});
+ for(const mode of [reduced,routeForcedColors])mode.addEventListener("change",stop,{signal});
+ frame=requestAnimationFrame(tick);
 }
-function mountCareerScroll(page){
- const cards=Array.from(page.querySelectorAll(".career-case"),card=>({card,cover:card.querySelector(".career-case-cover"),edge:null}));
- const events=new AbortController(), {signal}=events;
- let frame=0;
- function update(){
-   frame=0;
-   const root=document.documentElement;
-   const safeTop=parseFloat(getComputedStyle(root).scrollPaddingTop)||0;
-   const view=Math.max(1,root.clientHeight-safeTop);
-   // Open the artwork between the lower viewport and the reading area, never moving the copy.
-   const edges=reduced.matches||routeForcedColors.matches?[]:cards.map(({card})=>{
-     const y=card.getBoundingClientRect().top;
-     return Math.round(107*Math.min(1,Math.max(0,(y-safeTop-view*.36)/(view*.51))));
-   });
-   edges.forEach((edge,i)=>{
-     const item=cards[i];
-     if(edge===item.edge)return;
-     item.cover.style.setProperty("--career-art-edge",`${edge}%`);
-     item.edge=edge;
+function mountCareerMotion(){
+ const page=main.querySelector(".career-page"), root=document.documentElement;
+ const selector=".career-entry,.career-case,.career-papers li,.career-skill,.career-patent";
+ const cards=new Map();
+ for(const node of page.querySelectorAll(selector)){
+   cards.set(node,{
+     node, anchor:node.closest(".career-case-slot")||node,
+     parent:cards.get(node.parentElement.closest(selector)), owner:node.parentElement.closest(".career-employer"),
+     cover:node.querySelector(":scope > .career-case-cover"), edge:null, progress:0, shift:0, opacity:1
    });
  }
+ const items=[...cards.values()];
+ const links=[...page.querySelectorAll("[data-career-section]")];
+ const headings=links.map(link=>document.getElementById(`career-${link.dataset.careerSection}`));
+ const events=new AbortController(), {signal}=events;
+ // A bookmark starts at readable content, but a normal landing still reveals the cards below the hero.
+ let frame=0,current,finishVisible=scrollY>0;
+ const canMove=()=>!reduced.matches&&!routeForcedColors.matches;
+ const clamp=value=>Math.min(1,Math.max(0,value));
+ function paint(item,progress,lift){
+   item.progress=progress;
+   const ease=1-Math.pow(1-progress,1.22);
+   item.shift=Math.round(lift*(1-ease)*10)/10;
+   item.opacity=0.12+0.88*ease;
+   // Nested cards already move and fade with their parent. Apply only the remainder.
+   const y=`${(item.shift-(item.parent?.shift??0)).toFixed(1)}px`;
+   const alpha=clamp(item.opacity/(item.parent?.opacity??1)).toFixed(3);
+   const style=item.node.style;
+   if(style.getPropertyValue("--career-card-y")!==y)style.setProperty("--career-card-y",y);
+   if(style.getPropertyValue("--career-card-opacity")!==alpha)style.setProperty("--career-card-opacity",alpha);
+ }
+ function update(){
+   frame=0;
+   const safeTop=parseFloat(getComputedStyle(root).scrollPaddingTop)||0;
+   const view=Math.max(1,root.clientHeight-safeTop);
+   const readingLine=safeTop+Math.min(72,view*.14);
+   let index=0;
+   for(let i=1;i<headings.length&&headings[i].getBoundingClientRect().top<=readingLine;i++)index=i;
+   const atBottom=scrollY>0&&scrollY+root.clientHeight>=root.scrollHeight-1;
+   // On tall viewports the footer can stop the last heading short of the reading line.
+   if(atBottom)index=headings.length-1;
+   if(index!==current){
+     links[current]?.removeAttribute("aria-current");
+     links[index].setAttribute("aria-current","location");
+     current=index;
+   }
+   if(!canMove())return;
+   // Measure the unshifted layout; neither the reveal nor the hover may feed back into it.
+   const positions=items.map(item=>item.owner&&!item.owner.open?null:
+     item.anchor.getBoundingClientRect().top-(item.anchor===item.node?item.shift:(item.parent?.shift??0)));
+   const start=safeTop+view*.98, distance=view*.44, lift=Math.min(80,view*.14);
+   positions.forEach((y,i)=>{
+     if(y===null)return;
+     const item=items[i];
+     const progress=(finishVisible||atBottom)&&y<root.clientHeight?1:Math.max(item.progress,clamp((start-y)/distance));
+     // Once revealed, keep the card legible when the reader scrolls back up.
+     paint(item,progress,lift);
+     if(!item.cover)return;
+     const edge=Math.round(113*clamp((y-safeTop-view*.36)/(view*.51)));
+     if(edge!==item.edge){item.cover.style.setProperty("--career-art-edge",`${edge}%`);item.edge=edge;}
+   });
+   finishVisible=false;
+ }
  function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+ function changeMotion(){
+   if(!canMove())for(const item of items){
+     item.node.style.removeProperty("--career-card-y");
+     item.node.style.removeProperty("--career-card-opacity");
+     item.progress=item.shift=0;
+     item.opacity=1;
+   }
+   // Leave already readable content unchanged when motion is re-enabled.
+   finishVisible=true;
+   schedule();
+ }
  window.addEventListener("scroll",schedule,{passive:true,signal});
  window.addEventListener("resize",schedule,{signal});
- reduced.addEventListener("change",schedule,{signal});
- routeForcedColors.addEventListener("change",schedule,{signal});
+ reduced.addEventListener("change",changeMotion,{signal});
+ routeForcedColors.addEventListener("change",changeMotion,{signal});
+ page.addEventListener("toggle",schedule,{capture:true,signal});
+ page.addEventListener("focusin",event=>{
+   const item=cards.get(event.target.closest(selector));
+   if(!item||!canMove())return;
+   if(item.parent)paint(item.parent,1,0);
+   paint(item,1,0);
+   schedule();
+ },{signal});
  const size=typeof ResizeObserver==="function"?new ResizeObserver(schedule):null;
  size?.observe(page);
  update();
  return ()=>{events.abort();cancelAnimationFrame(frame);size?.disconnect();};
-}
-function mountCareerMotion(){
- const page=main.querySelector(".career-page");
- const stopScroll=mountCareerScroll(page);
- if(reduced.matches||typeof IntersectionObserver!=="function")return stopScroll;
- const observer=new IntersectionObserver(entries=>{
-   for(const {target,isIntersecting} of entries){
-     if(!isIntersecting)continue;
-     observer.unobserve(target);
-     if(!reduced.matches&&!routeForcedColors.matches)target.animate?.([
-       {opacity:.78,translate:"0 5px"},{opacity:1,translate:"none"}
-     ],{duration:240,easing:"cubic-bezier(.2,.72,.25,1)"});
-   }
- },{threshold:.12});
- page.querySelectorAll(".career-papers li,.career-patent,.career-skill").forEach(item=>observer.observe(item));
- return ()=>{stopScroll();observer.disconnect();};
 }
 function syncTop(){
  if(!topSlot)return;
@@ -987,7 +1062,7 @@ function navigate(origin){
  const enteringCase=next.page==="project"&&typeof studioCases[next.id]==="function";
  const leavingCase=state.page==="project"&&typeof studioCases[state.id]==="function";
  if(!different||reduced.matches||routeForcedColors.matches||typeof document.startViewTransition!=="function"){
-   render(true,scene);return;
+   render(true,scene,origin?.careerJump);return;
  }
  const id=next.page==="project"?next.id:state.page==="project"?state.id:null;
  const standardArt=()=>id&&main.querySelector(`[data-project-hero="${id}"]>.art, [data-project-card="${id}"]:not(li[hidden] *)>.art`);
@@ -1026,7 +1101,7 @@ function navigate(origin){
  job.transition.finished.then(()=>clearRouteTransition(job),()=>clearRouteTransition(job));
 }
 function refreshLanguageLinks(){head.querySelectorAll(".language-link").forEach((a,i)=>{a.href=url(state.path,params(),i);});}
-function render(move=false,scene=false){
+function render(move=false,scene=false,careerJump=false){
  const next=route(), firstRender=!state, changed=firstRender||next.path!==state.path, localeChanged=state&&next.locale!==state.locale;
  if(next.legacyAbout)history.replaceState(history.state,"",url("career",{section:next.careerSection},next.locale));
  next.riskScene=next.page==="project"&&next.id===riskProject&&(changed?scene:state.riskScene);
@@ -1040,8 +1115,8 @@ function render(move=false,scene=false){
  if(!changed&&!localeChanged&&next.page==="career"){
    state=next;lastHash=location.hash;
    refreshLanguageLinks();
-   if(next.careerSection)goCareerSection(next.careerSection);
-   else window.scrollTo({top:0,behavior:"instant"});
+   if(next.careerSection)goCareerSection(next.careerSection,careerJump);
+   else{stopCareerJump?.();window.scrollTo({top:0,behavior:"instant"});}
    syncTop();return;
  }
  stopNotesModeMotion();
@@ -1050,6 +1125,7 @@ function render(move=false,scene=false){
  stopWorkCovers?.();stopWorkCovers=null;
  homeMotion?.stop();homeMotion=null;
  stopNotebook?.();stopNotebook=null;
+ stopCareerJump?.();
  stopCareer?.();stopCareer=null;
  riskMount?.dispose();riskMount=null;
  caseMount?.dispose();caseMount=null;
@@ -1087,13 +1163,9 @@ function render(move=false,scene=false){
    if(state.careerSection)goCareerSection(state.careerSection);
    stopCareer=mountCareerMotion();
  }
- if(state.studyEntry){
-   const entry=document.getElementById(state.studyEntry);
-   entry?.scrollIntoView({block:"center",behavior:"instant"});
-   if(changed)entry?.focus({preventScroll:true});
- }else if(reader){
+ if(reader){
    const chapter=state.mode==="notebook"?(state.day||state.requestedMonth?state.month:""):(state.topic!=="all"?state.topic:"");
-   if(chapter)notesReader.go(chapter,{day:state.day,entry:state.entry});
+   if(chapter)notesReader.go(chapter,{day:state.day,entry:state.entry,focus:!!state.entry&&!localeChanged});
  }
  syncTop();
 }
@@ -1104,6 +1176,15 @@ document.addEventListener("click",e=>{
  if(summary)return;
  const a=e.target.closest(".pop a");if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){const owner=a.closest(".pop");owner.open=false;owner.querySelector("summary").focus({preventScroll:true});}
  const useHere=!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey;
+ const careerLink=e.target.closest("a[data-career-section]");
+ if(careerLink&&useHere&&e.button===0){
+   e.preventDefault();
+   const key=careerLink.dataset.careerSection;
+   if(careerLink.hash!==location.hash){history.pushState(null,"",careerLink.hash);navigate({careerJump:true});}
+   else goCareerSection(key,true);
+   document.getElementById(`career-${key}`)?.focus({preventScroll:true});
+   return;
+ }
  const coverLink=e.target.closest("a[data-project-card], a.hero-project");
  if(coverLink&&useHere&&e.button===0&&main.contains(coverLink)&&
      (!coverLink.target||coverLink.target==="_self")&&!coverLink.hasAttribute("download")&&
@@ -1139,12 +1220,10 @@ document.addEventListener("click",e=>{
  if(d.top!==undefined)goTop();
  if(d.filter)selectState("projects",{filter:d.filter==="all"?"":d.filter});
  if(d.mode)switchNotesMode(d.mode);
- if(d.notesArchive!==undefined){
-   stopNotesModeMotion();
-   const reader=main.querySelector(".notes-reader"), bar=reader?.querySelector(".reading-bar");
-   if(reader&&bar){bar.focus({preventScroll:true});reader.scrollIntoView({behavior:smooth()});}
+ if(b.matches(".notes-chapter-toggle")){
+   const rest=document.getElementById(b.getAttribute("aria-controls"));
+   if(rest){rest.inert=!rest.inert;b.setAttribute("aria-expanded",String(!rest.inert));}
  }
-
  if(d.jump){const dest=document.getElementById(d.jump);dest.focus({preventScroll:true});dest.scrollIntoView({block:"start",behavior:smooth()});}
 });
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const open=document.querySelector(".pop[open]");if(open){open.open=false;open.querySelector("summary").focus();}});

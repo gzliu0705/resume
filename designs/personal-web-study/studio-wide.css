@@ -1,0 +1,66 @@
+/* Large CSS viewports: keep the surfaces full bleed, but frame the content. */
+@media (min-width: 1600px) {
+  :root {
+    --studio-frame: clamp(94rem, 81vw, 112rem);
+    --studio-index-width: clamp(72rem, 62vw, 84rem);
+    --studio-detail-width: max(74rem, var(--studio-index-width));
+  }
+
+  .studio-header .site-head, .site-footer .foot {
+    width: min(var(--studio-frame), calc(100% - 2 * var(--gutter)));
+    padding-inline: 0;
+  }
+  /* Float over the footer slot, not out by the edge of an ultrawide display. */
+  .foot-top-slot[data-floating] .foot-top {
+    right: max(var(--gutter), calc((100% - var(--studio-frame)) / 2));
+  }
+
+  .studio-home #main { width: 100%; }
+  .studio-home :is(.hero, .things, .home-notes) {
+    --frame-inset: max(var(--gutter), calc((100% - var(--studio-frame)) / 2));
+    margin-inline: 0;
+    padding-inline: var(--frame-inset);
+  }
+  .studio-home .hero {
+    grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr);
+    min-block-size: max(32rem, calc(min(100svh, max(84svh, 90rem)) - var(--studio-head-height)));
+    padding-block-end: clamp(4rem, 8svh, 8rem);
+  }
+  .studio-home .hero h1 .signature { width: clamp(27rem, 27vw, 34rem); }
+  .studio-home .hero h1:lang(en) .signature { width: clamp(38rem, 37vw, 47rem); }
+  .hero-scene {
+    background: radial-gradient(ellipse at calc(50% + var(--studio-frame) * .28) 42%,
+      #355b45, #234437 25%, transparent min(63rem, 63%)), var(--bg);
+  }
+  .hero-scene .art {
+    top: 46%;
+    width: min(calc(var(--studio-frame) * .76), 125svh);
+    inset-inline-end: max(-4rem, calc(var(--frame-inset) - var(--studio-frame) * .085));
+  }
+  .hero-scene .art svg { mask-image: linear-gradient(90deg, transparent, #000 16% 85%, transparent); }
+  .hero-scene::after {
+    background: linear-gradient(180deg, var(--bg), transparent 19% 70%, var(--bg)),
+      linear-gradient(90deg, #142d25 0%, #142d25f2 calc(50% - var(--studio-frame) * .24),
+        #142d256b 50%, transparent calc(50% + var(--studio-frame) * .18));
+  }
+
+  .studio-home .things { min-block-size: min(100dvh, max(70dvh, 64rem)); }
+  .studio-home .things .section-head { margin-block-end: clamp(2rem, 5svh, 4rem); }
+  .studio-home .work-rail {
+    grid-auto-columns: clamp(18rem, calc(var(--studio-frame) / 5), 22rem);
+  }
+  .studio-home .work-controls { margin-block-start: clamp(1.65rem, 4svh, 3.25rem); }
+  .studio-home .home-notes {
+    --notes-lead: clamp(5rem, 10svh, 8rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 60rem);
+  }
+  .home-notes-copy h2 { font-size: clamp(4.55rem, 4.4vw, 5.45rem); }
+
+  .notes-reader { grid-template-columns: minmax(10.5rem, min(20%, 14.25rem)) minmax(0, 1fr); }
+  .studio-notes .note-detail { max-inline-size: 52rem; margin-inline: auto; }
+  .career-lead .wrap, .career-body { --max: var(--studio-detail-width); }
+  .career-overview { max-inline-size: 78ch; }
+  .career-case-summary { max-inline-size: 84ch; }
+  :is(.career-overview, .career-case-summary):is(:lang(zh), :lang(ja)) { max-inline-size: 46em; }
+  #main:has(> :is(.studio-case, .risk-case, .page:has(> .detail-layout))) { --max: var(--studio-detail-width); }
+}

@@ -16,16 +16,12 @@ const copy={
  notePagePosition:["第 {page} 页，共 {total} 页","Page {page} of {total}","{total} ページ中 {page} ページ目"],
  homeNoteRead:["阅读原文","Read the note","ノートを読む"],
  noteLead:["偶尔几句，偶尔一小篇。","A line here, a short piece there.","ときどき一言、ときどき短い文章。"], notebook:["月度手账","Monthly notebook","月ごとの手帖"], topics:["主题书架","Topic shelves","テーマ別の本棚"],
- goNotesArchive:["跳到随记归档","Jump to the archive","ノートの記録へ移動"],
- learningShelf:["数据科学学习笔记","Data science study notes","データサイエンス学習ノート"],
- learningLead:["把学到的方法整理成简短的课程、指南和练习情景。","Short lessons, guides and practice scenarios for the methods I’m learning.","学んだ手法を、短いレッスンやガイド、練習用の場面にまとめています。"],
  studyLesson:["课程","Lesson","レッスン"], studyGuide:["指南","Guide","ガイド"], studyScenario:["情景练习","Scenario","シナリオ演習"],
- readStudy:["阅读","Read","読む"], backStudy:["返回学习书架","Back to the learning shelf","学びの本棚に戻る"],
  translationUnavailable:["这篇内容暂时没有简体中文版。","This content isn’t available in English yet.","このコンテンツの日本語版はまだありません。"],
  yearsWithNotes:["随记年份","Notes by year","年別のノート"], monthsWithNotes:["月份书签","Month bookmarks","月のしおり"], currentMonth:["当前月份","Current month","表示中の月"], currentTopic:["当前主题","Current topic","表示中のテーマ"], count:["则随记","notes","件のノート"], countOne:["则随记","note","件のノート"], projectCount:["件作品","projects","件の作品"], projectCountOne:["件作品","project","件の作品"],
  noNotes:["还没有发布的随记。","No notes have been published yet.","公開済みのノートはまだありません。"],
  draftHeading:["还在写","In the works","執筆中"], draftLabel:["未发布","Unpublished","未公開"],
- shelfMore:["展开其余 {count}","Show {count} more","残りの{count}を表示"], shelfLess:["收起其他随记","Hide other notes","ほかのノートを閉じる"],
+ notesChapterToggle:["更多条目","More notes","ほかのノート"],
  backProjects:["返回作品","Back to projects","作品一覧に戻る"], backNotes:["返回随记","Back to notes","ノート一覧に戻る"], toc:["本页目录","On this page","ページ内目次"], context:["问题从哪里来","The question","出発点となる問い"], role:["我负责的部分","My role","私の担当"], method:["怎么看这个问题","How to read the case","事例の見方"], limits:["这个案例没有说明什么","What this doesn’t show","この事例からは言えないこと"], sources:["出处","Source","出典"], related:["相关作品","Related work","関連する作品"],
  careerRole:["数据科学家","Data Scientist","データサイエンティスト"],
  unknown:["找不到这页","Page not found","ページが見つかりません"]
@@ -34,11 +30,18 @@ const copy={
 const linkedinProfile="https://www.linkedin.com/in/wentworth-liu-4a4a02413/";
 const contactEmail="gzliu0705@gmail.com";
 
-const topics={method:["动手试","Trying things","試してみる"], thinking:["想一会儿","Thinking it through","少し考える"], everyday:["日常观察","Everyday observations","日々の観察"]};
+const topics={method:["动手试","Trying things","試してみる"], thinking:["想一会儿","Thinking it through","少し考える"], everyday:["日常观察","Everyday observations","日々の観察"],
+ "data-foundations":["数据基础与预测","Data foundations & forecasting","データの基礎と予測"],
+ "statistical-inference":["统计推断与实验","Statistical inference & experiments","統計的推論と実験"],
+ "applied-data-science":["数据科学实操与案例","Data science practice & cases","データサイエンスの実習と事例"]
+};
 const topicIntros={
  method:["把一个做法拆小一点，看看换个条件会发生什么。","Take a small method apart and see what changes under different conditions.","小さな方法を分解し、条件を変えると何が起こるか確かめます。"],
  thinking:["暂时没有答案，也值得记下的问题。","Questions worth keeping before they have answers.","まだ答えはなくても、書き留めておきたい問い。"],
- everyday:["从一件具体的小事讲起。","Start with a small, concrete moment.","身近な一つの出来事から。"]
+ everyday:["从一件具体的小事讲起。","Start with a small, concrete moment.","身近な一つの出来事から。"],
+ "data-foundations":["从数据与指标的基础出发，再用历史记录练习预测。","Start with data and metrics, then practise forecasting from past observations.","データと指標の基礎を学び、過去の観測値を使って予測を練習します。"],
+ "statistical-inference":["用贝叶斯方法、区间和实验理解证据与不确定性。","Use Bayesian methods, intervals and experiments to reason about evidence and uncertainty.","ベイズ法、区間推定、実験を通して、証拠と不確実性を考えます。"],
+ "applied-data-science":["通过编程练习和案例，把分析转成具体的决定。","Turn analysis into decisions with coding exercises and case studies.","プログラミング演習と事例を通して、分析を具体的な判断につなげます。"]
 };
 // The first three entries use the date their site drafts were created (YYYY-MM-DD).
 const notes=[
